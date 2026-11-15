@@ -166,7 +166,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 | Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ (sem IA) |
 | Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector |
 | IA alimenta alerta e digest | ✅ IA real no Supabase; consultas do alerta/digest rodam sobre os dados classificados (cards e digest reais gerados localmente); **envio real via n8n PENDENTE** |
-| JSON do n8n importa e fluxo testado | ⚠️ estrutura, conexões, SQL e JS validados (`scripts/validate_n8n.py`); **importação/execução no n8n PENDENTE** (n8n não pôde ser executado aqui: Node v14 local) |
+| JSON do n8n importa e fluxo testado | ✅ **importação real verificada** (n8n em Docker: `n8n import:workflow` → "Successfully imported 1 workflow"); estrutura, SQL e JS validados (`scripts/validate_n8n.py`). ⚠️ **execução com Telegram/SMTP PENDENTE** (credenciais do usuário) |
 | README + pitch de 6 slides | ✅ (`docs/pitch_bussola_publica.pptx`) |
 | Varredura de segredos | ✅ ver seção 11 |
 
