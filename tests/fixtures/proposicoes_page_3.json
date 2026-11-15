@@ -1,0 +1,56 @@
+{
+ "dados": [
+  {
+   "id": 2649799,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649799",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5730,
+   "ano": 2026,
+   "ementa": "Altera a Lei nº 13.146, de 6 de julho de 2015, para assegurar acessibilidade, autonomia e igualdade de condições às pessoas com deficiência visual na utilização de serviços bancários e financeiros.",
+   "dataApresentacao": "2026-11-03T14:23"
+  },
+  {
+   "id": 2649800,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649800",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5731,
+   "ano": 2026,
+   "ementa": "Altera a legislação eleitoral para instituir o voto distrital misto para a eleição de representantes da Câmara dos Deputados, Assembleias Legislativas, Câmara Legislativa e das Câmaras Municipais dos Municípios com mais de duzentos mil eleitores.",
+   "dataApresentacao": "2026-11-03T14:29"
+  },
+  {
+   "id": 2649801,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649801",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5732,
+   "ano": 2026,
+   "ementa": "Institui, no âmbito do Sistema Único de Saúde – SUS, a Linha Nacional de Cuidado Integral à Saúde da Mulher em Situação de Rua – Dignidade Feminina nas Ruas, destinada a assegurar busca ativa, prevenção, diagnóstico, tratamento, acompanhamento longitudinal e atenção integrada à saúde sexual e reprodutiva, ginecológica, oncológica, materna, menstrual e mental e às situações de violência.",
+   "dataApresentacao": "2026-11-03T14:34"
+  }
+ ],
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&itens=3&pagina=3&ordenarPor=id"
+  },
+  {
+   "rel": "next",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=4&itens=3"
+  },
+  {
+   "rel": "first",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=1&itens=3"
+  },
+  {
+   "rel": "last",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=45&itens=3"
+  },
+  {
+   "rel": "previous",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=2&itens=3"
+  }
+ ]
+}

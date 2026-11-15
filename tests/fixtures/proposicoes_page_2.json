@@ -1,0 +1,56 @@
+{
+ "dados": [
+  {
+   "id": 2649747,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649747",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5727,
+   "ano": 2026,
+   "ementa": "Institui o Programa Talento Sênior, estabelece medidas para promover a qualificação profissional, prevenir a discriminação por idade no trabalho e estimular a contratação de pessoas idosas.",
+   "dataApresentacao": "2026-11-03T13:29"
+  },
+  {
+   "id": 2649753,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649753",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5728,
+   "ano": 2026,
+   "ementa": "Estabelece medidas de segurança para prevenção à transferência fraudulenta de números telefônicos e à apropriação indevida de contas digitais de comunicação, e altera a Lei nº 12.965, de 23 de abril de 2014.",
+   "dataApresentacao": "2026-11-03T13:37"
+  },
+  {
+   "id": 2649761,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649761",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5729,
+   "ano": 2026,
+   "ementa": "Institui a Lei Anticrime Deepfake, estabelece medidas penais, processuais e de investigação destinadas à repressão de fraudes, extorsões e organizações criminosas que utilizem inteligência artificial, deepfakes, clonagem de voz ou manipulação artificial de identidade, dispõe sobre mecanismos de preservação e rastreabilidade de evidências digitais, cria protocolo nacional de resposta emergencial a fraudes tecnológicas e estabelece medidas de bloqueio, recuperação e perda de ativos relacionados a esses crimes.",
+   "dataApresentacao": "2026-11-03T13:46"
+  }
+ ],
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&itens=3&pagina=2&ordenarPor=id"
+  },
+  {
+   "rel": "next",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=3&itens=3"
+  },
+  {
+   "rel": "first",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=1&itens=3"
+  },
+  {
+   "rel": "last",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=45&itens=3"
+  },
+  {
+   "rel": "previous",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=1&itens=3"
+  }
+ ]
+}

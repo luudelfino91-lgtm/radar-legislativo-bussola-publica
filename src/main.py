@@ -1,0 +1,62 @@
+"""Orquestrador: extract -> transform -> load -> IA. Cada etapa e um modulo separado.
+
+Exemplos:
+  python -m src.main --days 7                      # pipeline sem IA se nao houver OPENAI_API_KEY
+  python -m src.main --days 7 --sample 10          # dry-run de IA em 10 proposicoes + relatorio de custo
+  python -m src.main --days 30                     # producao (lote completo)
+"""
+import argparse
+import logging
+import sys
+
+from src import ai_enrichment, config, extract, load, transform
+
+log = logging.getLogger("main")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Radar Legislativo - pipeline")
+    ap.add_argument("--days", type=int, default=config.DAYS_BACK, help="janela em dias (7 padrao, 30 producao)")
+    ap.add_argument("--sample", type=int, default=None, help="enriquece com IA apenas N proposicoes e imprime custo/projecao")
+    ap.add_argument("--despesas-n", type=int, default=50, help="quantos deputados terao CEAP extraida (513 = todos)")
+    ap.add_argument("--no-ai", action="store_true", help="pula a etapa de IA")
+    ap.add_argument("--estimate-only", action="store_true", help="so estima custo de IA offline (sem chamar a API)")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+
+    raw = extract.run(a.days, a.despesas_n)
+    data = transform.run(raw)
+    for k, v in data.items():
+        log.info("transform %-24s %6d linhas", k, len(v))
+
+    if a.estimate_only:
+        em = data["fact_proposicoes"]["ementa"].dropna().tolist()
+        t = ai_enrichment.estimate_offline(em)
+        print("ESTIMATIVA OFFLINE (4 chars/token, NAO e medicao real):\n" + t.report((1000, len(em))))
+        return 0
+
+    engine = load.get_engine()
+    load.apply_schema(engine)
+    load.load_all(engine, data)
+
+    if a.no_ai or a.sample == 0:
+        log.info("IA ignorada (--no-ai)")
+    elif not config.OPENAI_API_KEY:
+        log.warning("OPENAI_API_KEY ausente: etapa de IA PENDENTE (tema/criticidade ficam nulos).")
+    else:
+        from openai import OpenAI
+        client = OpenAI(api_key=config.OPENAI_API_KEY)
+        tracker, n = ai_enrichment.enrich(engine, client, sample=a.sample)
+        with engine.connect() as c:
+            pend = c.execute(load.text("SELECT count(*) FROM fact_proposicoes WHERE embedding IS NULL")).scalar()
+        print("\n=== RELATORIO DE CUSTO DE IA ===\n" + tracker.report((1000, n + pend)))
+        if a.sample:
+            print(f"(dry-run com --sample {a.sample}; faltam {pend} proposicoes. Revise o custo e rode sem --sample.)")
+    print("\n=== LINHAS POR TABELA ===")
+    for t, n in load.table_counts(engine).items():
+        print(f"{t:24s} {n:>8d}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

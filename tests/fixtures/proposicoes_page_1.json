@@ -1,0 +1,52 @@
+{
+ "dados": [
+  {
+   "id": 2649670,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649670",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 5725,
+   "ano": 2026,
+   "ementa": "Altera a Lei nº 9.504, de 30 de setembro de 1997, para disciplinar a autenticação biométrica e facial, a verificação especial de identidade e o videomonitoramento dos procedimentos de habilitação eleitoral.",
+   "dataApresentacao": "2026-11-02T15:50"
+  },
+  {
+   "id": 2649712,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649712",
+   "siglaTipo": "PLP",
+   "codTipo": 140,
+   "numero": 280,
+   "ano": 2026,
+   "ementa": "Altera o art. 1º da Lei Complementar nº 105, de 10 de janeiro de 2001.",
+   "dataApresentacao": "2026-11-03T11:36"
+  },
+  {
+   "id": 2649733,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2649733",
+   "siglaTipo": "PLP",
+   "codTipo": 140,
+   "numero": 281,
+   "ano": 2026,
+   "ementa": "Institui o Regime Especial de Regularização Fiscal e de Transação de Créditos Públicos para Santas Casas de Misericórdia, hospitais filantrópicos e demais entidades beneficentes de assistência à saúde; estabelece condições especiais de parcelamento de débitos federais, disciplina a repactuação de débitos do Fundo de Garantia do Tempo de Serviço — FGTS, cria regime transitório de regularidade fiscal para fins de certificação CEBAS e altera a Lei Complementar nº 187, de 16 de dezembro de 2021, e a Lei nº 13.988, de 14 de abril de 2020",
+   "dataApresentacao": "2026-11-03T12:53"
+  }
+ ],
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&itens=3&pagina=1&ordenarPor=id"
+  },
+  {
+   "rel": "next",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=2&itens=3"
+  },
+  {
+   "rel": "first",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=1&itens=3"
+  },
+  {
+   "rel": "last",
+   "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?dataApresentacaoInicio=2026-11-01&dataApresentacaoFim=2026-11-14&siglaTipo=PL%2CPLP%2CPEC%2CMPV&ordenarPor=id&pagina=45&itens=3"
+  }
+ ]
+}

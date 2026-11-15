@@ -1,0 +1,482 @@
+[
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:28:19",
+  "deputado_": {
+   "id": 160561,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160561",
+   "nome": "Missionário José Olimpio",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160561.jpg",
+   "email": "dep.missionariojoseolimpio@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:28:18",
+  "deputado_": {
+   "id": 160559,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160559",
+   "nome": "Alceu Moreira",
+   "siglaPartido": "MDB",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36899",
+   "siglaUf": "RS",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160559.jpg",
+   "email": "dep.alceumoreira@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:28:17",
+  "deputado_": {
+   "id": 74398,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/74398",
+   "nome": "Maria do Rosário",
+   "siglaPartido": "PT",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+   "siglaUf": "RS",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/74398.jpg",
+   "email": "dep.mariadorosario@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:28:15",
+  "deputado_": {
+   "id": 220640,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220640",
+   "nome": "Juliana Cardoso",
+   "siglaPartido": "PT",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220640.jpg",
+   "email": "dep.julianacardoso@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:28:10",
+  "deputado_": {
+   "id": 220568,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220568",
+   "nome": "Gustavo Gayer",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "GO",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220568.jpg",
+   "email": "dep.gustavogayer@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:58",
+  "deputado_": {
+   "id": 204369,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204369",
+   "nome": "Caroline de Toni",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "SC",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204369.jpg",
+   "email": "dep.carolinedetoni@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:57",
+  "deputado_": {
+   "id": 220708,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220708",
+   "nome": "Gabriel Nunes",
+   "siglaPartido": "PSD",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36834",
+   "siglaUf": "BA",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220708.jpg",
+   "email": "dep.gabrielnunes@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:55",
+  "deputado_": {
+   "id": 220695,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220695",
+   "nome": "Rogéria Santos",
+   "siglaPartido": "REPUBLICANOS",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37908",
+   "siglaUf": "BA",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220695.jpg",
+   "email": "dep.rogeriasantos@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:53",
+  "deputado_": {
+   "id": 204427,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204427",
+   "nome": "Fernando Rodolfo",
+   "siglaPartido": "PRD",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/38010",
+   "siglaUf": "PE",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204427.jpg",
+   "email": "dep.fernandorodolfo@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:52",
+  "deputado_": {
+   "id": 230765,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/230765",
+   "nome": "Enfermeira Rejane",
+   "siglaPartido": "PCdoB",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36779",
+   "siglaUf": "RJ",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/230765.jpg",
+   "email": "dep.enfermeirarejane@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Não",
+  "dataRegistroVoto": "2026-09-03T17:27:48",
+  "deputado_": {
+   "id": 220613,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220613",
+   "nome": "Roberto Monteiro Pai",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "RJ",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220613.jpg",
+   "email": "dep.robertomonteiropai@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:47",
+  "deputado_": {
+   "id": 160510,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160510",
+   "nome": "Luis Tibé",
+   "siglaPartido": "AVANTE",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36898",
+   "siglaUf": "MG",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160510.jpg",
+   "email": "dep.luistibe@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:42",
+  "deputado_": {
+   "id": 73441,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/73441",
+   "nome": "Celso Russomanno",
+   "siglaPartido": "REPUBLICANOS",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37908",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/73441.jpg",
+   "email": "dep.celsorussomanno@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:42",
+  "deputado_": {
+   "id": 74295,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/74295",
+   "nome": "Inácio Arruda",
+   "siglaPartido": "PCdoB",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36779",
+   "siglaUf": "CE",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/74295.jpg",
+   "email": "dep.inacioarruda@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:41",
+  "deputado_": {
+   "id": 204474,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204474",
+   "nome": "Juarez Costa",
+   "siglaPartido": "REPUBLICANOS",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37908",
+   "siglaUf": "MT",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204474.jpg",
+   "email": "dep.juarezcosta@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Não",
+  "dataRegistroVoto": "2026-09-03T17:27:38",
+  "deputado_": {
+   "id": 204368,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204368",
+   "nome": "Fabio Schiochet",
+   "siglaPartido": "UNIÃO",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/38009",
+   "siglaUf": "SC",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204368.jpg",
+   "email": "dep.fabioschiochet@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:36",
+  "deputado_": {
+   "id": 204419,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204419",
+   "nome": "Glaustin da Fokus",
+   "siglaPartido": "PODE",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36896",
+   "siglaUf": "GO",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204419.jpg",
+   "email": "dep.glaustindafokus@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:36",
+  "deputado_": {
+   "id": 204504,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204504",
+   "nome": "Cezinha de Madureira",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204504.jpg",
+   "email": "dep.cezinhademadureira@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:35",
+  "deputado_": {
+   "id": 204390,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204390",
+   "nome": "Professor Alcides",
+   "siglaPartido": "PSDB",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36835",
+   "siglaUf": "GO",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204390.jpg",
+   "email": "dep.professoralcides@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:34",
+  "deputado_": {
+   "id": 74140,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/74140",
+   "nome": "José Carlos Araújo",
+   "siglaPartido": "DC",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37902",
+   "siglaUf": "BA",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/74140.jpg",
+   "email": null
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:28",
+  "deputado_": {
+   "id": 160556,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/160556",
+   "nome": "Padre João",
+   "siglaPartido": "PT",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+   "siglaUf": "MG",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/160556.jpg",
+   "email": "dep.padrejoao@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:26",
+  "deputado_": {
+   "id": 220650,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220650",
+   "nome": "Paulo Alexandre Barbosa",
+   "siglaPartido": "PSD",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36834",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220650.jpg",
+   "email": "dep.pauloalexandrebarbosa@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:23",
+  "deputado_": {
+   "id": 220527,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220527",
+   "nome": "Jack Rocha",
+   "siglaPartido": "PT",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+   "siglaUf": "ES",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220527.jpg",
+   "email": "dep.jackrocha@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:18",
+  "deputado_": {
+   "id": 220570,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220570",
+   "nome": "Dr. Ismael Alexandrino",
+   "siglaPartido": "PSD",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36834",
+   "siglaUf": "GO",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220570.jpg",
+   "email": "dep.dr.ismaelalexandrino@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:17",
+  "deputado_": {
+   "id": 204410,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204410",
+   "nome": "Luisa Canziani",
+   "siglaPartido": "UNIÃO",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/38009",
+   "siglaUf": "PR",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204410.jpg",
+   "email": "dep.luisacanziani@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:13",
+  "deputado_": {
+   "id": 209787,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/209787",
+   "nome": "Nikolas Ferreira",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "MG",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/209787.jpg",
+   "email": "dep.nikolasferreira@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:12",
+  "deputado_": {
+   "id": 204388,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204388",
+   "nome": "Bibo Nunes",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "RS",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204388.jpg",
+   "email": "dep.bibonunes@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:27:05",
+  "deputado_": {
+   "id": 204525,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204525",
+   "nome": "Rosana Valle",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "SP",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204525.jpg",
+   "email": "dep.rosanavalle@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:26:45",
+  "deputado_": {
+   "id": 220565,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220565",
+   "nome": "Delegada Adriana Accorsi",
+   "siglaPartido": "PT",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/36844",
+   "siglaUf": "GO",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220565.jpg",
+   "email": "dep.delegadaadrianaaccorsi@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ },
+ {
+  "tipoVoto": "Sim",
+  "dataRegistroVoto": "2026-09-03T17:26:41",
+  "deputado_": {
+   "id": 204374,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/204374",
+   "nome": "Bia Kicis",
+   "siglaPartido": "PL",
+   "uriPartido": "https://dadosabertos.camara.leg.br/api/v2/partidos/37906",
+   "siglaUf": "DF",
+   "idLegislatura": 57,
+   "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/204374.jpg",
+   "email": "dep.biakicis@camara.leg.br"
+  },
+  "idVotacao": "2611313-31"
+ }
+]
