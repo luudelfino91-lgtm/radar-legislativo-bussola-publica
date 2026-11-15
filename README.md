@@ -135,7 +135,7 @@ python -m src.main --days 30                           # 3) produção (30 dias)
 Sem Supabase para testar localmente: `python scripts/local_pg.py` sobe PostgreSQL 16 + pgvector (pacote `pgserver`) e imprime a `DATABASE_URL`.
 Flags úteis: `--despesas-n 513` (CEAP de todos os deputados), `--votos-days 80`, `--estimate-only` (custo offline).
 
-**Supabase:** crie o projeto, copie a connection string (URI) para `DATABASE_URL`. A extensão `vector` é criada pelo DDL. **Link de leitura do banco:** _a preencher após criar o projeto (ex.: `https://supabase.com/dashboard/project/<ref>`; nunca publique a connection string)._
+**Supabase:** crie o projeto, copie a connection string (URI) para `DATABASE_URL`. A extensão `vector` é criada pelo DDL. **Link de leitura do banco:** [Radar_Legislativo no Supabase](https://supabase.com/dashboard/project/njqacqkppllliuqwulgq) (requer login do dono; projeto criado, `us-east-1`; DDL ainda **não** aplicado nele — nunca publique a connection string).
 
 **n8n:** Workflows → Import from File → `workflows/n8n_radar_legislativo.json`. Crie as credenciais (nomes esperados): *Supabase Postgres (Radar)*, *Telegram Bot (Radar)*, *SMTP (Radar)*; troque `COLOQUE_O_CHAT_ID_DO_TELEGRAM` e os e-mails em "Enviar e-mail executivo". O nó "Executar pipeline incremental" usa *Execute Command* (precisa do repo + `.env` no host do n8n e, no n8n ≥ 2.0, de habilitar o nó); alternativa: agendar o pipeline por cron e remover esse nó. Teste: execute cada fluxo manualmente ("Execute workflow") e confira o card no Telegram; o fluxo marca `alertado_em` para não repetir alerta.
 
