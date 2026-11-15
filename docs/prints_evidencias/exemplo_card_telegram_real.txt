@@ -1,7 +1,33 @@
-🔴 <b>MPV 1400/2026</b>
-<b>Tema:</b> não classificado (IA desligada)
+🔴 <b>PL 5855/2026</b> — criticidade <b>ALTO</b>
+<b>Tema:</b> Tributário &amp; Fiscal (score 0.39)
+<b>Partido do autor:</b> PT
+
+<b>Ementa:</b> Altera a Lei nº 9.249, de 26 de dezembro de 1995, para elevar a alíquota do Imposto de Renda Retido na Fonte incidente sobre os juros sobre o capital próprio.
+
+<b>Resumo:</b> A proposta eleva a alíquota do Imposto de Renda Retido na Fonte sobre juros sobre capital próprio, impactando diretamente a carga tributária das empresas.
+
+<a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3195959">Inteiro teor (Câmara)</a>
+
+----------
+
+🔴 <b>MPV 1400/2026</b> — criticidade <b>ALTO</b>
+<b>Tema:</b> Energia (score 0.31)
 <b>Sinais:</b> URGÊNCIA (Urgência (Art. 62, CF))
 
 <b>Ementa:</b> Altera a Lei nº 14.237, de 19 de novembro de 2021, para prorrogar o prazo de vigência do Auxílio Gás do Povo.
 
+<b>Resumo:</b> A MPV 1400/2026 prorroga o Auxílio Gás do Povo, beneficiando famílias de baixa renda com suporte financeiro para aquisição de gás. Essa medida visa garantir a continuidade do acesso a um recurso essencial em um contexto de alta de preços.
+
 <a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3191410">Inteiro teor (Câmara)</a>
+
+----------
+
+🟠 <b>PL 5854/2026</b> — criticidade <b>MEDIO</b>
+<b>Tema:</b> Tributário &amp; Fiscal (score 0.45)
+<b>Partido do autor:</b> PT
+
+<b>Ementa:</b> Dispõe sobre a incidência do Imposto sobre a Renda das Pessoas Físicas sobre lucros e dividendos distribuídos por pessoas jurídicas, altera as Leis nº 9.249, de 26 de dezembro de 1995, e nº 9.250, de 26 de dezembro de 1995, e dá outras providências.
+
+<b>Resumo:</b> O PL 5854/2026 propõe a tributação de lucros e dividendos distribuídos por empresas, o que pode aumentar a carga tributária sobre os investidores e afetar a rentabilidade de investimentos.
+
+<a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3195958">Inteiro teor (Câmara)</a>

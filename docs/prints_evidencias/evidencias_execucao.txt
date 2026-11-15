@@ -8,7 +8,7 @@
       fact_votacoes    1595
 fact_votos_nominais    2545
       fact_despesas   14819
- dim_temas_oficiais       0
+ dim_temas_oficiais      10
 
 ## Proposicoes por tipo e regime
 sigla_tipo                          regime  qtd
@@ -40,10 +40,10 @@ Eunício Oliveira           MDB      182213.00               3                  
   Murillo Gouvea          PSDB      181777.24              75                         66.0            4.33          True
 
 ## vw_radar_executivo (3 linhas, IA pendente = nulos)
-  proposicao       data  em_urgencia tema_ia nivel_criticidade                                                                 ementa
-PL 5856/2026 2026-11-13        False    None              None Altera a Lei nº 14.597, de 14 de junho de 2023 (Lei Geral do Esporte),
-PL 5853/2026 2026-11-13        False    None              None Dispõe sobre a incidência do Imposto de Renda Retido na Fonte sobre os
-PL 5852/2026 2026-11-13        False    None              None Institui o Imposto sobre Grandes Fortunas, previsto no art. 153, incis
+   proposicao       data  em_urgencia             tema_ia nivel_criticidade                                                                 ementa
+ PL 5855/2026 2026-11-13        False Tributário & Fiscal              ALTO Altera a Lei nº 9.249, de 26 de dezembro de 1995, para elevar a alíquo
+MPV 1400/2026 2026-11-09         True             Energia              ALTO Altera a Lei nº 14.237, de 19 de novembro de 2021, para prorrogar o pr
+MPV 1399/2026 2026-11-04         True Tributário & Fiscal              ALTO Estabelece alíquotas e normas complementares aplicáveis ao Imposto Sel
 
 ## Partido autor com mais proposicoes
 sigla_partido_autor  count
