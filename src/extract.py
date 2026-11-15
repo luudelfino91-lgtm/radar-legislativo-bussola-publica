@@ -79,7 +79,7 @@ def fetch_one(session, endpoint, path, key, raw_dir=None):
     return payload
 
 
-def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None):
+def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None, votos_days: int | None = None):
     today = today or date.today()
     ini, fim = today - timedelta(days=days), today
     tag = f"{fim.isoformat()}_d{days}"
@@ -106,8 +106,11 @@ def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None
         aut.extend({**a, "idProposicao": p["id"]} for a in (d or {}).get("dados", []))
     out["proposicoes_autores"] = aut
 
+    # votos nominais sao esporadicos: --votos-days permite uma janela maior so para votacoes/votos
+    vdays = max(days, votos_days or 0)
+    vini = today - timedelta(days=vdays)
     vots = fetch_paginated(s, "votacoes", "/votacoes", {
-        "dataInicio": ini.isoformat(), "dataFim": fim.isoformat(), "itens": config.PAGE_SIZE}, tag, raw_dir)
+        "dataInicio": vini.isoformat(), "dataFim": fim.isoformat(), "itens": config.PAGE_SIZE}, f"{fim.isoformat()}_d{vdays}", raw_dir)
     out["votacoes"] = vots
     votos = []
     for v in vots:
@@ -139,5 +142,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=config.DAYS_BACK)
     ap.add_argument("--despesas-n", type=int, default=50)
+    ap.add_argument("--votos-days", type=int, default=None)
     a = ap.parse_args()
-    run(a.days, a.despesas_n)
+    run(a.days, a.despesas_n, votos_days=a.votos_days)

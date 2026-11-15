@@ -1,0 +1,52 @@
+# Evidencias de execucao (geradas por scripts/collect_evidence.py)
+
+## Linhas por tabela
+             tabela  linhas
+       dim_partidos      21
+      dim_deputados     522
+   fact_proposicoes     261
+      fact_votacoes    1595
+fact_votos_nominais    2545
+      fact_despesas     997
+ dim_temas_oficiais       0
+
+## Proposicoes por tipo e regime
+sigla_tipo                          regime  qtd
+        PL           (sem regime especial)  217
+       PLP           (sem regime especial)   27
+        PL Ordinário (Art. 151, III, RICD)    9
+       MPV          Urgência (Art. 62, CF)    4
+       PEC           (sem regime especial)    2
+        PL          Urgência (Art. 64, CF)    1
+        PL Prioridade (Art. 151, II, RICD)    1
+
+## vw_ranking_partidos_votacoes (top 8)
+sigla_partido  proposicoes_apresentadas  total_votos  ranking_atividade
+           PT                        60          334                  1
+           PL                        51          470                  2
+          PDT                        19           52                  3
+ REPUBLICANOS                        15          214                  4
+         PODE                        15          130                  5
+          PSD                        12          226                  6
+          MDB                        12          187                  7
+           PP                        10          216                  8
+
+## vw_auditoria_ceap_deputados (top 5 por gasto)
+           nome sigla_partido  total_liquido  qtd_documentos  pct_concentracao_fornecedor  razao_vs_media  flag_atencao
+   Ana Pimentel            PT       93057.04              82                         26.9            2.89          True
+    André Abdon            PP       69658.85              53                         47.9            2.17          True
+ Ana Paula Leão            PP       65433.27              78                         27.5            2.04          True
+  Alceu Moreira           MDB       64313.08             113                         26.1            2.00          True
+Afonso Florence            PT       63690.57              52                         31.4            1.98         False
+
+## vw_radar_executivo (3 linhas, IA pendente = nulos)
+  proposicao       data  em_urgencia tema_ia nivel_criticidade                                                                 ementa
+PL 5856/2026 2026-11-13        False    None              None Altera a Lei nº 14.597, de 14 de junho de 2023 (Lei Geral do Esporte),
+PL 5855/2026 2026-11-13        False    None              None Altera a Lei nº 9.249, de 26 de dezembro de 1995, para elevar a alíquo
+PL 5853/2026 2026-11-13        False    None              None Dispõe sobre a incidência do Imposto de Renda Retido na Fonte sobre os
+
+## Partido autor com mais proposicoes
+sigla_partido_autor  count
+                 PT     60
+                 PL     51
+                PDT     19

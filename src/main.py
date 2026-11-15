@@ -19,12 +19,13 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=config.DAYS_BACK, help="janela em dias (7 padrao, 30 producao)")
     ap.add_argument("--sample", type=int, default=None, help="enriquece com IA apenas N proposicoes e imprime custo/projecao")
     ap.add_argument("--despesas-n", type=int, default=50, help="quantos deputados terao CEAP extraida (513 = todos)")
+    ap.add_argument("--votos-days", type=int, default=None, help="janela maior so para votacoes/votos nominais (esporadicos)")
     ap.add_argument("--no-ai", action="store_true", help="pula a etapa de IA")
     ap.add_argument("--estimate-only", action="store_true", help="so estima custo de IA offline (sem chamar a API)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
-    raw = extract.run(a.days, a.despesas_n)
+    raw = extract.run(a.days, a.despesas_n, votos_days=a.votos_days)
     data = transform.run(raw)
     for k, v in data.items():
         log.info("transform %-24s %6d linhas", k, len(v))
