@@ -109,18 +109,19 @@ Modelo de chat: `gpt-4o-mini`, `temperature=0.1`, **saída JSON estruturada** (`
 
 Caminho A: `text-embedding-3-small` das ementas; cosseno contra os 10 temas (vetor do tema = nome + descrição, pré-calculado em `dim_temas_oficiais`). Relevante = `score ≥ RELEVANCE_THRESHOLD` (padrão 0,30, **a calibrar**) ou urgência ou pauta.
 
-## 6. FinOps de IA — relatório de custo
-**Dry-run real com `--sample 10`: PENDENTE** (não há `OPENAI_API_KEY` neste ambiente; a rede da OpenAI está acessível, mas sem chave).
-O que foi feito: **estimativa offline** (≈4 caracteres/token, preços de `.env.example`, conferir na tabela oficial), sobre as 261 ementas reais do lote de 30 dias e assumindo o **pior caso** (todas vão ao LLM):
+## 6. FinOps de IA — relatório de custo (medido)
+Dry-run real com `--sample 10`, depois lote dos 251 restantes; tokens vêm do `usage` da API.
 
-| Item | Valor estimado |
-|---|---|
-| Tokens embeddings | ~17,3 mil |
-| Tokens chat entrada / saída | ~97,7 mil / ~44,4 mil |
-| Custo do lote de 30 dias (261 proposições) | ≈ US$ 0,042 |
-| Projeção para 1.000 proposições | ≈ US$ 0,16 |
+| Etapa | Itens | Chamadas LLM | Tokens embeddings | Tokens chat in/out | Custo |
+|---|---|---|---|---|---|
+| Dry-run `--sample 10` | 10 | 9 | 1.039 | 3.915 / 810 | US$ 0,0011 |
+| Lote restante (30 dias) | 251 | 240 | 19.846 | 119.148 / 22.918 | US$ 0,0320 |
+| **Total** | **261** | 249 | ~20,9 mil | ~123 mil / ~23,7 mil | **≈ US$ 0,033** |
 
-Isto é **estimativa**, não medição. Depois de rodar `python -m src.main --days 7 --sample 10` com a chave, o relatório real (tokens medidos pelo `usage` da API) é impresso e substitui esta tabela.
+Projeção (custo médio ≈ US$ 0,000128 por proposição): **1.000 proposições ≈ US$ 0,13**. Reexecutar sem novidades custa US$ 0 (0 pendentes). Preços usados: os de `.env.example` (conferir na tabela oficial).
+
+Resultado nos 261 itens: tema (Segurança Pública 73, Tributário & Fiscal 62, Meio Ambiente 30, Saúde 23, Administração 22, Tecnologia & IA 16, Trabalhista 13, Agronegócio 10, Educação 6, Energia 6); criticidade ALTO 6, MEDIO 181, BAIXO 74; 249 resumos executivos.
+**Observações:** com `RELEVANCE_THRESHOLD=0,30`, 249 de 261 foram ao LLM (limiar pouco seletivo, mas barato); o LLM tende a MEDIO (181 de 261), então a criticidade ainda precisa de calibração com os analistas.
 
 ## 7. Guia de execução
 ```bash
@@ -150,7 +151,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 | fact_votacoes | 1.595 | idem (janela de votos 80d) |
 | fact_votos_nominais | 2.545 | idem |
 | fact_despesas | 997 com 40 deputados; **14.819 com os 513 deputados** (`--despesas-n 513`, 90 em quarentena de 14.911) | 472 |
-| dim_temas_oficiais | 0 — **IA pendente** | 0 |
+| dim_temas_oficiais | 10 (com vetor) | 10 |
 
 - ✅ **Idempotência:** 3 execuções seguidas (30d, 30d, 7d) deixaram as contagens idênticas.
 - ✅ **Quarentena:** 2 despesas `<= 0` (lote de 30 dias) em `data/quarantine/`; 954 de 999 tiveram o sinal corrigido (ADR-008).
@@ -164,13 +165,13 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 |---|---|
 | Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ (sem IA) |
 | Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector |
-| IA alimenta alerta e digest | ⚠️ ligação implementada e testada com mock; **resultado real PENDENTE** (chave OpenAI) |
+| IA alimenta alerta e digest | ✅ IA real no Supabase; consultas do alerta/digest rodam sobre os dados classificados (cards e digest reais gerados localmente); **envio real via n8n PENDENTE** |
 | JSON do n8n importa e fluxo testado | ⚠️ estrutura, conexões, SQL e JS validados (`scripts/validate_n8n.py`); **importação/execução no n8n PENDENTE** (n8n não pôde ser executado aqui: Node v14 local) |
 | README + pitch de 6 slides | ✅ (`docs/pitch_bussola_publica.pptx`) |
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-- Dry-run real de IA, calibração do limiar de relevância e validação dos resumos com analistas: pendentes.
+- Calibração do limiar de relevância e da criticidade e validação dos resumos com analistas: pendentes (ver seção 6).
 - CEAP carregada para 40 deputados por padrão (custo de chamadas); `--despesas-n 513` para todos. Valores de CEAP têm defasagem de publicação.
 - `pauta_comissao` é heurística sobre a tramitação atual; não consulta a pauta oficial (`/eventos`).
 - O alerta e o digest do n8n funcionam **sem IA** (urgência/pauta disparam; tema aparece como "não classificado"). Card real de exemplo: `docs/prints_evidencias/exemplo_card_telegram_real.txt` (MPV 1400/2026).
