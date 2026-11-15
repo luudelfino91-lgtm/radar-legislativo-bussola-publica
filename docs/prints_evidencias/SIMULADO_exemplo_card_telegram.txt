@@ -1,0 +1,31 @@
+🔴 <b>PL 5851/2026</b> — criticidade <b>ALTO</b>
+<b>Tema:</b> Saúde (score 0.40)
+
+<b>Ementa:</b> Dispõe sobre a destinação de parcela da receita do Imposto Seletivo ao financiamento adicional de tratamentos de saúde no âmbito do Sistema Único de Saúde (SUS).
+
+<b>Resumo:</b> [SIMULADO] Resumo gerado por mock deterministico para teste de encanamento.
+
+<a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3195628">Inteiro teor (Câmara)</a>
+
+----------
+
+🔴 <b>PL 5809/2026</b> — criticidade <b>ALTO</b>
+<b>Tema:</b> Educação (score 0.44)
+
+<b>Ementa:</b> Veda proibições administrativas genéricas ao consumo de refeições por profissionais da educação nas unidades públicas de educação básica.
+
+<b>Resumo:</b> [SIMULADO] Resumo gerado por mock deterministico para teste de encanamento.
+
+<a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3192722">Inteiro teor (Câmara)</a>
+
+----------
+
+🔴 <b>MPV 1400/2026</b> — criticidade <b>ALTO</b>
+<b>Tema:</b> Agronegócio (score 0.08)
+<b>Sinais:</b> URGÊNCIA
+
+<b>Ementa:</b> Altera a Lei nº 14.237, de 19 de novembro de 2021, para prorrogar o prazo de vigência do Auxílio Gás do Povo.
+
+<b>Resumo:</b> [SIMULADO] Resumo gerado por mock deterministico para teste de encanamento.
+
+<a href="https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3191410">Inteiro teor (Câmara)</a>

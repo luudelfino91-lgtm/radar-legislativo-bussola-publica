@@ -1,0 +1,368 @@
+{
+  "name": "Radar Legislativo - Bussola Publica",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "f1-trigger",
+      "name": "Diario 06h00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/radar-legislativo-bussola-publica && python -m src.main --days 7"
+      },
+      "id": "f1-pipeline",
+      "name": "Executar pipeline incremental",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Requer repo + .env no host do n8n. Pipeline e idempotente (upsert + cache raw)."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,\n       em_urgencia, pauta_comissao, resumo_executivo_ia, impacto_setorial, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE alertado_em IS NULL\n  AND nivel_criticidade IS NOT NULL\n  AND (nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))\n  AND data_apresentacao >= now() - interval '7 days'\nORDER BY CASE nivel_criticidade WHEN 'ALTO' THEN 1 ELSE 2 END, data_apresentacao DESC\nLIMIT 20;",
+        "options": {}
+      },
+      "id": "f1-query",
+      "name": "Proposicoes novas criticas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Supabase Postgres (Radar)"
+        }
+      },
+      "alwaysOutputData": false,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nreturn $input.all().map(i => {\n  const p = i.json;\n  const flag = p.nivel_criticidade === 'ALTO' ? '🔴' : '🟠';\n  const extra = [p.em_urgencia ? 'URGÊNCIA' : null, p.pauta_comissao ? 'PAUTA EM COMISSÃO' : null].filter(Boolean).join(' · ');\n  const texto = `${flag} <b>${esc(p.proposicao)}</b> — criticidade <b>${esc(p.nivel_criticidade)}</b>\\n` +\n    `<b>Tema:</b> ${esc(p.tema_ia)} (score ${Number(p.score_similaridade).toFixed(2)})${extra ? '\\n<b>Sinais:</b> ' + extra : ''}\\n\\n` +\n    `<b>Ementa:</b> ${esc(p.ementa)}\\n\\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia ?? 'n/d')}\\n\\n` +\n    `<a href=\"${esc(p.url_inteiro_teor)}\">Inteiro teor (Câmara)</a>`;\n  return { json: { id_proposicao: p.id_proposicao, texto } };\n});"
+      },
+      "id": "f1-card",
+      "name": "Montar card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "f1-telegram",
+      "name": "Enviar card Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Telegram Bot (Radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = $1;",
+        "options": {
+          "queryReplacement": "={{ $('Montar card').item.json.id_proposicao }}"
+        }
+      },
+      "id": "f1-mark",
+      "name": "Marcar como alertada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Supabase Postgres (Radar)"
+        }
+      },
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 17 * * 5"
+            }
+          ]
+        }
+      },
+      "id": "f2-trigger",
+      "name": "Sexta 17h00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(tema_ia, 'Sem classificação') AS tema, count(*) AS qtd,\n       count(*) FILTER (WHERE nivel_criticidade = 'ALTO') AS qtd_alto\nFROM vw_radar_executivo\nWHERE data_apresentacao >= now() - interval '7 days'\nGROUP BY 1 ORDER BY qtd DESC;",
+        "options": {}
+      },
+      "id": "f2-q1",
+      "name": "Volume por tema",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Supabase Postgres (Radar)"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT proposicao, tema_ia, nivel_criticidade, score_similaridade, resumo_executivo_ia, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE data_apresentacao >= now() - interval '7 days' AND nivel_criticidade IS NOT NULL\nORDER BY CASE nivel_criticidade WHEN 'ALTO' THEN 1 WHEN 'MEDIO' THEN 2 ELSE 3 END,\n         em_urgencia DESC, score_similaridade DESC NULLS LAST\nLIMIT 5;",
+        "options": {}
+      },
+      "id": "f2-q2",
+      "name": "Top 5 criticas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Supabase Postgres (Radar)"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT sigla_partido_autor AS partido, count(*) AS proposicoes\nFROM fact_proposicoes\nWHERE data_apresentacao >= now() - interval '7 days' AND sigla_partido_autor IS NOT NULL\nGROUP BY 1 ORDER BY proposicoes DESC, partido LIMIT 1;",
+        "options": {}
+      },
+      "id": "f2-q3",
+      "name": "Partido mais ativo",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Supabase Postgres (Radar)"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst vol = $('Volume por tema').all().map(i => i.json);\nconst top = $('Top 5 criticas').all().map(i => i.json);\nconst part = $('Partido mais ativo').all().map(i => i.json)[0];\nconst total = vol.reduce((a, r) => a + Number(r.qtd), 0);\nconst linhas = vol.map(r => `<tr><td>${esc(r.tema)}</td><td align=\"right\">${r.qtd}</td><td align=\"right\">${r.qtd_alto}</td></tr>`).join('');\nconst cards = top.map((r, k) => `<li><b>${esc(r.proposicao)}</b> [${esc(r.nivel_criticidade)}] — ${esc(r.tema_ia)}<br>${esc(r.resumo_executivo_ia ?? '')}<br><a href=\"${esc(r.url_inteiro_teor)}\">inteiro teor</a></li>`).join('');\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:680px\"><h2>Radar Legislativo — Digest semanal</h2>` +\n  `<p>${total} proposições (PL/PLP/PEC/MPV) apresentadas nos últimos 7 dias.</p>` +\n  `<h3>Volume por tema</h3><table border=\"0\" cellpadding=\"4\" width=\"100%\"><tr><th align=\"left\">Tema</th><th>Qtd</th><th>Alta criticidade</th></tr>${linhas}</table>` +\n  `<h3>Top 5 mais críticas</h3><ol>${cards}</ol>` +\n  `<h3>Partido mais ativo</h3><p>${part ? esc(part.partido) + ' — ' + part.proposicoes + ' proposições' : 'n/d'}</p>` +\n  `<p style=\"color:#888;font-size:12px\">Bússola Pública · gerado automaticamente a partir do Supabase.</p></div>`;\nreturn [{ json: { html, assunto: `Radar Legislativo — semana com ${total} proposições` } }];"
+      },
+      "id": "f2-html",
+      "name": "Montar HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "radar@seu-dominio.com.br",
+        "toEmail": "diretoria@seu-dominio.com.br",
+        "subject": "={{ $json.assunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "f2-email",
+      "name": "Enviar e-mail executivo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        400
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "SMTP (Radar)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Diario 06h00": {
+      "main": [
+        [
+          {
+            "node": "Executar pipeline incremental",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar pipeline incremental": {
+      "main": [
+        [
+          {
+            "node": "Proposicoes novas criticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proposicoes novas criticas": {
+      "main": [
+        [
+          {
+            "node": "Montar card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar card": {
+      "main": [
+        [
+          {
+            "node": "Enviar card Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar card Telegram": {
+      "main": [
+        [
+          {
+            "node": "Marcar como alertada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sexta 17h00": {
+      "main": [
+        [
+          {
+            "node": "Volume por tema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Volume por tema": {
+      "main": [
+        [
+          {
+            "node": "Top 5 criticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top 5 criticas": {
+      "main": [
+        [
+          {
+            "node": "Partido mais ativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partido mais ativo": {
+      "main": [
+        [
+          {
+            "node": "Montar HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar HTML": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail executivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {},
+  "tags": []
+}
