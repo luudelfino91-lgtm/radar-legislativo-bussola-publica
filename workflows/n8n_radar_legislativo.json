@@ -23,20 +23,6 @@
     },
     {
       "parameters": {
-        "command": "cd /opt/radar-legislativo-bussola-publica && python -m src.main --days 7"
-      },
-      "id": "f1-pipeline",
-      "name": "Executar pipeline incremental",
-      "type": "n8n-nodes-base.executeCommand",
-      "typeVersion": 1,
-      "position": [
-        240,
-        0
-      ],
-      "notes": "Requer repo + .env no host do n8n. Pipeline e idempotente (upsert + cache raw)."
-    },
-    {
-      "parameters": {
         "operation": "executeQuery",
         "query": "SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,\n       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE alertado_em IS NULL\n  AND data_apresentacao >= now() - interval '7 days'\n  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))\nORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC\nLIMIT 20;",
         "options": {}
@@ -248,17 +234,6 @@
   ],
   "connections": {
     "Diario 06h00": {
-      "main": [
-        [
-          {
-            "node": "Executar pipeline incremental",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Executar pipeline incremental": {
       "main": [
         [
           {

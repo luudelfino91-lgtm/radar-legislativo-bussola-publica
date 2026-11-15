@@ -1,0 +1,16 @@
+# n8n local para o Radar Legislativo. Uso: docker compose up -d  ->  http://localhost:5678
+# Nenhum segredo aqui: credenciais (Postgres, Telegram, SMTP) sao criadas na interface do n8n.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+volumes:
+  n8n_data:

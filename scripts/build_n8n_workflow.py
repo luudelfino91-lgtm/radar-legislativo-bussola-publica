@@ -76,12 +76,9 @@ def pg(name, pos, query, once=True, replacement=None, node_id=None):
 
 
 nodes = [
-    # ---------- Fluxo 1: ingestao diaria 06h00 + alerta ----------
+    # ---------- Fluxo 1: alerta diario 06h00 (a ingestao roda fora do n8n: ver README) ----------
     {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 6 * * *"}]}},
      "id": "f1-trigger", "name": "Diario 06h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
-    {"parameters": {"command": "cd /opt/radar-legislativo-bussola-publica && python -m src.main --days 7"},
-     "id": "f1-pipeline", "name": "Executar pipeline incremental", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1,
-     "position": [240, 0], "notes": "Requer repo + .env no host do n8n. Pipeline e idempotente (upsert + cache raw)."},
     pg("Proposicoes novas criticas", [480, 0], Q_ALERTAS, once=True, node_id="f1-query"),
     {"parameters": {"jsCode": JS_CARD}, "id": "f1-card", "name": "Montar card", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [720, 0]},
     {"parameters": {"chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM", "text": "={{ $json.texto }}",
@@ -111,7 +108,7 @@ def link(a, b):
 
 
 connections = {}
-for a, b in [("Diario 06h00", "Executar pipeline incremental"), ("Executar pipeline incremental", "Proposicoes novas criticas"),
+for a, b in [("Diario 06h00", "Proposicoes novas criticas"),
              ("Proposicoes novas criticas", "Montar card"), ("Montar card", "Enviar card Telegram"),
              ("Enviar card Telegram", "Marcar como alertada"),
              ("Sexta 17h00", "Volume por tema"), ("Volume por tema", "Top 5 criticas"), ("Top 5 criticas", "Partido mais ativo"),
