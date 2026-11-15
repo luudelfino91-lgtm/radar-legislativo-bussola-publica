@@ -135,12 +135,12 @@ python -m src.main --days 30                           # 3) produção (30 dias)
 Sem Supabase para testar localmente: `python scripts/local_pg.py` sobe PostgreSQL 16 + pgvector (pacote `pgserver`) e imprime a `DATABASE_URL`.
 Flags úteis: `--despesas-n 513` (CEAP de todos os deputados), `--votos-days 80`, `--estimate-only` (custo offline).
 
-**Supabase:** crie o projeto, copie a connection string (URI) para `DATABASE_URL`. A extensão `vector` é criada pelo DDL. **Link de leitura do banco:** [Radar_Legislativo no Supabase](https://supabase.com/dashboard/project/njqacqkppllliuqwulgq) (requer login do dono; projeto criado, `us-east-1`; DDL ainda **não** aplicado nele — nunca publique a connection string).
+**Supabase:** crie o projeto, copie a connection string (URI) para `DATABASE_URL`. A extensão `vector` é criada pelo DDL. **Link de leitura do banco:** [Radar_Legislativo no Supabase](https://supabase.com/dashboard/project/njqacqkppllliuqwulgq) (requer login do dono; projeto criado, `us-east-1`; DDL, views e carga de 7/30 dias **já aplicados e verificados nele** (PostgreSQL 17.11) — nunca publique a connection string).
 
 **n8n:** Workflows → Import from File → `workflows/n8n_radar_legislativo.json`. Crie as credenciais (nomes esperados): *Supabase Postgres (Radar)*, *Telegram Bot (Radar)*, *SMTP (Radar)*; troque `COLOQUE_O_CHAT_ID_DO_TELEGRAM` e os e-mails em "Enviar e-mail executivo". O nó "Executar pipeline incremental" usa *Execute Command* (precisa do repo + `.env` no host do n8n e, no n8n ≥ 2.0, de habilitar o nó); alternativa: agendar o pipeline por cron e remover esse nó. Teste: execute cada fluxo manualmente ("Execute workflow") e confira o card no Telegram; o fluxo marca `alertado_em` para não repetir alerta.
 
 ## 8. Evidências reais (executadas aqui)
-Ambiente: Python 3.12, PostgreSQL 16.2 + pgvector 0.6.2 locais (`scripts/local_pg.py`), API real da Câmara em 2026-11-15. Fonte bruta: [`docs/prints_evidencias/evidencias_execucao.txt`](docs/prints_evidencias/evidencias_execucao.txt).
+Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em PostgreSQL 16.2 + pgvector local (`scripts/local_pg.py`) e **repetido no Supabase (PostgreSQL 17.11)** com contagens idênticas (7d ×2 e 30d+votos 80d ×2, sem duplicar). Fonte bruta: [`docs/prints_evidencias/evidencias_execucao.txt`](docs/prints_evidencias/evidencias_execucao.txt).
 
 | Tabela | Linhas (`--days 30 --votos-days 80`) | Janela de 7 dias |
 |---|---|---|

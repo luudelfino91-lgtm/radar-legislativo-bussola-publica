@@ -43,7 +43,7 @@ Afonso Florence            PT       63690.57              52                    
   proposicao       data  em_urgencia tema_ia nivel_criticidade                                                                 ementa
 PL 5856/2026 2026-11-13        False    None              None Altera a Lei nº 14.597, de 14 de junho de 2023 (Lei Geral do Esporte),
 PL 5855/2026 2026-11-13        False    None              None Altera a Lei nº 9.249, de 26 de dezembro de 1995, para elevar a alíquo
-PL 5853/2026 2026-11-13        False    None              None Dispõe sobre a incidência do Imposto de Renda Retido na Fonte sobre os
+PL 5852/2026 2026-11-13        False    None              None Institui o Imposto sobre Grandes Fortunas, previsto no art. 153, incis
 
 ## Partido autor com mais proposicoes
 sigla_partido_autor  count
