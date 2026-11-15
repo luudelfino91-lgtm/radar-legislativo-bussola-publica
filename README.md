@@ -149,7 +149,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 | fact_proposicoes | **261** | 71 |
 | fact_votacoes | 1.595 | idem (janela de votos 80d) |
 | fact_votos_nominais | 2.545 | idem |
-| fact_despesas | 997 (40 deputados) | 472 |
+| fact_despesas | 997 com 40 deputados; **14.819 com os 513 deputados** (`--despesas-n 513`, 90 em quarentena de 14.911) | 472 |
 | dim_temas_oficiais | 0 — **IA pendente** | 0 |
 
 - ✅ **Idempotência:** 3 execuções seguidas (30d, 30d, 7d) deixaram as contagens idênticas.
@@ -173,6 +173,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 - Dry-run real de IA, calibração do limiar de relevância e validação dos resumos com analistas: pendentes.
 - CEAP carregada para 40 deputados por padrão (custo de chamadas); `--despesas-n 513` para todos. Valores de CEAP têm defasagem de publicação.
 - `pauta_comissao` é heurística sobre a tramitação atual; não consulta a pauta oficial (`/eventos`).
+- O alerta e o digest do n8n funcionam **sem IA** (urgência/pauta disparam; tema aparece como "não classificado"). Card real de exemplo: `docs/prints_evidencias/exemplo_card_telegram_real.txt` (MPV 1400/2026).
 - Autoria: só o primeiro proponente deputado define o partido; autores do Executivo/Senado ficam sem partido (68 de 71 proposições tinham partido na janela de 7 dias).
 - Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
 - Próximos passos: orquestrar o pipeline por cron/GitHub Actions, painel BI sobre as views, relatores e tramitação histórica, Senado.

@@ -60,9 +60,9 @@ try:
     cards = run_js(nodes["Montar card"]["parameters"]["jsCode"], ev["alertas"])
     refs = {"Volume por tema": ev["volume"], "Top 5 criticas": ev["top5"], "Partido mais ativo": ev["partido"]}
     dig = run_js(nodes["Montar HTML"]["parameters"]["jsCode"], [], refs)
-    (ROOT / "docs" / "prints_evidencias" / "SIMULADO_exemplo_card_telegram.txt").write_text(
+    (ROOT / "docs" / "prints_evidencias" / "exemplo_card_telegram_real.txt").write_text(
         "\n\n----------\n\n".join(c["json"]["texto"] for c in cards[:3]), encoding="utf-8")
-    (ROOT / "docs" / "prints_evidencias" / "SIMULADO_exemplo_digest.html").write_text(dig[0]["json"]["html"], encoding="utf-8")
+    (ROOT / "docs" / "prints_evidencias" / "exemplo_digest_real.html").write_text(dig[0]["json"]["html"], encoding="utf-8")
     print(f"JS OK: {len(cards)} cards gerados; digest HTML {len(dig[0]['json']['html'])} chars")
 except FileNotFoundError:
     print("node ausente: JS dos nos Code nao executado")

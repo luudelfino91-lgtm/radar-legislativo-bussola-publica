@@ -5,13 +5,12 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "workflows" / "n8n_radar_legislativo.json"
 
 Q_ALERTAS = """SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,
-       em_urgencia, pauta_comissao, resumo_executivo_ia, impacto_setorial, url_inteiro_teor
+       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor
 FROM vw_radar_executivo
 WHERE alertado_em IS NULL
-  AND nivel_criticidade IS NOT NULL
-  AND (nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))
   AND data_apresentacao >= now() - interval '7 days'
-ORDER BY CASE nivel_criticidade WHEN 'ALTO' THEN 1 ELSE 2 END, data_apresentacao DESC
+  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))
+ORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC
 LIMIT 20;"""
 
 Q_MARCAR = "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = $1;"
@@ -22,11 +21,11 @@ FROM vw_radar_executivo
 WHERE data_apresentacao >= now() - interval '7 days'
 GROUP BY 1 ORDER BY qtd DESC;"""
 
-Q_TOP5 = """SELECT proposicao, tema_ia, nivel_criticidade, score_similaridade, resumo_executivo_ia, url_inteiro_teor
+Q_TOP5 = """SELECT proposicao, tema_ia, nivel_criticidade, em_urgencia, regime, sigla_partido_autor, ementa, resumo_executivo_ia, url_inteiro_teor
 FROM vw_radar_executivo
-WHERE data_apresentacao >= now() - interval '7 days' AND nivel_criticidade IS NOT NULL
-ORDER BY CASE nivel_criticidade WHEN 'ALTO' THEN 1 WHEN 'MEDIO' THEN 2 ELSE 3 END,
-         em_urgencia DESC, score_similaridade DESC NULLS LAST
+WHERE data_apresentacao >= now() - interval '7 days'
+ORDER BY CASE nivel_criticidade WHEN 'ALTO' THEN 1 WHEN 'MEDIO' THEN 2 WHEN 'BAIXO' THEN 3 ELSE 4 END,
+         em_urgencia DESC, score_similaridade DESC NULLS LAST, data_apresentacao DESC
 LIMIT 5;"""
 
 Q_PARTIDO = """SELECT sigla_partido_autor AS partido, count(*) AS proposicoes
@@ -37,11 +36,13 @@ GROUP BY 1 ORDER BY proposicoes DESC, partido LIMIT 1;"""
 JS_CARD = r"""const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 return $input.all().map(i => {
   const p = i.json;
-  const flag = p.nivel_criticidade === 'ALTO' ? '🔴' : '🟠';
-  const extra = [p.em_urgencia ? 'URGÊNCIA' : null, p.pauta_comissao ? 'PAUTA EM COMISSÃO' : null].filter(Boolean).join(' · ');
-  const texto = `${flag} <b>${esc(p.proposicao)}</b> — criticidade <b>${esc(p.nivel_criticidade)}</b>\n` +
-    `<b>Tema:</b> ${esc(p.tema_ia)} (score ${Number(p.score_similaridade).toFixed(2)})${extra ? '\n<b>Sinais:</b> ' + extra : ''}\n\n` +
-    `<b>Ementa:</b> ${esc(p.ementa)}\n\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia ?? 'n/d')}\n\n` +
+  const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';
+  const extra = [p.em_urgencia ? 'URGÊNCIA (' + esc(p.regime) + ')' : null, p.pauta_comissao ? 'PAUTA EM COMISSÃO' : null].filter(Boolean).join(' · ');
+  const tema = p.tema_ia ? `${esc(p.tema_ia)} (score ${Number(p.score_similaridade).toFixed(2)})` : 'não classificado (IA desligada)';
+  const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';
+  const resumo = p.resumo_executivo_ia ? `\n\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';
+  const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\n<b>Tema:</b> ${tema}${extra ? '\n<b>Sinais:</b> ' + extra : ''}` +
+    `${p.sigla_partido_autor ? '\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\n\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}\n\n` +
     `<a href="${esc(p.url_inteiro_teor)}">Inteiro teor (Câmara)</a>`;
   return { json: { id_proposicao: p.id_proposicao, texto } };
 });"""
@@ -52,7 +53,7 @@ const top = $('Top 5 criticas').all().map(i => i.json);
 const part = $('Partido mais ativo').all().map(i => i.json)[0];
 const total = vol.reduce((a, r) => a + Number(r.qtd), 0);
 const linhas = vol.map(r => `<tr><td>${esc(r.tema)}</td><td align="right">${r.qtd}</td><td align="right">${r.qtd_alto}</td></tr>`).join('');
-const cards = top.map((r, k) => `<li><b>${esc(r.proposicao)}</b> [${esc(r.nivel_criticidade)}] — ${esc(r.tema_ia)}<br>${esc(r.resumo_executivo_ia ?? '')}<br><a href="${esc(r.url_inteiro_teor)}">inteiro teor</a></li>`).join('');
+const cards = top.map((r, k) => `<li><b>${esc(r.proposicao)}</b>${r.nivel_criticidade ? ' [' + esc(r.nivel_criticidade) + ']' : ''}${r.em_urgencia ? ' · URGÊNCIA' : ''}${r.tema_ia ? ' — ' + esc(r.tema_ia) : ''}<br>${esc(r.resumo_executivo_ia ?? r.ementa ?? '')}<br><a href="${esc(r.url_inteiro_teor)}">inteiro teor</a></li>`).join('');
 const html = `<div style="font-family:Arial,sans-serif;max-width:680px"><h2>Radar Legislativo — Digest semanal</h2>` +
   `<p>${total} proposições (PL/PLP/PEC/MPV) apresentadas nos últimos 7 dias.</p>` +
   `<h3>Volume por tema</h3><table border="0" cellpadding="4" width="100%"><tr><th align="left">Tema</th><th>Qtd</th><th>Alta criticidade</th></tr>${linhas}</table>` +
