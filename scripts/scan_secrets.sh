@@ -3,8 +3,8 @@
 # Padroes: chave OpenAI (sk-...), token de bot Telegram, URL postgres com senha, JWT, e NOME=valor literal longo.
 PAT='(sk-[A-Za-z0-9_-]{20,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|postgres(ql)?://[^ :"/]+:[^ @"]{3,}@|eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}|(OPENAI_API_KEY|PASSWORD|SECRET|TOKEN)[[:space:]]*=[[:space:]]*[A-Za-z0-9_-]{12,}[[:space:]]*$)'
 fail=0
-echo "== arvore de trabalho (exceto data/ e .git) =="
-if grep -rEn --exclude-dir=.git --exclude-dir=data --exclude-dir=__pycache__ --exclude=scan_secrets.sh "$PAT" .; then fail=1; else echo "nenhum achado"; fi
+echo "== arvore de trabalho (arquivos versionados + novos nao ignorados; .env local e ignorado de proposito) =="
+if git grep -En --untracked -e "$PAT" -- . ":!scripts/scan_secrets.sh" | sed -E "s/(postgres(ql)?:\/\/[^:]*:)[^@]*@/***@/"; [ "${PIPESTATUS[0]}" = 0 ]; then fail=1; else echo "nenhum achado"; fi
 echo "== historico git (todos os commits, linhas adicionadas) =="
 if git log -p --all | grep -E '^\+' | grep -E "$PAT"; then fail=1; else echo "nenhum achado"; fi
 echo "== arquivos sensiveis versionados (.env, raw, logs) =="
