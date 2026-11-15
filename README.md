@@ -1,0 +1,183 @@
+# Radar Legislativo · Bússola Pública (Fase 1 · T01)
+
+Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgvector) → IA (tema, resumo, criticidade) → alertas e digest via n8n.
+
+> **Status honesto.** Tudo que está marcado ✅ foi **executado de verdade** nesta entrega. O que está **PENDENTE** depende de chaves/contas do usuário (OpenAI, Supabase, Telegram, SMTP, n8n) e é listado na seção [Pendências](#pendências-e-ações-manuais). Nenhum número abaixo foi inventado.
+
+## 1. Problema e visão executiva
+A Bússola Pública vende por R$ 15 mil/mês um relatório semanal produzido à mão por 2 analistas lendo o site da Câmara. Dores: planilhas dispersas, perda de histórico, classificação temática inconsistente, alertas manuais, zero métricas.
+**Solução:** coleta automática e idempotente, histórico em banco, classificação por IA que **dispara alerta** (Telegram, 06h00) e **alimenta o digest** executivo (sexta 17h00).
+
+## 2. Arquitetura
+![arquitetura](docs/architecture_diagram.png)
+
+```mermaid
+flowchart LR
+  API[API Dados Abertos<br/>Câmara] --> E[extract.py<br/>retry · cache]
+  E --> RAW[(data/raw<br/>JSON bronze)]
+  RAW --> T[transform.py<br/>limpeza · dedup · quarentena]
+  T --> Q[(data/quarantine)]
+  T --> L[load.py<br/>upsert]
+  L --> DB[(PostgreSQL / Supabase<br/>pgvector)]
+  DB --> AI[ai_enrichment.py<br/>embeddings + LLM]
+  AI --> DB
+  DB --> N8N[n8n]
+  N8N -->|06h00 criticidade ALTO / tema crítico| TG[Telegram]
+  N8N -->|sexta 17h00| MAIL[E-mail HTML]
+```
+
+Estrutura do repositório: `src/` (config, extract, transform, load, ai_enrichment, main) · `sql/` (DDL e views) · `workflows/` (n8n) · `notebooks/` · `tests/` · `scripts/` (utilitários) · `docs/`.
+
+## 3. Modelagem relacional (estrela)
+```mermaid
+erDiagram
+  dim_partidos ||--o{ dim_deputados : "id_partido"
+  dim_deputados ||--o{ fact_proposicoes : "id_deputado_autor"
+  dim_temas_oficiais ||--o{ fact_proposicoes : "id_tema"
+  fact_votacoes ||--o{ fact_votos_nominais : "id_votacao"
+  dim_deputados ||--o{ fact_votos_nominais : "id_deputado"
+  dim_deputados ||--o{ fact_despesas : "id_deputado"
+  dim_partidos { int id_partido PK
+    text sigla UK
+    text nome }
+  dim_deputados { int id_deputado PK
+    text nome
+    text sigla_partido
+    int id_partido FK
+    char sigla_uf }
+  dim_temas_oficiais { smallint id_tema PK
+    text nome UK
+    bool critico
+    vector1536 embedding }
+  fact_proposicoes { bigint id_proposicao PK
+    text sigla_tipo
+    text ementa
+    timestamptz data_apresentacao
+    text regime
+    bool em_urgencia
+    bool pauta_comissao
+    int id_deputado_autor FK
+    smallint id_tema FK
+    text tema_ia
+    real score_similaridade
+    text resumo_executivo_ia
+    text impacto_setorial
+    text nivel_criticidade
+    vector1536 embedding
+    timestamptz alertado_em }
+  fact_votacoes { text id_votacao PK
+    date data
+    text sigla_orgao
+    bigint id_proposicao_objeto
+    smallint aprovacao }
+  fact_votos_nominais { text id_votacao PK_FK
+    int id_deputado PK_FK
+    text tipo_voto
+    text sigla_partido }
+  fact_despesas { int id_deputado PK_FK
+    text cod_documento PK
+    int parcela PK
+    text num_ressarcimento PK
+    numeric valor_liquido
+    text cnpj_cpf_fornecedor }
+```
+DDL completo em [`sql/ddl_schema.sql`](sql/ddl_schema.sql) (PKs, FKs, CHECKs, índices incl. HNSW em `embedding`); views em [`sql/analytical_views.sql`](sql/analytical_views.sql): `vw_radar_executivo`, `vw_ranking_partidos_votacoes`, `vw_auditoria_ceap_deputados`.
+
+## 4. ADRs (decisões e divergências da API)
+| # | Decisão | Motivo |
+|---|---|---|
+| 001 | **Raw antes de transformar**: cada página vai para `data/raw/{endpoint}/{tag}_page_{n}.json` e extração/transformação/carga são módulos separados. | Reprocessar sem rechamar a API, auditoria e idempotência (arquivo existente = chamada não repetida). `tag` = `{data}_d{dias}` para que janelas de 7 e 30 dias não colidam (ajuste ao padrão `{data}_page_{n}`). |
+| 002 | **Upsert** (`ON CONFLICT DO UPDATE`) com colunas presentes no DataFrame. | Rodar 2× não duplica; colunas de IA não são sobrescritas pela recarga. |
+| 003 | **Híbrido embeddings + LLM.** Embeddings (barato) classificam tema e filtram relevância; LLM só resume/gradua criticidade das relevantes. | Controle de custo (FinOps) com explicabilidade (score de similaridade). |
+| 004 | **Filtro `siglaTipo=PL,PLP,PEC,MPV`** na origem. | Sem o filtro, a 1ª página de 100 itens traz sobretudo PAR/PRL/REQ/RIC (ruído). Medido: 71 proposições relevantes em 7 dias. |
+| 005 | **pgvector** (vector(1536), HNSW cosseno). | Similaridade/busca semântica no próprio banco; mesmo schema serve a buscas futuras. |
+| 006 | **FinOps**: `--sample N` imprime tokens/custo e projeta para 1.000 e para o lote antes do lote completo. | Evita surpresa de custo. |
+| 007 | **CEAP**: busca meses `ano/mes` da janela **e o mês anterior**. | CEAP é publicada com defasagem; sem isso a janela vem quase vazia. |
+| 008 | **Divergência da API – `valorLiquido` com sinal invertido**: em ~95% das linhas (954 de 999 no lote de 30 dias) vem `= −(valorDocumento − valorGlosa)`. Corrigimos o sinal nesse padrão exato (`liquido_corrigido=true`) **antes** da regra de quarentena (`<= 0`). | Aplicar a regra literal quarentenaria 100% dos dados. Os que continuam `<= 0` (2 no lote de 30 dias) vão para `data/quarantine/` com log. |
+| 009 | **Divergência – `/votacoes/{id}/votos` rejeita `itens`** (HTTP 400) e devolve o deputado em **`deputado_`** (com underscore); muitas votações não têm votos nominais (lista vazia/404, cacheado). | Observado em chamadas reais; ver notebook. |
+| 010 | Votos só para votações do **PLEN**; janela própria (`--votos-days`). | Votos nominais são esporádicos; na janela de 30 dias havia **0** votos nominais, por isso a carga de evidência usou 80 dias. |
+| 011 | `despesas` sem `codDocumento`/`parcela` (ex.: auxílio-moradia) ganham chave estável `sd-<md5>`. | Evita violar a PK e duplicar na recarga. |
+| 012 | `pauta_comissao` usa só `descricaoTramitacao` em órgão ≠ MESA/PLEN/CN. | O despacho de MPVs traz "Sobrestar Pauta" (falso positivo). Heurística simples; ver limitações. |
+| 013 | Criticidade final = LLM + **piso determinístico**: urgência/pauta nunca ficam BAIXO; urgência + tema crítico ⇒ ALTO. Temas críticos: Tributário & Fiscal, Tecnologia & IA, Trabalhista, Energia. | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
+
+## 5. Prompts da IA (`src/ai_enrichment.py`)
+Modelo de chat: `gpt-4o-mini`, `temperature=0.1`, **saída JSON estruturada** (`json_schema` estrito) e validação local com `jsonschema` (retry até 2×; se falhar, a proposição fica pendente para a próxima execução).
+
+**System:** analista sênior de inteligência legislativa; responder só JSON com `resumo_executivo` (até 3 linhas, sem juridiquês, foco em impacto de negócio), `impacto_setorial`, `nivel_criticidade ∈ {ALTO, MEDIO, BAIXO}`; critérios de criticidade (ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho/fase inicial; BAIXO = simbólico); considerar urgência e pauta; não inventar fatos.
+
+**User (template):** `Proposição: {sigla número/ano}` · `Ementa` · `Palavras-chave` · `Tema (similaridade) e score` · `Regime` · `Em regime de urgência: sim/não` · `Em pauta de comissão: sim/não` · `Órgão/situação atual`. Texto integral dos prompts: constantes `SYSTEM_PROMPT` e `USER_TEMPLATE`.
+
+Caminho A: `text-embedding-3-small` das ementas; cosseno contra os 10 temas (vetor do tema = nome + descrição, pré-calculado em `dim_temas_oficiais`). Relevante = `score ≥ RELEVANCE_THRESHOLD` (padrão 0,30, **a calibrar**) ou urgência ou pauta.
+
+## 6. FinOps de IA — relatório de custo
+**Dry-run real com `--sample 10`: PENDENTE** (não há `OPENAI_API_KEY` neste ambiente; a rede da OpenAI está acessível, mas sem chave).
+O que foi feito: **estimativa offline** (≈4 caracteres/token, preços de `.env.example`, conferir na tabela oficial), sobre as 261 ementas reais do lote de 30 dias e assumindo o **pior caso** (todas vão ao LLM):
+
+| Item | Valor estimado |
+|---|---|
+| Tokens embeddings | ~17,3 mil |
+| Tokens chat entrada / saída | ~97,7 mil / ~44,4 mil |
+| Custo do lote de 30 dias (261 proposições) | ≈ US$ 0,042 |
+| Projeção para 1.000 proposições | ≈ US$ 0,16 |
+
+Isto é **estimativa**, não medição. Depois de rodar `python -m src.main --days 7 --sample 10` com a chave, o relatório real (tokens medidos pelo `usage` da API) é impresso e substitui esta tabela.
+
+## 7. Guia de execução
+```bash
+python -m venv .venv && .venv\Scripts\activate        # Windows (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+cp .env.example .env                                   # preencha DATABASE_URL e OPENAI_API_KEY (nunca commite)
+pytest -q                                              # 23 testes, sem rede
+python -m src.main --days 7 --no-ai                    # 1) janela de 7 dias, sem IA
+python -m src.main --days 7 --sample 10                # 2) dry-run de IA: tokens, custo, projeção
+python -m src.main --days 30                           # 3) produção (30 dias) com IA
+```
+Sem Supabase para testar localmente: `python scripts/local_pg.py` sobe PostgreSQL 16 + pgvector (pacote `pgserver`) e imprime a `DATABASE_URL`.
+Flags úteis: `--despesas-n 513` (CEAP de todos os deputados), `--votos-days 80`, `--estimate-only` (custo offline).
+
+**Supabase:** crie o projeto, copie a connection string (URI) para `DATABASE_URL`. A extensão `vector` é criada pelo DDL. **Link de leitura do banco:** _a preencher após criar o projeto (ex.: `https://supabase.com/dashboard/project/<ref>`; nunca publique a connection string)._
+
+**n8n:** Workflows → Import from File → `workflows/n8n_radar_legislativo.json`. Crie as credenciais (nomes esperados): *Supabase Postgres (Radar)*, *Telegram Bot (Radar)*, *SMTP (Radar)*; troque `COLOQUE_O_CHAT_ID_DO_TELEGRAM` e os e-mails em "Enviar e-mail executivo". O nó "Executar pipeline incremental" usa *Execute Command* (precisa do repo + `.env` no host do n8n e, no n8n ≥ 2.0, de habilitar o nó); alternativa: agendar o pipeline por cron e remover esse nó. Teste: execute cada fluxo manualmente ("Execute workflow") e confira o card no Telegram; o fluxo marca `alertado_em` para não repetir alerta.
+
+## 8. Evidências reais (executadas aqui)
+Ambiente: Python 3.12, PostgreSQL 16.2 + pgvector 0.6.2 locais (`scripts/local_pg.py`), API real da Câmara em 2026-11-15. Fonte bruta: [`docs/prints_evidencias/evidencias_execucao.txt`](docs/prints_evidencias/evidencias_execucao.txt).
+
+| Tabela | Linhas (`--days 30 --votos-days 80`) | Janela de 7 dias |
+|---|---|---|
+| dim_partidos | 21 | 21 |
+| dim_deputados | 522 (513 + suplentes vistos em votos) | idem |
+| fact_proposicoes | **261** | 71 |
+| fact_votacoes | 1.595 | idem (janela de votos 80d) |
+| fact_votos_nominais | 2.545 | idem |
+| fact_despesas | 997 (40 deputados) | 472 |
+| dim_temas_oficiais | 0 — **IA pendente** | 0 |
+
+- ✅ **Idempotência:** 3 execuções seguidas (30d, 30d, 7d) deixaram as contagens idênticas.
+- ✅ **Quarentena:** 2 despesas `<= 0` (lote de 30 dias) em `data/quarantine/`; 954 de 999 tiveram o sinal corrigido (ADR-008).
+- ✅ **Views** consultam sem erro. Amostra real — proposições por partido autor: PT 60, PL 51, PDT 19. Auditoria CEAP (top gasto no período, 40 deputados): Ana Pimentel (PT) R$ 93.057,04, 82 documentos.
+- ✅ Exemplo real de sinal de urgência: MPV 1400/2026 ("Auxílio Gás do Povo"), regime *Urgência (Art. 62, CF)*, `em_urgencia = true`.
+- ✅ **Testes:** `pytest` → 23 passed (paginação, idempotência do cache, dedup, quarentena, correção de sinal, upsert idempotente, parsing/validação do JSON da IA, retry, piso de criticidade, custo).
+- ✅ **Plumbing da IA e do n8n com cliente SIMULADO** (`scripts/demo_mock_ai.py`, banco `radar_mock` separado): o `UPDATE` de enriquecimento, as 5 consultas SQL do n8n e o JS dos nós *Code* rodaram com sucesso; amostras em `docs/prints_evidencias/SIMULADO_*`. **Esses temas/criticidades/resumos são fictícios (mock determinístico) e não representam o modelo real.**
+
+## 9. Critérios de aceite — situação
+| Critério | Situação |
+|---|---|
+| Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ (sem IA) |
+| Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector |
+| IA alimenta alerta e digest | ⚠️ ligação implementada e testada com mock; **resultado real PENDENTE** (chave OpenAI) |
+| JSON do n8n importa e fluxo testado | ⚠️ estrutura, conexões, SQL e JS validados (`scripts/validate_n8n.py`); **importação/execução no n8n PENDENTE** (n8n não pôde ser executado aqui: Node v14 local) |
+| README + pitch de 6 slides | ✅ (`docs/pitch_bussola_publica.pptx`) |
+| Varredura de segredos | ✅ ver seção 11 |
+
+## 10. Limitações conhecidas e próximos passos
+- Dry-run real de IA, calibração do limiar de relevância e validação dos resumos com analistas: pendentes.
+- CEAP carregada para 40 deputados por padrão (custo de chamadas); `--despesas-n 513` para todos. Valores de CEAP têm defasagem de publicação.
+- `pauta_comissao` é heurística sobre a tramitação atual; não consulta a pauta oficial (`/eventos`).
+- Autoria: só o primeiro proponente deputado define o partido; autores do Executivo/Senado ficam sem partido (68 de 71 proposições tinham partido na janela de 7 dias).
+- Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
+- Próximos passos: orquestrar o pipeline por cron/GitHub Actions, painel BI sobre as views, relatores e tramitação histórica, Senado.
+
+## 11. Segurança
+`.env` e `data/raw/` ignorados; `.env.example` sem valores; sem chaves no código. Varredura final (árvore e histórico git) descrita abaixo.
+
+**Resultado da varredura:** ver `scripts/scan_secrets.sh` (executada antes da entrega; saída registrada na seção final do relatório).
