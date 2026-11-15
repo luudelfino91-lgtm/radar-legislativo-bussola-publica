@@ -1,0 +1,117 @@
+-- Radar Legislativo - Bussola Publica | modelo estrela (PostgreSQL 15+/Supabase, pgvector)
+-- Idempotente: pode ser executado varias vezes.
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- ===================== DIMENSOES =====================
+CREATE TABLE IF NOT EXISTS dim_partidos (
+    id_partido  integer PRIMARY KEY,
+    sigla       text NOT NULL UNIQUE,
+    nome        text,
+    uri         text
+);
+
+CREATE TABLE IF NOT EXISTS dim_deputados (
+    id_deputado    integer PRIMARY KEY,
+    nome           text NOT NULL,
+    sigla_partido  text,
+    id_partido     integer REFERENCES dim_partidos(id_partido),
+    sigla_uf       char(2),
+    id_legislatura integer,
+    url_foto       text,
+    email          text
+);
+CREATE INDEX IF NOT EXISTS ix_dep_partido ON dim_deputados(id_partido);
+
+CREATE TABLE IF NOT EXISTS dim_temas_oficiais (
+    id_tema    smallint PRIMARY KEY,
+    nome       text NOT NULL UNIQUE,
+    descricao  text NOT NULL,
+    critico    boolean NOT NULL DEFAULT false,
+    embedding  vector(1536)          -- pre-calculado (text-embedding-3-small) pelo ai_enrichment
+);
+
+-- ===================== FATOS =====================
+CREATE TABLE IF NOT EXISTS fact_proposicoes (
+    id_proposicao         bigint PRIMARY KEY,
+    sigla_tipo            text NOT NULL,
+    numero                integer,
+    ano                   integer,
+    ementa                text,
+    keywords              text,
+    data_apresentacao     timestamptz NOT NULL,
+    regime                text,
+    apreciacao            text,
+    sigla_orgao_status    text,
+    descricao_tramitacao  text,
+    despacho              text,
+    data_status           timestamptz,
+    url_inteiro_teor      text,
+    uri                   text,
+    em_urgencia           boolean NOT NULL DEFAULT false,
+    pauta_comissao        boolean NOT NULL DEFAULT false,
+    id_deputado_autor     integer REFERENCES dim_deputados(id_deputado),
+    sigla_partido_autor   text,
+    -- enriquecimento por IA (Etapa 4)
+    id_tema               smallint REFERENCES dim_temas_oficiais(id_tema),
+    tema_ia               text,
+    score_similaridade    real,
+    resumo_executivo_ia   text,
+    impacto_setorial      text,
+    nivel_criticidade     text CHECK (nivel_criticidade IN ('ALTO','MEDIO','BAIXO')),
+    embedding             vector(1536),
+    enriquecido_em        timestamptz,
+    alertado_em           timestamptz,           -- preenchido pelo n8n apos enviar o card (evita alerta duplicado)
+    carregado_em          timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ck_tipo CHECK (sigla_tipo IN ('PL','PLP','PEC','MPV'))
+);
+CREATE INDEX IF NOT EXISTS ix_prop_data      ON fact_proposicoes(data_apresentacao DESC);
+CREATE INDEX IF NOT EXISTS ix_prop_tema      ON fact_proposicoes(id_tema);
+CREATE INDEX IF NOT EXISTS ix_prop_crit      ON fact_proposicoes(nivel_criticidade);
+CREATE INDEX IF NOT EXISTS ix_prop_partido   ON fact_proposicoes(sigla_partido_autor);
+CREATE INDEX IF NOT EXISTS ix_prop_embedding ON fact_proposicoes USING hnsw (embedding vector_cosine_ops);
+
+CREATE TABLE IF NOT EXISTS fact_votacoes (
+    id_votacao            text PRIMARY KEY,
+    data                  date,
+    data_hora_registro    timestamptz,
+    sigla_orgao           text,
+    id_proposicao_objeto  bigint,   -- sem FK de proposito: a votacao pode tratar de proposicao fora da janela carregada
+    descricao             text,
+    aprovacao             smallint
+);
+CREATE INDEX IF NOT EXISTS ix_vot_data ON fact_votacoes(data DESC);
+CREATE INDEX IF NOT EXISTS ix_vot_prop ON fact_votacoes(id_proposicao_objeto);
+
+CREATE TABLE IF NOT EXISTS fact_votos_nominais (
+    id_votacao          text    NOT NULL REFERENCES fact_votacoes(id_votacao) ON DELETE CASCADE,
+    id_deputado         integer NOT NULL REFERENCES dim_deputados(id_deputado),
+    tipo_voto           text,
+    data_registro_voto  timestamptz,
+    sigla_partido       text,   -- partido no momento do voto
+    PRIMARY KEY (id_votacao, id_deputado)
+);
+CREATE INDEX IF NOT EXISTS ix_votos_dep     ON fact_votos_nominais(id_deputado);
+CREATE INDEX IF NOT EXISTS ix_votos_partido ON fact_votos_nominais(sigla_partido);
+
+CREATE TABLE IF NOT EXISTS fact_despesas (
+    id_deputado          integer NOT NULL REFERENCES dim_deputados(id_deputado),
+    cod_documento        text    NOT NULL,
+    parcela              integer NOT NULL DEFAULT 0,
+    num_ressarcimento    text    NOT NULL DEFAULT '',
+    cod_lote             bigint,
+    ano                  integer,
+    mes                  integer,
+    tipo_despesa         text,
+    tipo_documento       text,
+    data_documento       timestamptz,
+    nome_fornecedor      text,
+    cnpj_cpf_fornecedor  text,
+    valor_documento      numeric(14,2),
+    valor_glosa          numeric(14,2),
+    valor_liquido        numeric(14,2) NOT NULL CHECK (valor_liquido > 0),
+    liquido_corrigido    boolean NOT NULL DEFAULT false,
+    url_documento        text,
+    PRIMARY KEY (id_deputado, cod_documento, parcela, num_ressarcimento)
+);
+CREATE INDEX IF NOT EXISTS ix_desp_forn    ON fact_despesas(cnpj_cpf_fornecedor);
+CREATE INDEX IF NOT EXISTS ix_desp_ano_mes ON fact_despesas(ano, mes);
