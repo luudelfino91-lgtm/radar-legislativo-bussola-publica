@@ -2,6 +2,24 @@
 
 Objetivo: o "dashboard se tiver" do desafio, lendo as views do Supabase. **Status: ainda não construído** (guia + consultas prontas).
 
+## 0. Estrutura recomendada (modelo)
+**Modo:** *Importar* (dados pequenos, mais rápido, funciona sem o banco aberto). **Não importe a coluna `embedding`** (vetor de 1.536 números; pesa e não serve ao painel): na seleção da tabela `fact_proposicoes`, desmarque `embedding`.
+
+**Modelo em estrela dentro do Power BI** (use as tabelas base e crie uma calendário; as views ficam para os totais prontos):
+| Tipo | Tabela | Chave | Relaciona com |
+|---|---|---|---|
+| Fato | `fact_proposicoes` (sem `embedding`) | `id_proposicao` | `dim_temas_oficiais[id_tema]`, `dim_deputados[id_deputado_autor]`, `dim_calendario[data]` (por `data_apresentacao`) |
+| Fato | `fact_votos_nominais` | `id_votacao`+`id_deputado` | `dim_deputados`, `fact_votacoes[id_votacao]` |
+| Fato | `fact_despesas` | `id_deputado`+`cod_documento`+... | `dim_deputados`, `dim_calendario[data]` (por `data_documento`) |
+| Dimensão | `dim_deputados` | `id_deputado` | `dim_partidos[id_partido]` |
+| Dimensão | `dim_partidos`, `dim_temas_oficiais` | | |
+| Dimensão (nova) | `dim_calendario` | `data` | criada em DAX: `CALENDAR(DATE(2025,1,1), DATE(2026,12,31))` + semana, mês |
+
+Regras: relacionamentos **um-para-muitos**, filtro **em uma direção** (dimensão → fato); esconda chaves e colunas técnicas; pasta `_Medidas` para as medidas DAX da seção 3.
+**Views no painel:** `vw_radar_executivo` (tabela de leitura dos cards: proposição, resumo, link), `vw_volume_semanal_tema` (gráfico semanal) e `vw_auditoria_ceap_deputados` (já traz concentração e `flag_atencao`). Elas dispensam recriar essa lógica em DAX.
+
+**Páginas (4):** 1 Radar executivo · 2 Evolução semanal por tema · 3 Partidos e deputados · 4 Auditoria CEAP. Segmentações (filtros) comuns: período, tema, criticidade, partido. Tema visual: fundo claro, cor de destaque só para criticidade ALTO e urgência.
+
 ## 1. Conectar o Power BI Desktop ao Supabase
 1. Crie o usuário somente leitura com [`sql/readonly_role.sql`](../sql/readonly_role.sql) (no SQL Editor do Supabase).
 2. Power BI Desktop → **Obter dados** → **Banco de dados PostgreSQL**.
