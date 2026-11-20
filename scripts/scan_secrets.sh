@@ -6,7 +6,7 @@ fail=0
 echo "== arvore de trabalho (arquivos versionados + novos nao ignorados; .env local e ignorado de proposito) =="
 if git grep -En --untracked -e "$PAT" -- . ":!scripts/scan_secrets.sh" | sed -E "s/(postgres(ql)?:\/\/[^:]*:)[^@]*@/***@/"; [ "${PIPESTATUS[0]}" = 0 ]; then fail=1; else echo "nenhum achado"; fi
 echo "== historico git (todos os commits, linhas adicionadas) =="
-if git log -p --all | grep -E '^\+' | grep -E "$PAT"; then fail=1; else echo "nenhum achado"; fi
+if git log -p --all | grep -E '^\+' | grep -v "esperado postgresql://usuario:senha@host" | grep -E "$PAT"; then fail=1; else echo "nenhum achado"; fi
 echo "== arquivos sensiveis versionados (.env, raw, logs) =="
 if git ls-files | grep -E '(^|/)\.env$|data/raw/[^.]|\.log$'; then fail=1; else echo "nenhum"; fi
 exit $fail

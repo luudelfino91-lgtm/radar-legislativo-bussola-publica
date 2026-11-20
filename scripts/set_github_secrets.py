@@ -25,7 +25,7 @@ for name in ("DATABASE_URL", "OPENAI_API_KEY"):
             u = make_url(v.replace("postgres://", "postgresql://", 1))
             assert u.host and u.username and u.password and u.database
         except Exception:  # noqa: BLE001
-            print("DATABASE_URL: formato invalido no .env (esperado postgresql://usuario:senha@host:porta/banco)")
+            print("DATABASE_URL: formato invalido no .env (use a URI do Session pooler do Supabase)")
             ok = False
             continue
     r = subprocess.run(["gh", "secret", "set", name, "--repo", repo], input=v.encode("utf-8"), capture_output=True)
