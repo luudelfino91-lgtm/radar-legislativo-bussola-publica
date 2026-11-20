@@ -236,3 +236,23 @@ def test_llm_falha_total_retorna_none():
 def test_projecao_de_custo():
     t = ai.CostTracker(embed_tokens=1000, chat_in=2000, chat_out=1000, n_items=10)
     assert t.cost_usd > 0 and t.project(1000) == pytest.approx(t.cost_usd * 100)
+
+
+# ---------- controle de execucao (pipeline_runs) ----------
+def test_log_run_registra_ok_e_erro(eng):
+    from datetime import datetime, timezone
+    with eng.begin() as c:
+        c.exec_driver_sql("CREATE TABLE pipeline_runs (id_run INTEGER PRIMARY KEY AUTOINCREMENT, iniciado_em TIMESTAMP, "
+                          "finalizado_em TIMESTAMP, status TEXT, dias INTEGER, detalhe TEXT)")
+    # sqlite nao tem now(): cria funcao equivalente para o teste
+    import sqlite3  # noqa: F401
+    raw = eng.raw_connection()
+    raw.create_function("now", 0, lambda: datetime.now(timezone.utc).isoformat())
+    raw.close()
+    with eng.begin() as c:
+        c.connection.create_function("now", 0, lambda: datetime.now(timezone.utc).isoformat())
+    load.log_run(eng, datetime.now(timezone.utc), "OK", 2, "ok")
+    load.log_run(eng, datetime.now(timezone.utc), "ERRO", 2, "x" * 900)
+    with eng.connect() as c:
+        rows = c.execute(text("SELECT status, length(detalhe) FROM pipeline_runs ORDER BY id_run")).fetchall()
+    assert [r[0] for r in rows] == ["OK", "ERRO"] and rows[1][1] == 500

@@ -115,3 +115,14 @@ CREATE TABLE IF NOT EXISTS fact_despesas (
 );
 CREATE INDEX IF NOT EXISTS ix_desp_forn    ON fact_despesas(cnpj_cpf_fornecedor);
 CREATE INDEX IF NOT EXISTS ix_desp_ano_mes ON fact_despesas(ano, mes);
+
+-- Controle de execucao do pipeline: o n8n so alerta se houve ingestao recente com sucesso
+CREATE TABLE IF NOT EXISTS pipeline_runs (
+    id_run        bigserial PRIMARY KEY,
+    iniciado_em   timestamptz NOT NULL,
+    finalizado_em timestamptz,
+    status        text NOT NULL CHECK (status IN ('OK','ERRO')),
+    dias          integer,
+    detalhe       text
+);
+CREATE INDEX IF NOT EXISTS ix_runs_fim ON pipeline_runs(finalizado_em DESC);

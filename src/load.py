@@ -107,3 +107,11 @@ def load_all(engine, data: dict) -> dict:
 def table_counts(engine) -> dict:
     with engine.connect() as c:
         return {t: c.execute(text(f"SELECT count(*) FROM {t}")).scalar() for t in LOAD_ORDER + ["dim_temas_oficiais"]}
+
+
+def log_run(engine, iniciado_em, status: str, dias: int, detalhe: str = ""):
+    """Registra a execucao do pipeline (status OK/ERRO). O n8n consulta esta tabela antes de alertar."""
+    with engine.begin() as c:
+        c.execute(text("INSERT INTO pipeline_runs (iniciado_em, finalizado_em, status, dias, detalhe) "
+                       "VALUES (:i, now(), :s, :d, :t)"),
+                  {"i": iniciado_em, "s": status, "d": dias, "t": (detalhe or "")[:500]})

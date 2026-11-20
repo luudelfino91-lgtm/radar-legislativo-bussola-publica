@@ -1,0 +1,34 @@
+name: Ingestao diaria (Radar Legislativo)
+
+# 05h30 em Brasilia (08h30 UTC). O n8n alerta as 06h00 e so envia se esta execucao terminou com sucesso
+# (consulta a tabela pipeline_runs). Tambem pode ser disparado manualmente.
+on:
+  schedule:
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Janela em dias"
+        default: "2"
+      despesas_n:
+        description: "Deputados com CEAP (0 = nenhum, 513 = todos)"
+        default: "0"
+
+jobs:
+  ingestao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testes
+        run: python -m pytest -q
+      - name: Pipeline incremental
+        run: python -m src.main --days "${{ github.event.inputs.days || '2' }}" --despesas-n "${{ github.event.inputs.despesas_n || '0' }}" --votos-days 7

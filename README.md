@@ -185,6 +185,9 @@ Usuário somente leitura `radar_leitura.<ref-do-projeto>` no Supabase (`scripts/
 ### 8.4 Indicadores do desafio (consultas reais no Supabase)
 Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_partidos_votacoes` (partido mais ativo: PT 60 proposições, PL 51) e `vw_deputados_atividade` (deputado mais ativo: Rubens Pereira Júnior, PT, 29 proposições de autoria e 6 votos nominais).
 
+### 8.5 Ingestão diária e trava do alerta
+`.github/workflows/ingestao.yml` roda o pipeline às 05h30 (Brasília) e manualmente (*workflow_dispatch*), com os segredos `DATABASE_URL` e `OPENAI_API_KEY` em *Secrets* do GitHub (`scripts/set_github_secrets.ps1` os cadastra a partir do `.env` local, sem exibir valores). Cada execução grava uma linha em `pipeline_runs` (OK/ERRO). O alerta do n8n às 06h00 **só dispara se houve ingestão OK nas últimas 12 h** (cláusula `EXISTS` na consulta), evitando alertar sobre dados desatualizados. Execução real verificada: `python -m src.main --days 2 --despesas-n 0 --votos-days 7` → 30 proposições novas classificadas (US$ 0,0033) e registro `OK` em `pipeline_runs`. **PENDENTE:** primeira execução do Actions no GitHub (depende dos segredos cadastrados).
+
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
 |---|---|
