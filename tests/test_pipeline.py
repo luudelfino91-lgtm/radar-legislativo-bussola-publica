@@ -256,3 +256,29 @@ def test_log_run_registra_ok_e_erro(eng):
     with eng.connect() as c:
         rows = c.execute(text("SELECT status, length(detalhe) FROM pipeline_runs ORDER BY id_run")).fetchall()
     assert [r[0] for r in rows] == ["OK", "ERRO"] and rows[1][1] == 500
+
+
+# ---------- votacoes longas: janelas de 3 meses e orientacoes ----------
+def test_janelas_respeitam_limite_de_3_meses_e_cobrem_tudo():
+    from datetime import date
+    js = list(extract.janelas(date(2023, 2, 1), date(2026, 11, 19)))
+    assert all((f - i).days <= 89 for i, f in js)
+    assert js[0][0] == date(2023, 2, 1) and js[-1][1] == date(2026, 11, 19)
+    assert all(js[k + 1][0] == js[k][1] + __import__("datetime").timedelta(days=1) for k in range(len(js) - 1))
+    assert len(js) == 16
+
+
+def test_orientacoes_normaliza_e_deduplica():
+    rows = [{"idVotacao": "v1", "siglaPartidoBloco": "PL", "codTipoLideranca": "P", "orientacaoVoto": "Sim"},
+            {"idVotacao": "v1", "siglaPartidoBloco": "Governo", "codTipoLideranca": "B", "orientacaoVoto": ""},
+            {"idVotacao": "v1", "siglaPartidoBloco": "PL", "codTipoLideranca": "P", "orientacaoVoto": "Sim"}]
+    df = transform.fact_orientacoes(rows)
+    assert len(df) == 2 and df.loc[df.sigla_partido_bloco == "Governo", "orientacao"].isna().all()
+
+
+def test_dim_deputados_nao_duplica_suplente_que_votou():
+    deps = [{"id": 1, "nome": "A", "siglaPartido": "X", "uriPartido": "u/5", "siglaUf": "SP", "idLegislatura": 57}]
+    votos = [{"deputado_": {"id": 1, "nome": "A", "siglaPartido": "X", "uriPartido": "u/5", "siglaUf": "SP", "idLegislatura": 57}},
+             {"deputado_": {"id": 2, "nome": "B", "siglaPartido": "Y", "uriPartido": "u/6", "siglaUf": "RJ", "idLegislatura": 57}},
+             {"deputado_": {"id": 2, "nome": "B", "siglaPartido": "Y", "uriPartido": "u/6", "siglaUf": "RJ", "idLegislatura": 57}}]
+    assert sorted(transform.dim_deputados(deps, votos)["id_deputado"]) == [1, 2]

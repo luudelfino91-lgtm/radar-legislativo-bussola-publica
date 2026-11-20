@@ -48,7 +48,12 @@ def dim_partidos(rows):
 
 def dim_deputados(rows, votos_rows=()):
     """Deputados da legislatura + deputados que apareceram em votos (suplentes), sem duplicar."""
-    df = _norm(list(rows) + [v["deputado_"] for v in votos_rows if v.get("deputado_")])
+    unicos = {d["id"]: d for d in rows}
+    for v in votos_rows:  # suplentes que votaram: primeiro registro de cada id (evita normalizar centenas de milhares de linhas)
+        dep = v.get("deputado_")
+        if dep and dep.get("id") not in unicos:
+            unicos[dep["id"]] = dep
+    df = _norm(list(unicos.values()))
     cols = ["id_deputado", "nome", "sigla_partido", "id_partido", "sigla_uf", "id_legislatura", "url_foto", "email"]
     if df.empty:
         return pd.DataFrame(columns=cols)
@@ -56,7 +61,7 @@ def dim_deputados(rows, votos_rows=()):
     df = df.rename(columns={"id": "id_deputado", "siglaPartido": "sigla_partido", "siglaUf": "sigla_uf",
                             "idLegislatura": "id_legislatura", "urlFoto": "url_foto"})
     df["nome"] = df["nome"].map(clean_text)
-    return df[cols].drop_duplicates("id_deputado", keep="first").reset_index(drop=True)
+    return df.reindex(columns=cols).drop_duplicates("id_deputado", keep="first").reset_index(drop=True)
 
 
 def fact_proposicoes(detalhes, autores, deps_df, window):
@@ -133,6 +138,18 @@ def fact_votos(votos_rows):
     return df.drop_duplicates(["id_votacao", "id_deputado"], keep="last").reset_index(drop=True)
 
 
+def fact_orientacoes(rows):
+    """Orientacao de voto de cada partido/bloco/lideranca (tipo P = partido; B = bloco, federacao, Governo, Maioria, Oposicao, Minoria)."""
+    cols = ["id_votacao", "sigla_partido_bloco", "tipo_lideranca", "orientacao"]
+    if not len(rows):
+        return pd.DataFrame(columns=cols)
+    df = pd.DataFrame([{"id_votacao": r["idVotacao"], "sigla_partido_bloco": clean_text(r.get("siglaPartidoBloco")),
+                        "tipo_lideranca": clean_text(r.get("codTipoLideranca")), "orientacao": clean_text(r.get("orientacaoVoto"))}
+                       for r in rows])
+    df = df.dropna(subset=["sigla_partido_bloco", "tipo_lideranca"])
+    return df.drop_duplicates(["id_votacao", "sigla_partido_bloco", "tipo_lideranca"], keep="last").reset_index(drop=True)
+
+
 def fact_despesas(rows, quarantine_dir=None, tag=None):
     """Quarentena: valorLiquido <= 0 (estornos) vai para data/quarantine/ + log; nao entra na fato."""
     cols = ["id_deputado", "cod_documento", "parcela", "num_ressarcimento", "cod_lote", "ano", "mes", "tipo_despesa",
@@ -192,6 +209,7 @@ def run(raw: dict, quarantine_dir=None):
         "fact_proposicoes": fact_proposicoes(raw["proposicoes_detalhe"], raw.get("proposicoes_autores", []), deps, raw["window"]),
         "fact_votacoes": fact_votacoes(raw.get("votacoes", [])),
         "fact_votos_nominais": fact_votos(votos_rows),
+        "fact_orientacoes": fact_orientacoes(raw.get("orientacoes", [])),
         "fact_despesas": desp,
         "_quarentena_despesas": quar,
     }

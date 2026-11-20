@@ -87,3 +87,58 @@ SELECT date_trunc('week', data_apresentacao)::date AS semana,
        count(*) FILTER (WHERE em_urgencia) AS em_urgencia
 FROM fact_proposicoes
 GROUP BY 1, 2;
+
+-- ===== Fidelidade, governismo e coesao (base: votos nominais + orientacao das bancadas) =====
+-- Cada voto com a orientacao do proprio partido (tipo P) ou, na falta dela, da federacao a que o partido pertence
+-- (rotulos "Fdr PT-PCdoB-PV", "Fdr PSOL-REDE", "Fdr PSDB-CIDADANIA"), e com a orientacao do Governo.
+-- Blocos de rotulo truncado (ex.: "Bl UniPpPsd...") nao permitem identificar os partidos e ficam sem orientacao.
+CREATE OR REPLACE VIEW vw_votos_orientados AS
+SELECT v.id_votacao, v.id_deputado, v.sigla_partido, v.tipo_voto,
+       COALESCE(NULLIF(op.orientacao, ''), NULLIF(ofd.orientacao, '')) AS orientacao_partido,
+       NULLIF(og.orientacao, '') AS orientacao_governo
+FROM fact_votos_nominais v
+LEFT JOIN fact_orientacoes op  ON op.id_votacao = v.id_votacao AND op.tipo_lideranca = 'P'
+                               AND upper(op.sigla_partido_bloco) = upper(v.sigla_partido)
+LEFT JOIN fact_orientacoes ofd ON ofd.id_votacao = v.id_votacao AND ofd.tipo_lideranca = 'B'
+                               AND ofd.sigla_partido_bloco ILIKE 'Fdr %'
+                               AND position('-' || upper(v.sigla_partido) || '-' IN '-' || upper(substr(ofd.sigla_partido_bloco, 5)) || '-') > 0
+LEFT JOIN fact_orientacoes og  ON og.id_votacao = v.id_votacao AND upper(og.sigla_partido_bloco) = 'GOVERNO';
+
+-- Por deputado: fidelidade ao partido e alinhamento ao Governo (so votos Sim/Nao com orientacao Sim/Nao)
+CREATE OR REPLACE VIEW vw_fidelidade_deputado AS
+SELECT d.id_deputado, d.nome, d.sigla_partido, d.sigla_uf,
+       count(*) FILTER (WHERE o.tipo_voto IS NOT NULL)                                   AS votos_registrados,
+       count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_partido IN ('Sim','Não')) AS votos_com_orientacao_partido,
+       count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_partido IN ('Sim','Não')
+                         AND o.tipo_voto = o.orientacao_partido)                          AS votos_fieis_partido,
+       ROUND(100.0 * count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_partido IN ('Sim','Não')
+                                       AND o.tipo_voto = o.orientacao_partido)
+             / NULLIF(count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_partido IN ('Sim','Não')), 0), 1) AS pct_fidelidade_partido,
+       count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_governo IN ('Sim','Não')) AS votos_com_orientacao_governo,
+       ROUND(100.0 * count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_governo IN ('Sim','Não')
+                                       AND o.tipo_voto = o.orientacao_governo)
+             / NULLIF(count(*) FILTER (WHERE o.tipo_voto IN ('Sim','Não') AND o.orientacao_governo IN ('Sim','Não')), 0), 1) AS pct_governismo
+FROM vw_votos_orientados o
+JOIN dim_deputados d ON d.id_deputado = o.id_deputado
+GROUP BY d.id_deputado, d.nome, d.sigla_partido, d.sigla_uf;
+
+-- Por partido: coesao (indice de Rice medio: 1 = bancada vota unida, 0 = dividida) e governismo
+CREATE OR REPLACE VIEW vw_coesao_partido AS
+WITH vp AS (
+    SELECT id_votacao, sigla_partido,
+           count(*) FILTER (WHERE tipo_voto = 'Sim') AS sim,
+           count(*) FILTER (WHERE tipo_voto = 'Não') AS nao
+    FROM fact_votos_nominais GROUP BY id_votacao, sigla_partido
+), rice AS (
+    SELECT sigla_partido, count(*) AS votacoes, ROUND(AVG(abs(sim - nao)::numeric / (sim + nao)), 3) AS indice_rice
+    FROM vp WHERE sim + nao >= 5 GROUP BY sigla_partido
+), gov AS (
+    SELECT sigla_partido,
+           ROUND(100.0 * count(*) FILTER (WHERE tipo_voto = orientacao_governo)
+                 / NULLIF(count(*), 0), 1) AS pct_governismo,
+           count(*) AS votos_base_governismo
+    FROM vw_votos_orientados
+    WHERE tipo_voto IN ('Sim','Não') AND orientacao_governo IN ('Sim','Não') GROUP BY sigla_partido
+)
+SELECT r.sigla_partido, r.votacoes, r.indice_rice, g.pct_governismo, g.votos_base_governismo
+FROM rice r LEFT JOIN gov g USING (sigla_partido);

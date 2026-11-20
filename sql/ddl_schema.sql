@@ -126,3 +126,13 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     detalhe       text
 );
 CREATE INDEX IF NOT EXISTS ix_runs_fim ON pipeline_runs(finalizado_em DESC);
+
+-- Orientacao de voto de cada partido/bloco/lideranca por votacao (base de fidelidade partidaria e governismo)
+CREATE TABLE IF NOT EXISTS fact_orientacoes (
+    id_votacao           text NOT NULL REFERENCES fact_votacoes(id_votacao) ON DELETE CASCADE,
+    sigla_partido_bloco  text NOT NULL,
+    tipo_lideranca       text NOT NULL,   -- P = partido; B = bloco, federacao, Governo, Maioria, Oposicao, Minoria
+    orientacao           text,            -- Sim, Nao, Liberado, Obstrucao... (nulo = sem orientacao)
+    PRIMARY KEY (id_votacao, sigla_partido_bloco, tipo_lideranca)
+);
+CREATE INDEX IF NOT EXISTS ix_orient_sigla ON fact_orientacoes(sigla_partido_bloco, tipo_lideranca);

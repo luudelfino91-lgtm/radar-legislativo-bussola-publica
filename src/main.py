@@ -68,7 +68,7 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=config.DAYS_BACK, help="janela em dias (7 padrao, 30 producao)")
     ap.add_argument("--sample", type=int, default=None, help="enriquece com IA apenas N proposicoes e imprime custo/projecao")
     ap.add_argument("--despesas-n", type=int, default=50, help="quantos deputados terao CEAP extraida (513 = todos; 0 = nenhum)")
-    ap.add_argument("--votos-days", type=int, default=None, help="janela maior so para votacoes/votos nominais (esporadicos)")
+    ap.add_argument("--votos-days", type=int, default=None, help="janela maior (em dias) so para votacoes/votos/orientacoes; acima de 89 dias e fatiada em janelas de 3 meses")
     ap.add_argument("--no-ai", action="store_true", help="pula a etapa de IA")
     ap.add_argument("--estimate-only", action="store_true", help="so estima custo de IA offline (sem chamar a API)")
     a = ap.parse_args(argv)

@@ -18,6 +18,7 @@ PKS = {
     "fact_proposicoes": ["id_proposicao"],
     "fact_votacoes": ["id_votacao"],
     "fact_votos_nominais": ["id_votacao", "id_deputado"],
+    "fact_orientacoes": ["id_votacao", "sigla_partido_bloco", "tipo_lideranca"],
     "fact_despesas": ["id_deputado", "cod_documento", "parcela", "num_ressarcimento"],
 }
 LOAD_ORDER = list(PKS)
@@ -61,7 +62,7 @@ def _records(df: pd.DataFrame):
     return out
 
 
-def upsert(engine, table: str, df: pd.DataFrame, pk=None, chunk=1000) -> int:
+def upsert(engine, table: str, df: pd.DataFrame, pk=None, chunk=2000) -> int:
     """INSERT ... ON CONFLICT (pk) DO UPDATE SET <colunas presentes no df>. Colunas ausentes (ex.: campos de IA) nao sao tocadas."""
     if df is None or df.empty:
         return 0
@@ -98,7 +99,8 @@ def load_all(engine, data: dict) -> dict:
     if not desp.empty:
         desp = desp[desp["id_deputado"].isin(deps["id_deputado"])]
     parts = {"dim_partidos": part, "dim_deputados": deps, "fact_proposicoes": props,
-             "fact_votacoes": data["fact_votacoes"], "fact_votos_nominais": votos, "fact_despesas": desp}
+             "fact_votacoes": data["fact_votacoes"], "fact_votos_nominais": votos, "fact_despesas": desp,
+             "fact_orientacoes": data["fact_orientacoes"][data["fact_orientacoes"]["id_votacao"].isin(data["fact_votacoes"]["id_votacao"])] if len(data["fact_orientacoes"]) else data["fact_orientacoes"]}
     counts = {t: upsert(engine, t, parts[t]) for t in LOAD_ORDER}
     log.info("carga (linhas enviadas ao upsert): %s", counts)
     return counts

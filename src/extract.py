@@ -79,6 +79,49 @@ def fetch_one(session, endpoint, path, key, raw_dir=None):
     return payload
 
 
+MAX_JANELA_DIAS = 89  # ADR-014: /votacoes recusa intervalos maiores que 3 meses (HTTP 400)
+
+
+def janelas(ini: date, fim: date, passo: int = MAX_JANELA_DIAS):
+    """Divide [ini, fim] em janelas consecutivas de ate `passo`+1 dias (limite da API: 3 meses)."""
+    d = ini
+    while d <= fim:
+        f = min(d + timedelta(days=passo), fim)
+        yield d, f
+        d = f + timedelta(days=1)
+
+
+def _slim_voto(item: dict, id_votacao) -> dict:
+    """Mantem so o necessario do voto (reduz memoria em cargas longas)."""
+    dep = item.get("deputado_") or {}
+    return {"idVotacao": id_votacao, "tipoVoto": item.get("tipoVoto"), "dataRegistroVoto": item.get("dataRegistroVoto"),
+            "deputado_": {k: dep.get(k) for k in ("id", "nome", "siglaPartido", "uriPartido", "siglaUf", "idLegislatura")}}
+
+
+def fetch_plenario(session, ini: date, fim: date, raw_dir=None):
+    """Votacoes do PLENARIO em janelas de ate 3 meses + votos nominais + orientacao das bancadas.
+    So busca votos das votacoes de plenario; orientacoes so das que tem voto nominal. Tudo cacheado em data/raw."""
+    vots, votos, orient = [], [], []
+    for wini, wfim in janelas(ini, fim):
+        rows = fetch_paginated(session, "votacoes", "/votacoes", {
+            "dataInicio": wini.isoformat(), "dataFim": wfim.isoformat(), "idOrgao": 180, "itens": config.PAGE_SIZE},
+            f"{wfim.isoformat()}_{wini.isoformat()}", raw_dir)
+        vots.extend(rows)
+        for v in rows:
+            if v.get("siglaOrgao") != "PLEN":
+                continue
+            # ADR-009: /votacoes/{id}/votos nao aceita 'itens' (400) - chamada sem parametro
+            d = fetch_one(session, "votos", f"/votacoes/{v['id']}/votos", v["id"], raw_dir)
+            itens = (d or {}).get("dados", [])
+            if not itens:
+                continue
+            votos.extend(_slim_voto(i, v["id"]) for i in itens)
+            o = fetch_one(session, "orientacoes", f"/votacoes/{v['id']}/orientacoes", v["id"], raw_dir)
+            orient.extend({**x, "idVotacao": v["id"]} for x in (o or {}).get("dados", []))
+        log.info("janela %s a %s: %d votacoes PLEN | acumulado: %d votos, %d orientacoes", wini, wfim, len(rows), len(votos), len(orient))
+    return vots, votos, orient
+
+
 def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None, votos_days: int | None = None):
     today = today or date.today()
     ini, fim = today - timedelta(days=days), today
@@ -109,18 +152,10 @@ def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None
     # votos nominais sao esporadicos: --votos-days permite uma janela maior so para votacoes/votos
     vdays = max(days, votos_days or 0)
     vini = today - timedelta(days=vdays)
-    vots = fetch_paginated(s, "votacoes", "/votacoes", {
-        "dataInicio": vini.isoformat(), "dataFim": fim.isoformat(), "itens": config.PAGE_SIZE}, f"{fim.isoformat()}_d{vdays}", raw_dir)
+    vots, votos, orient = fetch_plenario(s, vini, fim, raw_dir)
     out["votacoes"] = vots
-    votos = []
-    for v in vots:
-        if v.get("siglaOrgao") != "PLEN":  # votos nominais so fazem sentido no plenario; limita chamadas
-            continue
-        # ADR: /votacoes/{id}/votos nao aceita 'itens' (retorna 400) - chamada sem parametro
-        d = fetch_one(s, "votos", f"/votacoes/{v['id']}/votos", v["id"], raw_dir)
-        for item in (d or {}).get("dados", []):
-            votos.append({**item, "idVotacao": v["id"]})
     out["votos"] = votos
+    out["orientacoes"] = orient
 
     desp = []
     # CEAP e publicada com defasagem: inclui tambem o mes anterior ao inicio da janela (ADR-007)

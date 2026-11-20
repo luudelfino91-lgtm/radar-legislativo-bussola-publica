@@ -98,6 +98,8 @@ DDL completo em [`sql/ddl_schema.sql`](sql/ddl_schema.sql) (PKs, FKs, CHECKs, í
 | 010 | Votos só para votações do **PLEN**; janela própria (`--votos-days`). | Votos nominais são esporádicos; na janela de 30 dias havia **0** votos nominais, por isso a carga de evidência usou 80 dias. |
 | 011 | `despesas` sem `codDocumento`/`parcela` (ex.: auxílio-moradia) ganham chave estável `sd-<md5>`. | Evita violar a PK e duplicar na recarga. |
 | 012 | `pauta_comissao` usa só `descricaoTramitacao` em órgão ≠ MESA/PLEN/CN. | O despacho de MPVs traz "Sobrestar Pauta" (falso positivo). Heurística simples; ver limitações. |
+| 014 | **Votações em janelas de 3 meses**: `/votacoes` recusa intervalos maiores que 3 meses (HTTP 400). A extração longa (`--votos-days`) fatia em janelas de até 89 dias e só busca votos/orientações do plenário (`idOrgao=180`). | Permite carregar a legislatura inteira sem estourar a API; comissões quase não têm voto nominal. |
+| 015 | **Orientação de bancada** (`/votacoes/{id}/orientacoes`) entra em `fact_orientacoes`: tipo `P` (partido) e `B` (bloco/federação/Governo/Maioria/Oposição/Minoria). Fidelidade ao partido usa a orientação do partido ou da **federação**; blocos com rótulo truncado só entram depois de mapeados e validados. | Sem isso, só ~40% dos votos teriam orientação; 7 partidos grandes ficariam sem fidelidade medida. |
 | 013 | Criticidade final = LLM + **piso determinístico**: urgência/pauta nunca ficam BAIXO; urgência + tema crítico ⇒ ALTO. Temas críticos: Tributário & Fiscal, Tecnologia & IA, Trabalhista, Energia. | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
 
 ## 5. Prompts da IA (`src/ai_enrichment.py`)
