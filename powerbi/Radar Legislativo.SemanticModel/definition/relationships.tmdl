@@ -1,0 +1,32 @@
+relationship 6e44c1e5-7dc7-5c83-aa2e-7bdb54e2c793
+	fromColumn: fact_proposicoes.id_tema
+	toColumn: dim_temas_oficiais.id_tema
+
+relationship 5ddef99b-8c47-57ef-80ec-0a3c3679dc18
+	fromColumn: fact_proposicoes.id_deputado_autor
+	toColumn: dim_deputados.id_deputado
+
+relationship cb6acd35-aa7c-5c43-85d5-422b40a1c408
+	fromColumn: fact_proposicoes.dia_apresentacao
+	toColumn: dim_calendario.data
+
+relationship a17fea42-4d2d-58ad-a9de-8cd2277a0135
+	fromColumn: fact_votos_nominais.id_votacao
+	toColumn: fact_votacoes.id_votacao
+
+relationship 14f25c4e-952b-551e-8ab0-c6c01ddbe8e3
+	fromColumn: fact_votos_nominais.id_deputado
+	toColumn: dim_deputados.id_deputado
+
+relationship e99c1b57-3fbe-5aee-bcb3-e52c3d81b29c
+	fromColumn: fact_despesas.id_deputado
+	toColumn: dim_deputados.id_deputado
+
+relationship f388ef07-34c0-5336-b70b-12174e01be66
+	fromColumn: fact_despesas.dia_documento
+	toColumn: dim_calendario.data
+
+relationship 1247aea7-45fe-5181-8cbd-9d07eb5aadb0
+	fromColumn: dim_deputados.id_partido
+	toColumn: dim_partidos.id_partido
+

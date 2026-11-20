@@ -1,0 +1,176 @@
+table fact_proposicoes
+	lineageTag: e443c097-1e2e-5400-8c10-8f26e978b9b7
+
+	column id_proposicao
+		dataType: int64
+		isKey
+		formatString: 0
+		isHidden
+		lineageTag: 60017c99-fea4-5be8-b60e-2daf8f4d5455
+		summarizeBy: none
+		sourceColumn: id_proposicao
+
+	column proposicao
+		dataType: string
+		lineageTag: 4244a048-646f-5ac2-865e-6fbdca33343c
+		summarizeBy: none
+		sourceColumn: proposicao
+
+	column sigla_tipo
+		dataType: string
+		lineageTag: 62465aa6-97c4-54ec-bf16-1cf99f60d2f1
+		summarizeBy: none
+		sourceColumn: sigla_tipo
+
+	column numero
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 99930601-4f6d-5325-ac17-bd52ebcdbc8e
+		summarizeBy: none
+		sourceColumn: numero
+
+	column ano
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: cc6422b9-df6c-5957-8ceb-3a3f5e5692c5
+		summarizeBy: none
+		sourceColumn: ano
+
+	column ementa
+		dataType: string
+		lineageTag: 862635a3-a0ad-5d2b-802c-1732568ee347
+		summarizeBy: none
+		sourceColumn: ementa
+
+	column regime
+		dataType: string
+		lineageTag: b1895daa-8d5a-5326-b5ff-600587be165e
+		summarizeBy: none
+		sourceColumn: regime
+
+	column apreciacao
+		dataType: string
+		lineageTag: 59fe18bb-180a-590d-b70e-3098921e41b9
+		summarizeBy: none
+		sourceColumn: apreciacao
+
+	column sigla_orgao_status
+		dataType: string
+		lineageTag: 05835009-f0c2-546d-a762-4aef448fca4f
+		summarizeBy: none
+		sourceColumn: sigla_orgao_status
+
+	column url_inteiro_teor
+		dataType: string
+		lineageTag: 93a85404-e9c5-5d01-8cfe-fef6e839dff8
+		summarizeBy: none
+		sourceColumn: url_inteiro_teor
+
+	column em_urgencia
+		dataType: boolean
+		lineageTag: 433ecaff-3f4c-5ed7-a006-1110bdeb7ee7
+		summarizeBy: none
+		sourceColumn: em_urgencia
+
+	column pauta_comissao
+		dataType: boolean
+		lineageTag: 830720e9-f293-54b1-8499-f034c3429415
+		summarizeBy: none
+		sourceColumn: pauta_comissao
+
+	column id_deputado_autor
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d54a10c0-cdb8-5abb-a7b4-309ee9f52840
+		summarizeBy: none
+		sourceColumn: id_deputado_autor
+
+	column sigla_partido_autor
+		dataType: string
+		lineageTag: 87ab5e09-0fda-5265-a9f2-a7c48c3485b6
+		summarizeBy: none
+		sourceColumn: sigla_partido_autor
+
+	column id_tema
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 08652a00-c357-5e5e-8b56-cad282ddc2ca
+		summarizeBy: none
+		sourceColumn: id_tema
+
+	column tema_ia
+		dataType: string
+		lineageTag: 12581943-424d-5332-a545-0a74d876e713
+		summarizeBy: none
+		sourceColumn: tema_ia
+
+	column score_similaridade
+		dataType: double
+		formatString: 0.00
+		lineageTag: c6d7fba1-3f28-59cc-ab3a-b52a2754bd05
+		summarizeBy: none
+		sourceColumn: score_similaridade
+
+	column resumo_executivo_ia
+		dataType: string
+		lineageTag: 2175c6a7-4163-584b-9e02-a434d6e3f973
+		summarizeBy: none
+		sourceColumn: resumo_executivo_ia
+
+	column impacto_setorial
+		dataType: string
+		lineageTag: 0644848c-fdc6-5edb-9a66-5a319de180ed
+		summarizeBy: none
+		sourceColumn: impacto_setorial
+
+	column nivel_criticidade
+		dataType: string
+		lineageTag: 0f17ba62-8ad7-551b-88ad-7bd91cf1e720
+		summarizeBy: none
+		sourceColumn: nivel_criticidade
+
+	column dia_apresentacao
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: abf6b25f-7b1a-57c6-8773-5d7c2b93297b
+		summarizeBy: none
+		sourceColumn: dia_apresentacao
+
+	measure 'Total proposicoes' = COUNTROWS ( fact_proposicoes )
+		formatString: #,0
+		lineageTag: 52dd2796-f7bc-5a7f-9c12-da4c6f772b8c
+
+	measure 'Proposicoes ALTO' = CALCULATE ( [Total proposicoes], fact_proposicoes[nivel_criticidade] = "ALTO" )
+		formatString: #,0
+		lineageTag: 85fb27ff-2039-53ec-bf21-781cd7e2b00c
+
+	measure '% ALTO' = DIVIDE ( [Proposicoes ALTO], [Total proposicoes] )
+		formatString: 0.0%
+		lineageTag: febd7e43-35cf-5912-9b7b-0660cf4673d4
+
+	measure 'Em urgencia' = CALCULATE ( [Total proposicoes], fact_proposicoes[em_urgencia] = TRUE () )
+		formatString: #,0
+		lineageTag: a9147928-6c9a-5d7b-9c52-5843b5b053a5
+
+	measure 'Score medio' = AVERAGE ( fact_proposicoes[score_similaridade] )
+		formatString: 0.00
+		lineageTag: 4734ccb7-621f-5957-9acc-d85190795edb
+
+	partition fact_proposicoes = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="fact_proposicoes"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_proposicao", "sigla_tipo", "numero", "ano", "ementa", "regime", "apreciacao", "sigla_orgao_status", "url_inteiro_teor", "em_urgencia", "pauta_comissao", "id_deputado_autor", "sigla_partido_autor", "id_tema", "tema_ia", "score_similaridade", "resumo_executivo_ia", "impacto_setorial", "nivel_criticidade", "data_apresentacao"}),
+				    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(DateTimeZone.SwitchZone([data_apresentacao], -3)), type date),
+				    Rotulo = Table.AddColumn(Dia, "proposicao", each [sigla_tipo] & " " & Text.From([numero]) & "/" & Text.From([ano]), type text),
+				    Final = Table.RemoveColumns(Rotulo, {"data_apresentacao"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table

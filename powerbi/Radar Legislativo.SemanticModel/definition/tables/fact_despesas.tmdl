@@ -1,0 +1,106 @@
+table fact_despesas
+	lineageTag: 9cfa6ca0-61c3-5049-996b-69b2b4bcb92e
+
+	column id_deputado
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ff70b841-063e-537c-b721-5cf025249f05
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column cod_documento
+		dataType: string
+		isHidden
+		lineageTag: 700a3550-df30-5d63-9965-50e92774d5a1
+		summarizeBy: none
+		sourceColumn: cod_documento
+
+	column parcela
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f2acf118-a6fb-567a-af27-141c31f7e18d
+		summarizeBy: none
+		sourceColumn: parcela
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 85fa6893-52e1-5b17-a8d3-87e7022d46b0
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 82722631-f86d-5c82-a9a4-650f79bec965
+		summarizeBy: none
+		sourceColumn: mes
+
+	column tipo_despesa
+		dataType: string
+		lineageTag: d0b72d21-2ee5-59e4-b32c-03d5de8ba451
+		summarizeBy: none
+		sourceColumn: tipo_despesa
+
+	column nome_fornecedor
+		dataType: string
+		lineageTag: 78ae1d29-742a-5285-a9a6-99e6a9224066
+		summarizeBy: none
+		sourceColumn: nome_fornecedor
+
+	column cnpj_cpf_fornecedor
+		dataType: string
+		lineageTag: b41b439c-700a-58c9-be55-35c51adeb554
+		summarizeBy: none
+		sourceColumn: cnpj_cpf_fornecedor
+
+	column valor_liquido
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: cc2de240-d53c-5632-a8a7-b0f7f5682ca7
+		summarizeBy: sum
+		sourceColumn: valor_liquido
+
+	column valor_glosa
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 29352668-026e-5568-8667-65a669373210
+		summarizeBy: sum
+		sourceColumn: valor_glosa
+
+	column liquido_corrigido
+		dataType: boolean
+		lineageTag: c3860230-47b4-54b7-a18f-ae7aa75f33a6
+		summarizeBy: none
+		sourceColumn: liquido_corrigido
+
+	column dia_documento
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 528e42e3-d457-518e-a816-5139739a3ed5
+		summarizeBy: none
+		sourceColumn: dia_documento
+
+	measure 'Gasto CEAP' = SUM ( fact_despesas[valor_liquido] )
+		formatString: "R$" #,0.00
+		lineageTag: f4b3d64e-42fa-5128-aa27-32c8cc6376ae
+
+	measure 'Documentos CEAP' = COUNTROWS ( fact_despesas )
+		formatString: #,0
+		lineageTag: 3ec91e09-70af-562f-8abe-979a6c4b5258
+
+	partition fact_despesas = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="fact_despesas"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "cod_documento", "parcela", "ano", "mes", "tipo_despesa", "nome_fornecedor", "cnpj_cpf_fornecedor", "valor_liquido", "valor_glosa", "liquido_corrigido", "data_documento"}),
+				    Dia = Table.AddColumn(Sel, "dia_documento", each try Date.From(DateTimeZone.SwitchZone([data_documento], -3)) otherwise null, type nullable date),
+				    Final = Table.RemoveColumns(Dia, {"data_documento"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table

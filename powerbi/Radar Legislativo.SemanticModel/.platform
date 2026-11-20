@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Radar Legislativo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3ab5a3be-3ef3-4151-b7bc-24be174561fa"
+  }
+}

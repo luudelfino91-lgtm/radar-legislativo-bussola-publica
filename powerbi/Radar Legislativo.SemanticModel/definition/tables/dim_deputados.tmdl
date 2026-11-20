@@ -1,0 +1,57 @@
+table dim_deputados
+	lineageTag: 74287879-dd29-5015-bf69-e2c49c9b5687
+
+	column id_deputado
+		dataType: int64
+		isKey
+		formatString: 0
+		isHidden
+		lineageTag: fb0a2455-3daf-588d-a358-6ceca93d92ba
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column nome
+		dataType: string
+		lineageTag: bfa213f4-7ff9-5b2e-9877-d608faf21c7e
+		summarizeBy: none
+		sourceColumn: nome
+
+	column sigla_partido
+		dataType: string
+		lineageTag: ebe0e97c-bfab-5f23-bed9-1141ea300ce4
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column id_partido
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ed9e2d22-ef0b-5866-8942-b6d06b6e1efa
+		summarizeBy: none
+		sourceColumn: id_partido
+
+	column sigla_uf
+		dataType: string
+		lineageTag: c312e761-cc54-5966-b4c1-8ce908bcc1cf
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+	column id_legislatura
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 0e015674-b6a8-5504-9b51-a49a5631648c
+		summarizeBy: none
+		sourceColumn: id_legislatura
+
+	partition dim_deputados = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="dim_deputados"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "id_partido", "sigla_uf", "id_legislatura"})
+				in
+				    Sel
+
+	annotation PBI_ResultType = Table

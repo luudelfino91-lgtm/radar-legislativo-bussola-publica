@@ -1,0 +1,48 @@
+table vw_volume_semanal_tema
+	lineageTag: d348e74a-5f8d-524c-a315-58e85cff9fda
+
+	column semana
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2f00652c-1194-5629-b7eb-bf801f5f9e04
+		summarizeBy: none
+		sourceColumn: semana
+
+	column tema
+		dataType: string
+		lineageTag: 2ab7a826-566e-57c6-916c-008e5c666548
+		summarizeBy: none
+		sourceColumn: tema
+
+	column proposicoes
+		dataType: int64
+		formatString: 0
+		lineageTag: c4999db5-1a4b-55dc-9ca5-a58d6690821a
+		summarizeBy: sum
+		sourceColumn: proposicoes
+
+	column criticas_alto
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e915e83-1329-5574-abfa-40da2f94fc98
+		summarizeBy: sum
+		sourceColumn: criticas_alto
+
+	column em_urgencia
+		dataType: int64
+		formatString: 0
+		lineageTag: e90bca05-64ca-50b3-9c56-d34e75fa9d76
+		summarizeBy: sum
+		sourceColumn: em_urgencia
+
+	partition vw_volume_semanal_tema = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_volume_semanal_tema"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"semana", "tema", "proposicoes", "criticas_alto", "em_urgencia"})
+				in
+				    Sel
+
+	annotation PBI_ResultType = Table

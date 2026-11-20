@@ -1,0 +1,55 @@
+table dim_calendario
+	lineageTag: 42207498-8672-51fb-8f72-740665c008bb
+
+	column data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 162149b1-a9f3-599e-b697-eb2208ceb74c
+		summarizeBy: none
+		sourceColumn: data
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 6964bcde-ba26-54f6-bf1b-2d2e7e25d3f4
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: fb8b88d2-86c4-581b-8228-a4ebf6d75af8
+		summarizeBy: none
+		sourceColumn: mes
+
+	column mes_nome
+		dataType: string
+		lineageTag: 900ea133-8d6f-5e23-be43-d5a2930a0dde
+		summarizeBy: none
+		sourceColumn: mes_nome
+
+	column semana_inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3527507d-ddc3-5bb1-86e4-49b24dc5b35b
+		summarizeBy: none
+		sourceColumn: semana_inicio
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+				    Inicio = #date(2025, 1, 1),
+				    Dias = Duration.Days(#date(2026, 12, 31) - Inicio) + 1,
+				    Lista = List.Dates(Inicio, Dias, #duration(1, 0, 0, 0)),
+				    T0 = Table.FromList(Lista, Splitter.SplitByNothing(), {"data"}, null, ExtraValues.Error),
+				    Tipo = Table.TransformColumnTypes(T0, {{"data", type date}}),
+				    Ano = Table.AddColumn(Tipo, "ano", each Date.Year([data]), Int64.Type),
+				    Mes = Table.AddColumn(Ano, "mes", each Date.Month([data]), Int64.Type),
+				    MesNome = Table.AddColumn(Mes, "mes_nome", each Text.Start(Date.MonthName([data], "pt-BR"), 3), type text),
+				    Semana = Table.AddColumn(MesNome, "semana_inicio", each Date.StartOfWeek([data], Day.Monday), type date)
+				in
+				    Semana
+
+	annotation PBI_ResultType = Table

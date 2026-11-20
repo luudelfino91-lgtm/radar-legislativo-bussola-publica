@@ -1,0 +1,91 @@
+table vw_auditoria_ceap_deputados
+	lineageTag: 6b63c210-7640-509f-89e0-db1961b6452f
+
+	column id_deputado
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 266c9330-50d0-5609-a8b4-735abdde4547
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column nome
+		dataType: string
+		lineageTag: d3471e1f-ba72-5f24-888f-b08fc46df155
+		summarizeBy: none
+		sourceColumn: nome
+
+	column sigla_partido
+		dataType: string
+		lineageTag: 5d65e7ea-09ae-5ebe-a807-6bf34a640cdd
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column sigla_uf
+		dataType: string
+		lineageTag: d6c93fd7-71cf-5d51-ba2e-90df188f8aff
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+	column total_liquido
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: 32558092-8210-570d-88f0-aade67cea69f
+		summarizeBy: sum
+		sourceColumn: total_liquido
+
+	column qtd_documentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c5d2426-6b04-5d96-982f-f902674883e8
+		summarizeBy: none
+		sourceColumn: qtd_documentos
+
+	column qtd_fornecedores
+		dataType: int64
+		formatString: 0
+		lineageTag: 15466b57-c15a-57c4-a198-c3e25933e85a
+		summarizeBy: none
+		sourceColumn: qtd_fornecedores
+
+	column maior_fornecedor
+		dataType: string
+		lineageTag: 1f82185e-a373-5ab1-a3c6-642ba3012fbb
+		summarizeBy: none
+		sourceColumn: maior_fornecedor
+
+	column pct_concentracao_fornecedor
+		dataType: decimal
+		formatString: 0.0
+		lineageTag: 86fe27f8-13a7-5edd-bb06-c3d607212943
+		summarizeBy: none
+		sourceColumn: pct_concentracao_fornecedor
+
+	column razao_vs_media
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 377fbb9b-e453-5ec5-b72f-9f8f9a456932
+		summarizeBy: none
+		sourceColumn: razao_vs_media
+
+	column flag_atencao
+		dataType: boolean
+		lineageTag: ae36d4d4-6c03-528a-9726-b0f179007635
+		summarizeBy: none
+		sourceColumn: flag_atencao
+
+	measure 'Deputados em atencao' = CALCULATE ( COUNTROWS ( vw_auditoria_ceap_deputados ), vw_auditoria_ceap_deputados[flag_atencao] = TRUE () )
+		formatString: #,0
+		lineageTag: 3d8dffcf-9a31-5986-8dc1-8ca6bdb909e1
+
+	partition vw_auditoria_ceap_deputados = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_auditoria_ceap_deputados"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "sigla_uf", "total_liquido", "qtd_documentos", "qtd_fornecedores", "maior_fornecedor", "pct_concentracao_fornecedor", "razao_vs_media", "flag_atencao"})
+				in
+				    Sel
+
+	annotation PBI_ResultType = Table

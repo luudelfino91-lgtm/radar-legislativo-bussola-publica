@@ -1,0 +1,35 @@
+table dim_partidos
+	lineageTag: 09c1b4ae-c245-5a21-81b3-869b076cfbbe
+
+	column id_partido
+		dataType: int64
+		isKey
+		formatString: 0
+		isHidden
+		lineageTag: 32383635-8b9e-58a4-9509-cf51899ddf79
+		summarizeBy: none
+		sourceColumn: id_partido
+
+	column sigla
+		dataType: string
+		lineageTag: e2a4e8e7-9ed3-56ac-99ee-691eec466b6b
+		summarizeBy: none
+		sourceColumn: sigla
+
+	column nome
+		dataType: string
+		lineageTag: 9b22f7f2-a705-5e10-b545-341ec8325669
+		summarizeBy: none
+		sourceColumn: nome
+
+	partition dim_partidos = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="dim_partidos"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_partido", "sigla", "nome"})
+				in
+				    Sel
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_partidos
+ref table dim_deputados
+ref table dim_temas_oficiais
+ref table dim_calendario
+ref table fact_proposicoes
+ref table fact_votacoes
+ref table fact_votos_nominais
+ref table fact_despesas
+ref table vw_auditoria_ceap_deputados
+ref table vw_volume_semanal_tema
+ref expression Servidor
+ref expression Banco
+
+ref cultureInfo en-US

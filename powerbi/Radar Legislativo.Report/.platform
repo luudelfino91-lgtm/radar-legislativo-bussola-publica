@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Radar Legislativo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e64bfc55-f94d-4a68-8ca0-96ac7da69860"
+  }
+}
