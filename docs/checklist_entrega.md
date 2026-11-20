@@ -17,10 +17,10 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Repositório GitHub com pipeline, README, instruções | ✅ | Repositório **privado**: para avaliação, torne público ou convide o avaliador |
 | Banco populado com ≥ 30 dias | ✅ | Supabase, janela de 30 dias (votos: 80 dias) |
 | Link do banco em modo leitura no README | ✅/⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada). A senha é entregue ao avaliador por canal privado; falta só você decidir como compartilhar |
-| Workflow n8n `.json` + print de execução bem-sucedida | ⚠️ | JSON em `workflows/`; temos o **card real no Telegram** (`docs/prints_evidencias/card_telegram_n8n_real.jpg`), falta o print da execução verde no n8n (Docker precisa estar ligado) |
+| Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print da execução verde em `docs/prints_evidencias/n8n_execucao_ok.jpg` e card real no Telegram |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, 13 ADRs, prompts) |
-| Pitch de até 6 slides | ⚠️ | `docs/pitch_bussola_publica.pptx` tem os 6 slides, mas a demo é só texto: faltam **prints** (banco, n8n, Telegram, painel) |
-| README com prints do resultado | ⚠️ | Hoje só o diagrama; adicionar prints do Supabase, do card e do painel |
+| Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx`: 6 slides renderizados e conferidos no PowerPoint; a demo (slide 4) tem prints do banco, da execução do n8n e do card no Telegram. Falta só o print do painel (Power BI), opcional |
+| README com prints do resultado | ✅ | Seção 8.0: banco (consultas reais), execução verde no n8n e card do Telegram. Falta o print do painel do Supabase (exige login) e do Power BI |
 
 ## Avaliação (5 dimensões)
 | Dimensão | Situação |
@@ -28,8 +28,8 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias) e 2 execuções seguidas não duplicam. ⚠️ O `.env` local está com a senha antiga do banco (precisa atualizar) |
 | Modelagem | ✅ estrela com PKs/FKs/índices; 5 views analíticas |
 | IA aplicada | ✅ tema e criticidade aparecem no alerta e no digest ("não é teatro"). ⚠️ criticidade tende a MEDIO (181 de 261) e o limiar de relevância é permissivo |
-| Automação | ⚠️ alerta funciona; falta publicar o workflow, e-mail e agendar a ingestão |
-| Comunicação | ⚠️ README completo, mas faltam prints; pitch sem prints |
+| Automação | ✅ alerta e digest testados, workflow publicado, ingestão agendada (GitHub Actions) com trava. ⚠️ roda no n8n do PC (não permanente) |
+| Comunicação | ✅ README com prints, limitações e evidências; pitch com prints |
 
 ## Indicadores que o enunciado cita (nenhum era medido)
 | Pergunta | Situação |
