@@ -160,6 +160,31 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 - ✅ **Testes:** `pytest` → 23 passed (paginação, idempotência do cache, dedup, quarentena, correção de sinal, upsert idempotente, parsing/validação do JSON da IA, retry, piso de criticidade, custo).
 - ✅ **Plumbing da IA e do n8n com cliente SIMULADO** (`scripts/demo_mock_ai.py`, banco `radar_mock` separado): o `UPDATE` de enriquecimento, as 5 consultas SQL do n8n e o JS dos nós *Code* rodaram com sucesso; amostras em `docs/prints_evidencias/SIMULADO_*`. **Esses temas/criticidades/resumos são fictícios (mock determinístico) e não representam o modelo real.**
 
+### 8.1 Janela de cada entidade
+| Entidade | Janela |
+|---|---|
+| Proposições (PL/PLP/PEC/MPV) | 30 dias (e 7 dias na validação) |
+| Votações e votos nominais | 80 dias (`--votos-days 80`): na janela de 30 dias não havia votos nominais |
+| Despesas CEAP | meses `ano/mes` da janela + mês anterior (publicação com defasagem), 513 deputados |
+
+### 8.2 Validação da regra de `valorLiquido` (dados brutos reais, 14.911 despesas únicas)
+Detalhe e amostras em [`docs/prints_evidencias/validacao_despesas.txt`](docs/prints_evidencias/validacao_despesas.txt) (`scripts/validate_despesas.py`).
+
+| Padrão no Bronze | Linhas | Tratamento |
+|---|---|---|
+| `valorLiquido = −(valorDocumento − valorGlosa)` (sinal invertido pela API) | 14.137 (94,8%) | sinal corrigido (`liquido_corrigido=true`), **sem `abs()`**: a fórmula é exata |
+| `valorLiquido = valorDocumento − valorGlosa` (já positivo) | 684 | mantido |
+| `valorDocumento < 0` (estornos, ex.: passagem aérea devolvida) | 83 | **quarentena**, preservados em `data/quarantine/` (não são descartados em silêncio) |
+| Fora da fórmula (glosa total, `valorLiquido = 0`; 1 caso −96.377,54 sobre doc de 99.000) | 7 | **quarentena** |
+
+Os 90 registros em quarentena = 83 estornos + 7 fora da fórmula. A fato só recebe `valor_liquido > 0` (CHECK no banco).
+
+### 8.3 Acesso de leitura ao banco
+Usuário somente leitura `radar_leitura.<ref-do-projeto>` no Supabase (`scripts/setup_readonly.py`; privilégios em [`sql/readonly_role.sql`](sql/readonly_role.sql)). Provado: `SELECT` nas tabelas e views funciona; `INSERT`, `DELETE` e `DROP` são negados ([`validacao_acesso_leitura.txt`](docs/prints_evidencias/validacao_acesso_leitura.txt)). A **senha não está no repositório**: é entregue ao avaliador por canal privado (host: pooler do projeto, porta 5432, banco `postgres`, SSL).
+
+### 8.4 Indicadores do desafio (consultas reais no Supabase)
+Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_partidos_votacoes` (partido mais ativo: PT 60 proposições, PL 51) e `vw_deputados_atividade` (deputado mais ativo: Rubens Pereira Júnior, PT, 29 proposições de autoria e 6 votos nominais).
+
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
 |---|---|

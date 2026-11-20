@@ -16,7 +16,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 |---|---|---|
 | Repositório GitHub com pipeline, README, instruções | ✅ | Repositório **privado**: para avaliação, torne público ou convide o avaliador |
 | Banco populado com ≥ 30 dias | ✅ | Supabase, janela de 30 dias (votos: 80 dias) |
-| Link do banco em modo leitura no README | ⚠️ | O link do painel exige login. Falta criar o usuário de leitura (`sql/readonly_role.sql`) e/ou compartilhar o acesso |
+| Link do banco em modo leitura no README | ✅/⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada). A senha é entregue ao avaliador por canal privado; falta só você decidir como compartilhar |
 | Workflow n8n `.json` + print de execução bem-sucedida | ⚠️ | JSON em `workflows/`; temos o **card real no Telegram** (`docs/prints_evidencias/card_telegram_n8n_real.jpg`), falta o print da execução verde no n8n (Docker precisa estar ligado) |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, 13 ADRs, prompts) |
 | Pitch de até 6 slides | ⚠️ | `docs/pitch_bussola_publica.pptx` tem os 6 slides, mas a demo é só texto: faltam **prints** (banco, n8n, Telegram, painel) |
@@ -34,9 +34,9 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 ## Indicadores que o enunciado cita (nenhum era medido)
 | Pergunta | Situação |
 |---|---|
-| Quantas proposições por tema entram por semana | ✅ `vw_volume_semanal_tema` (nova; aplicar no Supabase) |
+| Quantas proposições por tema entram por semana | ✅ `vw_volume_semanal_tema` (aplicada e consultada no Supabase) |
 | Qual partido vota/atua mais | ✅ `vw_ranking_partidos_votacoes` |
-| Qual deputado é mais ativo | ✅ `vw_deputados_atividade` (nova; aplicar no Supabase) |
+| Qual deputado é mais ativo | ✅ `vw_deputados_atividade` (aplicada e consultada no Supabase) |
 
 ## Do DataCast (pontos reforçados)
 - Salvar o JSON bruto antes de transformar → ✅. Começar com 7 dias → ✅.
@@ -45,9 +45,9 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 - O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n consulta/notifica e a ingestão roda fora (a imagem do n8n não tem Python). O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregue: alerta Telegram + digest.
 
 ## Pendências priorizadas
-1. Atualizar `DATABASE_URL` no `.env` (senha nova) e aplicar as views novas no Supabase.
+1. ~~Atualizar `DATABASE_URL` e aplicar as views~~ (feito em 20/11/2026).
 2. Prints: tabelas no Supabase, execução verde no n8n, card no Telegram → README e slides.
-3. Usuário de leitura (`sql/readonly_role.sql`) e link no README.
+3. ~~Usuário de leitura~~ (feito); falta decidir o compartilhamento da senha.
 4. Digest por e-mail (SMTP), publicar os gatilhos, agendar a ingestão.
 5. Painel no Power BI (guia em `docs/powerbi_guia.md`).
 6. Decidir visibilidade do repositório (privado × público).

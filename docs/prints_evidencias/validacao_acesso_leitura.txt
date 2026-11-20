@@ -1,0 +1,7 @@
+# Usuario somente leitura (scripts/setup_readonly.py) - saida real, sem segredos
+SELECT ok: fact_proposicoes = 261
+SELECT ok: vw_radar_executivo = 261
+negado (esperado): INSERT
+negado (esperado): DELETE
+negado (esperado): DROP
+usuario de leitura: radar_leitura.<ref-do-projeto> (senha fora do repositorio)
