@@ -2,7 +2,7 @@
 
 Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgvector) → IA (tema, resumo, criticidade) → alertas e digest via n8n.
 
-> **Status honesto.** Tudo que está marcado ✅ foi **executado de verdade** nesta entrega. O que está **PENDENTE** depende de chaves/contas do usuário (OpenAI, Supabase, Telegram, SMTP, n8n) e é listado na seção [Pendências](#pendências-e-ações-manuais). Nenhum número abaixo foi inventado.
+> **Status honesto (20/11/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#10-limitações-conhecidas-e-próximos-passos). Nenhum número deste documento foi inventado; o resumo de checagem contra o enunciado está em [`docs/checklist_entrega.md`](docs/checklist_entrega.md) e o plano de fechamento em [`docs/plano_fechamento.md`](docs/plano_fechamento.md).
 
 ## 1. Problema e visão executiva
 A Bússola Pública vende por R$ 15 mil/mês um relatório semanal produzido à mão por 2 analistas lendo o site da Câmara. Dores: planilhas dispersas, perda de histórico, classificação temática inconsistente, alertas manuais, zero métricas.
@@ -198,23 +198,32 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
 |---|---|
-| Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ (sem IA) |
-| Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector |
-| IA alimenta alerta e digest | ✅ IA real no Supabase; consultas do alerta/digest rodam sobre os dados classificados (cards e digest reais gerados localmente); **envio real via n8n PENDENTE** |
+| Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ no Supabase (com IA); também incremental `--days 2` e no GitHub Actions |
+| Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector (local) e Supabase (PostgreSQL 17) |
+| IA alimenta alerta e digest | ✅ IA real no Supabase; consultas do alerta/digest rodam sobre os dados classificados (cards e digest reais gerados localmente); alerta real entregue no Telegram e digest enviado por e-mail pelo n8n |
 | JSON do n8n importa e fluxo testado | ✅ **importação real verificada** (n8n em Docker: `n8n import:workflow` → "Successfully imported 1 workflow"); estrutura, SQL e JS validados (`scripts/validate_n8n.py`). ✅ **alerta testado de ponta a ponta no n8n**: Postgres → Montar card → Telegram; card real entregue (`docs/prints_evidencias/card_telegram_n8n_real.jpg`, PL 5855/2026, ALTO, Tributário & Fiscal). ✅ **digest por e-mail testado** (20/11/2026, n8n local, SMTP aceitou a mensagem: `accepted` com o destinatário e `rejected` vazio; assunto "Radar Legislativo — semana com 37 proposições"). ✅ **workflow publicado** no n8n local (gatilhos 06h00 diário e sexta 17h00 ativos enquanto o Docker estiver ligado). ⚠️ PENDENTE: n8n online/servidor permanente |
 | README + pitch de 6 slides | ✅ (`docs/pitch_bussola_publica.pptx`) |
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-- Calibração do limiar de relevância e da criticidade e validação dos resumos com analistas: pendentes (ver seção 6).
-- CEAP carregada para 40 deputados por padrão (custo de chamadas); `--despesas-n 513` para todos. Valores de CEAP têm defasagem de publicação.
+**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) e painel no Power BI (guia em `docs/powerbi_guia.md`).
+
+**Qualidade da IA (decisões e limites)**
+- **Critérios de criticidade:** o prompt define ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho ou fase inicial; BAIXO = simbólico. Regra determinística por cima: urgência/pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO. Resultado: ALTO 6 · MEDIO ~180 · BAIXO ~75 em 291; o LLM é conservador. **Calibrar exige decisão do negócio.**
+- **Limiar de relevância 0,30:** primeira versão permissiva; 249 de 261 propostas foram ao LLM (≈ 95%). Não filtra custo de forma relevante, mas o custo total é baixo (US$ 0,13 por 1.000).
+- **Precisão do tema:** revisão preliminar de 25 itens feita por IA (não por analista): 60% corretos, 20% discutíveis, 20% errados; erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Sugestão a validar: corte de baixa confiança. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
+
+**Operação**
+- **Semântica de entrega do alerta (at-least-once):** o n8n envia ao Telegram e só depois grava `alertado_em`. Se o banco falhar entre os dois passos, o card pode ser reenviado (duplicidade possível, perda não). Não há outbox: decisão consciente para a Fase 1. A consulta também tem trava: só alerta se houve ingestão OK nas últimas 12 h.
+- **Histórico partidário:** `dim_deputados` guarda o partido atual (sem SCD2); trocas de partido não são versionadas. Os votos guardam o partido no momento do voto (`sigla_partido`).
+- **Janelas diferentes por entidade** (proposições 30 d, votos 80 d, CEAP por meses): documentadas na seção 8.1.
+- **CEAP:** a regra de quarentena (`valorLiquido <= 0`) manda para `data/quarantine/` os estornos reais; eles não entram nos totais da auditoria.
 - `pauta_comissao` é heurística sobre a tramitação atual; não consulta a pauta oficial (`/eventos`).
-- O alerta e o digest do n8n funcionam **sem IA** (urgência/pauta disparam; tema aparece como "não classificado"). Card real de exemplo: `docs/prints_evidencias/exemplo_card_telegram_real.txt` (MPV 1400/2026).
-- Autoria: só o primeiro proponente deputado define o partido; autores do Executivo/Senado ficam sem partido (68 de 71 proposições tinham partido na janela de 7 dias).
+- Autoria: só o primeiro proponente deputado define o partido; autores do Executivo/Senado ficam sem partido.
 - Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
-- Próximos passos: orquestrar o pipeline por cron/GitHub Actions, painel BI sobre as views, relatores e tramitação histórica, Senado.
+- Sem manifesto/hash do Bronze e sem observabilidade além de `pipeline_runs`, logs e o [relatório de execução](docs/relatorio_execucao.md).
+
+**Próximos passos:** painel BI sobre as views; amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; n8n em servidor; outbox de alertas e SCD2 como evolução; relatores, tramitação histórica e Senado.
 
 ## 11. Segurança
-`.env` e `data/raw/` ignorados; `.env.example` sem valores; sem chaves no código. Varredura final (árvore e histórico git) descrita abaixo.
-
-**Resultado da varredura:** ver `scripts/scan_secrets.sh` (executada antes da entrega; saída registrada na seção final do relatório).
+`.env` e `data/raw/` são ignorados pelo git; `.env.example` só tem nomes de variáveis; as chaves vivem no `.env` local e em *Secrets* do GitHub. Usuário de leitura do banco com privilégio só de `SELECT`. **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: nenhum achado na última execução (20/11/2026).

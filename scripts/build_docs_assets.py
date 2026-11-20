@@ -79,14 +79,14 @@ slide("3. Arquitetura", [
     "Upsert idempotente: reexecutar não duplica.",
     "Quarentena de despesas inválidas; ADRs documentam divergências da API.",
     "n8n orquestra: 06h00 alerta no Telegram, sexta 17h e-mail executivo.",
-], image=DOCS / "architecture_diagram.png")
+], images=[(DOCS / "architecture_diagram.png", 1.77, 3.9, 9.8)])
 PR = DOCS / "prints_evidencias"
 slide("4. Demonstração com resultados reais", [
     "30 dias de dados reais no Supabase: 291 proposições (PL/PLP/PEC/MPV), 524 deputados, 2.132 votações, 2.545 votos nominais, 14.819 despesas CEAP.",
     "IA ligada ao negócio: tema, score e resumo em cada proposição; alerta real no Telegram (PL 5855/2026, criticidade ALTO, Tributário e Fiscal).",
     "Automação: n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado; ingestão diária no GitHub Actions; reexecução não duplica.",
 ], notes="Prints reais em docs/prints_evidencias/: consultas ao banco, execução verde no n8n e card recebido no Telegram.",
-    images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.3), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_n8n_real.jpg", 10.65, 4.45, 2.35)])
+    images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.1), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_n8n_real.jpg", 10.65, 4.45, 2.35)])
 slide("5. ROI (premissas declaradas, sem números inventados)", [
     "Premissa A (dada pelo CEO): 2 analistas dedicados ao relatório semanal manual. O custo deles não foi informado: preencher com o valor real.",
     "Premissa B (medida): custo de IA de US$ 0,036 para classificar e resumir 291 proposições, cerca de US$ 0,13 por 1.000. Reexecutar sem novidades custa zero.",
