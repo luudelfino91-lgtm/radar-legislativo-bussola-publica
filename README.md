@@ -147,7 +147,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 |---|---|---|
 | dim_partidos | 21 | 21 |
 | dim_deputados | 522 (513 + suplentes vistos em votos) | idem |
-| fact_proposicoes | **261** | 71 |
+| fact_proposicoes | **291** (261 em 15/11 + 30 da ingestão incremental de 20/11) | 71 |
 | fact_votacoes | 1.595 | idem (janela de votos 80d) |
 | fact_votos_nominais | 2.545 | idem |
 | fact_despesas | 997 com 40 deputados; **14.819 com os 513 deputados** (`--despesas-n 513`, 90 em quarentena de 14.911) | 472 |
@@ -159,6 +159,13 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 - ✅ Exemplo real de sinal de urgência: MPV 1400/2026 ("Auxílio Gás do Povo"), regime *Urgência (Art. 62, CF)*, `em_urgencia = true`.
 - ✅ **Testes:** `pytest` → 23 passed (paginação, idempotência do cache, dedup, quarentena, correção de sinal, upsert idempotente, parsing/validação do JSON da IA, retry, piso de criticidade, custo).
 - ✅ **Plumbing da IA e do n8n com cliente SIMULADO** (`scripts/demo_mock_ai.py`, banco `radar_mock` separado): o `UPDATE` de enriquecimento, as 5 consultas SQL do n8n e o JS dos nós *Code* rodaram com sucesso; amostras em `docs/prints_evidencias/SIMULADO_*`. **Esses temas/criticidades/resumos são fictícios (mock determinístico) e não representam o modelo real.**
+
+### 8.0 Prints da execução real
+| Banco (consultas reais no Supabase) | Execução verde no n8n | Card recebido no Telegram |
+|---|---|---|
+| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_execucao_ok.jpg) | ![telegram](docs/prints_evidencias/card_telegram_n8n_real.jpg) |
+
+O print do banco é a saída de consultas SQL reais renderizada em imagem (`scripts/render_banco_print.py`); o do n8n mostra a cadeia completa (consulta → card → Telegram → marcar alertado) com 1 item em cada passo, e o banco confirma o `alertado_em` gravado pelo fluxo.
 
 ### 8.1 Janela de cada entidade
 | Entidade | Janela |

@@ -42,7 +42,7 @@ NAVY, TEAL, GREY = RGBColor(0x0F, 0x17, 0x2A), RGBColor(0x0D, 0x94, 0x88), RGBCo
 prs = Presentation(); prs.slide_width, prs.slide_height = Inches(13.33), Inches(7.5)
 
 
-def slide(title, bullets, notes=None, image=None):
+def slide(title, bullets, notes=None, image=None, images=None):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     bar = s.shapes.add_shape(1, 0, 0, prs.slide_width, Inches(1.2)); bar.fill.solid(); bar.fill.fore_color.rgb = NAVY; bar.line.fill.background()
     tf = s.shapes.add_textbox(Inches(0.6), Inches(0.25), Inches(12), Inches(0.8)).text_frame
@@ -55,6 +55,8 @@ def slide(title, bullets, notes=None, image=None):
         p.text = "• " + b; p.font.size = Pt(19); p.font.color.rgb = GREY; p.space_after = Pt(10)
     if image:
         s.shapes.add_picture(str(image), Inches(6.4), Inches(1.7), width=Inches(6.6))
+    for path, left, top, width in (images or []):
+        s.shapes.add_picture(str(path), Inches(left), Inches(top), width=Inches(width))
     if notes:
         s.notes_slide.notes_text_frame.text = notes
     return s
@@ -78,24 +80,24 @@ slide("3. Arquitetura", [
     "Quarentena de despesas inválidas; ADRs documentam divergências da API.",
     "n8n orquestra: 06h00 alerta no Telegram, sexta 17h e-mail executivo.",
 ], image=DOCS / "architecture_diagram.png")
+PR = DOCS / "prints_evidencias"
 slide("4. Demonstração com resultados reais", [
-    "Janela de 30 dias, execução real em PostgreSQL 16 + pgvector: 261 proposições (PL/PLP/PEC/MPV), 513 deputados, 21 partidos.",
-    "1.595 votações e 2.545 votos nominais (janela de 80 dias para votos) · 997 despesas CEAP válidas.",
-    "Duas execuções seguidas: contagens idênticas (idempotência verificada).",
-    "Views: ranking de partidos (PT 60 / PL 51 proposições no período), auditoria CEAP com flags de concentração.",
-    "PENDENTE: tema/criticidade reais e alerta real — exigem chave OpenAI e n8n do usuário (ver README).",
-], notes="Números vêm de docs/prints_evidencias/evidencias_execucao.txt.")
+    "30 dias de dados reais no Supabase: 291 proposições (PL/PLP/PEC/MPV), 524 deputados, 2.132 votações, 2.545 votos nominais, 14.819 despesas CEAP.",
+    "IA ligada ao negócio: tema, score e resumo em cada proposição; alerta real no Telegram (PL 5855/2026, criticidade ALTO, Tributário e Fiscal).",
+    "Automação: n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado; ingestão diária no GitHub Actions; reexecução não duplica.",
+], notes="Prints reais em docs/prints_evidencias/: consultas ao banco, execução verde no n8n e card recebido no Telegram.",
+    images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.3), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_n8n_real.jpg", 10.65, 4.45, 2.35)])
 slide("5. ROI (premissas declaradas, sem números inventados)", [
-    "Premissa A (dada pelo CEO): 2 analistas dedicados ao relatório semanal manual. O custo deles não foi informado — preencher.",
-    "Premissa B (medida): custo de IA estimado offline em ~US$ 0,16 por 1.000 proposições, no pior caso (todas vão ao LLM). Validar com --sample 10.",
-    "Alerta: de leitura manual semanal para execução diária às 06h00; latência de minutos após a ingestão.",
-    "Escala: adicionar clientes/temas custa processamento, não horas de analista. Fórmula: ROI = (horas manuais × custo/hora − custo infra+IA) ÷ custo infra+IA.",
+    "Premissa A (dada pelo CEO): 2 analistas dedicados ao relatório semanal manual. O custo deles não foi informado: preencher com o valor real.",
+    "Premissa B (medida): custo de IA de US$ 0,036 para classificar e resumir 291 proposições, cerca de US$ 0,13 por 1.000. Reexecutar sem novidades custa zero.",
+    "Alerta: ingestão às 05h30 e card no Telegram às 06h00, em vez de leitura manual semanal.",
+    "Escala: mais clientes e temas custam processamento, não horas de analista. ROI = (horas manuais x custo/hora - custo de infra e IA) / (custo de infra e IA).",
 ])
 slide("6. Próximos passos", [
-    "Usuário: criar projeto Supabase, preencher .env, importar o JSON no n8n, rodar --sample 10.",
-    "Calibrar RELEVANCE_THRESHOLD e validar amostra de classificação com os analistas.",
-    "Incluir Senado e tramitação histórica; autoria completa e relatores.",
-    "Painel (BI) sobre as views e relatório PDF por cliente — pronto para virar produto.",
+    "Painel no Power BI sobre as views (guia pronto em docs/powerbi_guia.md).",
+    "Amostra rotulada à mão para medir a precisão do tema e calibrar a criticidade (hoje 181 de 261 caem em MÉDIO).",
+    "Digest semanal por e-mail (SMTP), publicação do n8n online e outbox de alertas.",
+    "Histórico partidário (SCD2), relatores e Senado.",
 ])
 prs.save(DOCS / "pitch_bussola_publica.pptx")
 print("ok: png + pptx")
