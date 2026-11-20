@@ -58,3 +58,32 @@ SELECT b.*, tf.nome_fornecedor AS maior_fornecedor, tf.valor_fornecedor AS valor
        (b.total_liquido > 2 * avg(b.total_liquido) OVER () OR tf.valor_fornecedor > 0.5 * b.total_liquido) AS flag_atencao
 FROM base b LEFT JOIN top_forn tf ON tf.id_deputado = b.id_deputado AND tf.rn = 1
 ORDER BY b.total_liquido DESC;
+
+-- Deputado mais ativo: votos nominais registrados e proposicoes de autoria (indicador pedido no desafio)
+CREATE OR REPLACE VIEW vw_deputados_atividade AS
+WITH v AS (
+    SELECT id_deputado, count(*) AS votos_nominais, count(DISTINCT id_votacao) AS votacoes_participadas
+    FROM fact_votos_nominais GROUP BY id_deputado
+), p AS (
+    SELECT id_deputado_autor AS id_deputado, count(*) AS proposicoes_autoria
+    FROM fact_proposicoes WHERE id_deputado_autor IS NOT NULL GROUP BY 1
+)
+SELECT d.id_deputado, d.nome, d.sigla_partido, d.sigla_uf,
+       COALESCE(v.votos_nominais, 0) AS votos_nominais,
+       COALESCE(v.votacoes_participadas, 0) AS votacoes_participadas,
+       COALESCE(p.proposicoes_autoria, 0) AS proposicoes_autoria,
+       RANK() OVER (ORDER BY COALESCE(p.proposicoes_autoria, 0) DESC, COALESCE(v.votos_nominais, 0) DESC) AS ranking_atividade
+FROM dim_deputados d
+LEFT JOIN v ON v.id_deputado = d.id_deputado
+LEFT JOIN p ON p.id_deputado = d.id_deputado
+WHERE v.id_deputado IS NOT NULL OR p.id_deputado IS NOT NULL;
+
+-- Volume semanal por tema (indicador: quantas proposicoes por tema entram por semana)
+CREATE OR REPLACE VIEW vw_volume_semanal_tema AS
+SELECT date_trunc('week', data_apresentacao)::date AS semana,
+       COALESCE(tema_ia, 'Sem classificação') AS tema,
+       count(*) AS proposicoes,
+       count(*) FILTER (WHERE nivel_criticidade = 'ALTO') AS criticas_alto,
+       count(*) FILTER (WHERE em_urgencia) AS em_urgencia
+FROM fact_proposicoes
+GROUP BY 1, 2;
