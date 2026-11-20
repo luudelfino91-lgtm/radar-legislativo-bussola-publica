@@ -201,7 +201,7 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 | Pipeline `--days 7` e `--days 30` sem quebrar; 2 execuções sem duplicar | ✅ (sem IA) |
 | Modelagem/DDL executa sem erro | ✅ em PostgreSQL 16 + pgvector |
 | IA alimenta alerta e digest | ✅ IA real no Supabase; consultas do alerta/digest rodam sobre os dados classificados (cards e digest reais gerados localmente); **envio real via n8n PENDENTE** |
-| JSON do n8n importa e fluxo testado | ✅ **importação real verificada** (n8n em Docker: `n8n import:workflow` → "Successfully imported 1 workflow"); estrutura, SQL e JS validados (`scripts/validate_n8n.py`). ✅ **alerta testado de ponta a ponta no n8n**: Postgres → Montar card → Telegram; card real entregue (`docs/prints_evidencias/card_telegram_n8n_real.jpg`, PL 5855/2026, ALTO, Tributário & Fiscal). ⚠️ PENDENTES: digest por e-mail (SMTP), publicar/ativar os gatilhos e agendar a ingestão fora do n8n |
+| JSON do n8n importa e fluxo testado | ✅ **importação real verificada** (n8n em Docker: `n8n import:workflow` → "Successfully imported 1 workflow"); estrutura, SQL e JS validados (`scripts/validate_n8n.py`). ✅ **alerta testado de ponta a ponta no n8n**: Postgres → Montar card → Telegram; card real entregue (`docs/prints_evidencias/card_telegram_n8n_real.jpg`, PL 5855/2026, ALTO, Tributário & Fiscal). ✅ **digest por e-mail testado** (20/11/2026, n8n local, SMTP aceitou a mensagem: `accepted` com o destinatário e `rejected` vazio; assunto "Radar Legislativo — semana com 37 proposições"). ⚠️ PENDENTE: publicar/ativar os gatilhos no n8n |
 | README + pitch de 6 slides | ✅ (`docs/pitch_bussola_publica.pptx`) |
 | Varredura de segredos | ✅ ver seção 11 |
 

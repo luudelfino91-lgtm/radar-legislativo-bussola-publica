@@ -48,6 +48,6 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 1. ~~Atualizar `DATABASE_URL` e aplicar as views~~ (feito em 20/11/2026).
 2. Prints: tabelas no Supabase, execução verde no n8n, card no Telegram → README e slides.
 3. ~~Usuário de leitura~~ (feito); falta decidir o compartilhamento da senha.
-4. Digest por e-mail (SMTP), publicar os gatilhos, agendar a ingestão.
+4. ~~Digest por e-mail (SMTP)~~ (testado em 20/11), ~~agendar a ingestão~~ (feito); falta publicar os gatilhos do n8n.
 5. Painel no Power BI (guia em `docs/powerbi_guia.md`).
 6. Decidir visibilidade do repositório (privado × público).
