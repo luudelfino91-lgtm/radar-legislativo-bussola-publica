@@ -11,7 +11,7 @@ Resumo da revisão feita no ChatGPT (chat "Avaliação técnica do projeto") a p
 | 2 | Validar a normalização de despesas | fórmula conferida em registros reais; os 90 em quarentena explicados; estornos identificados; sem `abs()` | consulta com valor original × corrigido × glosa × flag (≥ 5 casos por situação) |
 | 3 | Executar e registrar o workflow n8n | execução verde, consulta ao Supabase, Telegram recebido, `alertado_em` atualizado | print da execução no n8n + print do Telegram + SQL do registro |
 | 4 | Acesso de leitura ao banco | usuário só SELECT, SELECT funciona, INSERT negado, sem segredo publicado | SQL de privilégios + teste de SELECT + teste de INSERT negado |
-| 5 | Agendar a ingestão | GitHub Actions roda manual com sucesso, segredos em *Secrets*, cron diário; n8n não alerta sobre ingestão incompleta | YAML + log do Actions + consulta de atualização no Supabase |
+| 5 | Agendar a ingestão ✅ (feito 20/11) | GitHub Actions roda manual com sucesso, segredos em *Secrets*, cron diário; n8n não alerta sobre ingestão incompleta | YAML + log do Actions + consulta de atualização no Supabase |
 | 6 | README e pitch com prints reais | prints do banco, pipeline, IA e n8n; pendências honestas | README renderizado + PPTX final |
 | 7 | Acesso do avaliador | repositório acessível; instruções de leitura do banco; sem segredo | teste de acesso com outra conta |
 
