@@ -98,7 +98,7 @@ tables["dim_calendario"] = table("dim_calendario", [
     col("dim_calendario", "semana_inicio", "dateTime", "dd/mm/yyyy")], cal_m)
 
 prop_extra = [
-    '    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(DateTimeZone.SwitchZone([data_apresentacao], -3)), type date),',
+    '    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(if Value.Is([data_apresentacao], type datetimezone) then DateTimeZone.SwitchZone([data_apresentacao], -3) else [data_apresentacao] - #duration(0, 3, 0, 0)), type date),',
     '    Rotulo = Table.AddColumn(Dia, "proposicao", each [sigla_tipo] & " " & Text.From([numero]) & "/" & Text.From([ano]), type text),',
     '    Final = Table.RemoveColumns(Rotulo, {"data_apresentacao"})',
 ]
@@ -141,7 +141,7 @@ tables["fact_votos_nominais"] = table("fact_votos_nominais", [
      measure("fact_votos_nominais", "% Sim", 'DIVIDE ( CALCULATE ( [Total votos], fact_votos_nominais[tipo_voto] = "Sim" ), [Total votos] )', "0.0%")])
 
 desp_extra = [
-    '    Dia = Table.AddColumn(Sel, "dia_documento", each try Date.From(DateTimeZone.SwitchZone([data_documento], -3)) otherwise null, type nullable date),',
+    '    Dia = Table.AddColumn(Sel, "dia_documento", each try Date.From(if Value.Is([data_documento], type datetimezone) then DateTimeZone.SwitchZone([data_documento], -3) else [data_documento] - #duration(0, 3, 0, 0)) otherwise null, type nullable date),',
     '    Final = Table.RemoveColumns(Dia, {"data_documento"})',
 ]
 tables["fact_despesas"] = table("fact_despesas", [

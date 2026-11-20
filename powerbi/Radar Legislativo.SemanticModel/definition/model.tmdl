@@ -11,6 +11,9 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
+annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","fact_votos_nominais","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Servidor","Banco"]
+
+
 ref table dim_partidos
 ref table dim_deputados
 ref table dim_temas_oficiais

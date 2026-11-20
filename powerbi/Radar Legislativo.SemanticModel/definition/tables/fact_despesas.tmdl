@@ -98,7 +98,7 @@ table fact_despesas
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
 				    Tab = Fonte{[Schema="public", Item="fact_despesas"]}[Data],
 				    Sel = Table.SelectColumns(Tab, {"id_deputado", "cod_documento", "parcela", "ano", "mes", "tipo_despesa", "nome_fornecedor", "cnpj_cpf_fornecedor", "valor_liquido", "valor_glosa", "liquido_corrigido", "data_documento"}),
-				    Dia = Table.AddColumn(Sel, "dia_documento", each try Date.From(DateTimeZone.SwitchZone([data_documento], -3)) otherwise null, type nullable date),
+				    Dia = Table.AddColumn(Sel, "dia_documento", each try Date.From(if Value.Is([data_documento], type datetimezone) then DateTimeZone.SwitchZone([data_documento], -3) else [data_documento] - #duration(0, 3, 0, 0)) otherwise null, type nullable date),
 				    Final = Table.RemoveColumns(Dia, {"data_documento"})
 				in
 				    Final

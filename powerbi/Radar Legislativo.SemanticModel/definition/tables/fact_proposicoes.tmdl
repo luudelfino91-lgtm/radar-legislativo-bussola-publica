@@ -167,7 +167,7 @@ table fact_proposicoes
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
 				    Tab = Fonte{[Schema="public", Item="fact_proposicoes"]}[Data],
 				    Sel = Table.SelectColumns(Tab, {"id_proposicao", "sigla_tipo", "numero", "ano", "ementa", "regime", "apreciacao", "sigla_orgao_status", "url_inteiro_teor", "em_urgencia", "pauta_comissao", "id_deputado_autor", "sigla_partido_autor", "id_tema", "tema_ia", "score_similaridade", "resumo_executivo_ia", "impacto_setorial", "nivel_criticidade", "data_apresentacao"}),
-				    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(DateTimeZone.SwitchZone([data_apresentacao], -3)), type date),
+				    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(if Value.Is([data_apresentacao], type datetimezone) then DateTimeZone.SwitchZone([data_apresentacao], -3) else [data_apresentacao] - #duration(0, 3, 0, 0)), type date),
 				    Rotulo = Table.AddColumn(Dia, "proposicao", each [sigla_tipo] & " " & Text.From([numero]) & "/" & Text.From([ano]), type text),
 				    Final = Table.RemoveColumns(Rotulo, {"data_apresentacao"})
 				in
