@@ -1,10 +1,18 @@
 table fact_despesas
 	lineageTag: 9cfa6ca0-61c3-5049-996b-69b2b4bcb92e
 
+	measure 'Gasto CEAP' = SUM ( fact_despesas[valor_liquido] )
+		formatString: "R$" #,0.00
+		lineageTag: f4b3d64e-42fa-5128-aa27-32c8cc6376ae
+
+	measure 'Documentos CEAP' = COUNTROWS ( fact_despesas )
+		formatString: #,0
+		lineageTag: 3ec91e09-70af-562f-8abe-979a6c4b5258
+
 	column id_deputado
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: ff70b841-063e-537c-b721-5cf025249f05
 		summarizeBy: none
 		sourceColumn: id_deputado
@@ -18,8 +26,8 @@ table fact_despesas
 
 	column parcela
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: f2acf118-a6fb-567a-af27-141c31f7e18d
 		summarizeBy: none
 		sourceColumn: parcela
@@ -57,14 +65,14 @@ table fact_despesas
 		sourceColumn: cnpj_cpf_fornecedor
 
 	column valor_liquido
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: cc2de240-d53c-5632-a8a7-b0f7f5682ca7
 		summarizeBy: sum
 		sourceColumn: valor_liquido
 
 	column valor_glosa
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 29352668-026e-5568-8667-65a669373210
 		summarizeBy: sum
@@ -83,13 +91,7 @@ table fact_despesas
 		summarizeBy: none
 		sourceColumn: dia_documento
 
-	measure 'Gasto CEAP' = SUM ( fact_despesas[valor_liquido] )
-		formatString: "R$" #,0.00
-		lineageTag: f4b3d64e-42fa-5128-aa27-32c8cc6376ae
-
-	measure 'Documentos CEAP' = COUNTROWS ( fact_despesas )
-		formatString: #,0
-		lineageTag: 3ec91e09-70af-562f-8abe-979a6c4b5258
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition fact_despesas = m
 		mode: import
@@ -104,3 +106,4 @@ table fact_despesas
 				    Final
 
 	annotation PBI_ResultType = Table
+

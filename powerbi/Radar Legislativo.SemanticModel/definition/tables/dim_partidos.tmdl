@@ -3,9 +3,9 @@ table dim_partidos
 
 	column id_partido
 		dataType: int64
+		isHidden
 		isKey
 		formatString: 0
-		isHidden
 		lineageTag: 32383635-8b9e-58a4-9509-cf51899ddf79
 		summarizeBy: none
 		sourceColumn: id_partido
@@ -33,3 +33,4 @@ table dim_partidos
 				    Sel
 
 	annotation PBI_ResultType = Table
+

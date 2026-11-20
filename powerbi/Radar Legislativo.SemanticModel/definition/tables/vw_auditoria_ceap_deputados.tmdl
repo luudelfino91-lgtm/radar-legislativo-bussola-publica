@@ -1,10 +1,14 @@
 table vw_auditoria_ceap_deputados
 	lineageTag: 6b63c210-7640-509f-89e0-db1961b6452f
 
+	measure 'Deputados em atencao' = CALCULATE ( COUNTROWS ( vw_auditoria_ceap_deputados ), vw_auditoria_ceap_deputados[flag_atencao] = TRUE () )
+		formatString: #,0
+		lineageTag: 3d8dffcf-9a31-5986-8dc1-8ca6bdb909e1
+
 	column id_deputado
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 266c9330-50d0-5609-a8b4-735abdde4547
 		summarizeBy: none
 		sourceColumn: id_deputado
@@ -28,7 +32,7 @@ table vw_auditoria_ceap_deputados
 		sourceColumn: sigla_uf
 
 	column total_liquido
-		dataType: decimal
+		dataType: double
 		formatString: "R$" #,0.00
 		lineageTag: 32558092-8210-570d-88f0-aade67cea69f
 		summarizeBy: sum
@@ -55,28 +59,28 @@ table vw_auditoria_ceap_deputados
 		sourceColumn: maior_fornecedor
 
 	column pct_concentracao_fornecedor
-		dataType: decimal
+		dataType: double
 		formatString: 0.0
 		lineageTag: 86fe27f8-13a7-5edd-bb06-c3d607212943
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: pct_concentracao_fornecedor
 
+		annotation SummarizationSetBy = Automatic
+
 	column razao_vs_media
-		dataType: decimal
+		dataType: double
 		formatString: 0.00
 		lineageTag: 377fbb9b-e453-5ec5-b72f-9f8f9a456932
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: razao_vs_media
+
+		annotation SummarizationSetBy = Automatic
 
 	column flag_atencao
 		dataType: boolean
 		lineageTag: ae36d4d4-6c03-528a-9726-b0f179007635
 		summarizeBy: none
 		sourceColumn: flag_atencao
-
-	measure 'Deputados em atencao' = CALCULATE ( COUNTROWS ( vw_auditoria_ceap_deputados ), vw_auditoria_ceap_deputados[flag_atencao] = TRUE () )
-		formatString: #,0
-		lineageTag: 3d8dffcf-9a31-5986-8dc1-8ca6bdb909e1
 
 	partition vw_auditoria_ceap_deputados = m
 		mode: import
@@ -89,3 +93,4 @@ table vw_auditoria_ceap_deputados
 				    Sel
 
 	annotation PBI_ResultType = Table
+

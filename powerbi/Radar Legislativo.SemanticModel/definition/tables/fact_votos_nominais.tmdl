@@ -1,6 +1,14 @@
 table fact_votos_nominais
 	lineageTag: 4e2c452e-1f28-523c-becc-7295a7c8cd10
 
+	measure 'Total votos' = COUNTROWS ( fact_votos_nominais )
+		formatString: #,0
+		lineageTag: 668932ce-b00e-566e-a40f-e885c0c797a4
+
+	measure '% Sim' = DIVIDE ( CALCULATE ( [Total votos], fact_votos_nominais[tipo_voto] = "Sim" ), [Total votos] )
+		formatString: 0.0%
+		lineageTag: c779bcc6-5f54-5f1d-b002-b59f70ebb9f3
+
 	column id_votacao
 		dataType: string
 		isHidden
@@ -10,8 +18,8 @@ table fact_votos_nominais
 
 	column id_deputado
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 27412976-24f0-57ef-b317-865883f0b3d4
 		summarizeBy: none
 		sourceColumn: id_deputado
@@ -28,14 +36,6 @@ table fact_votos_nominais
 		summarizeBy: none
 		sourceColumn: sigla_partido
 
-	measure 'Total votos' = COUNTROWS ( fact_votos_nominais )
-		formatString: #,0
-		lineageTag: 668932ce-b00e-566e-a40f-e885c0c797a4
-
-	measure '% Sim' = DIVIDE ( CALCULATE ( [Total votos], fact_votos_nominais[tipo_voto] = "Sim" ), [Total votos] )
-		formatString: 0.0%
-		lineageTag: c779bcc6-5f54-5f1d-b002-b59f70ebb9f3
-
 	partition fact_votos_nominais = m
 		mode: import
 		source =
@@ -47,3 +47,4 @@ table fact_votos_nominais
 				    Sel
 
 	annotation PBI_ResultType = Table
+

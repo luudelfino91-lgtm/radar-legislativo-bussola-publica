@@ -1,11 +1,31 @@
 table fact_proposicoes
 	lineageTag: e443c097-1e2e-5400-8c10-8f26e978b9b7
 
+	measure 'Total proposicoes' = COUNTROWS ( fact_proposicoes )
+		formatString: #,0
+		lineageTag: 52dd2796-f7bc-5a7f-9c12-da4c6f772b8c
+
+	measure 'Proposicoes ALTO' = CALCULATE ( [Total proposicoes], fact_proposicoes[nivel_criticidade] = "ALTO" )
+		formatString: #,0
+		lineageTag: 85fb27ff-2039-53ec-bf21-781cd7e2b00c
+
+	measure '% ALTO' = DIVIDE ( [Proposicoes ALTO], [Total proposicoes] )
+		formatString: 0.0%
+		lineageTag: febd7e43-35cf-5912-9b7b-0660cf4673d4
+
+	measure 'Em urgencia' = CALCULATE ( [Total proposicoes], fact_proposicoes[em_urgencia] = TRUE () )
+		formatString: #,0
+		lineageTag: a9147928-6c9a-5d7b-9c52-5843b5b053a5
+
+	measure 'Score medio' = AVERAGE ( fact_proposicoes[score_similaridade] )
+		formatString: 0.00
+		lineageTag: 4734ccb7-621f-5957-9acc-d85190795edb
+
 	column id_proposicao
 		dataType: int64
+		isHidden
 		isKey
 		formatString: 0
-		isHidden
 		lineageTag: 60017c99-fea4-5be8-b60e-2daf8f4d5455
 		summarizeBy: none
 		sourceColumn: id_proposicao
@@ -24,16 +44,16 @@ table fact_proposicoes
 
 	column numero
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 99930601-4f6d-5325-ac17-bd52ebcdbc8e
 		summarizeBy: none
 		sourceColumn: numero
 
 	column ano
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: cc6422b9-df6c-5957-8ceb-3a3f5e5692c5
 		summarizeBy: none
 		sourceColumn: ano
@@ -82,8 +102,8 @@ table fact_proposicoes
 
 	column id_deputado_autor
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: d54a10c0-cdb8-5abb-a7b4-309ee9f52840
 		summarizeBy: none
 		sourceColumn: id_deputado_autor
@@ -96,8 +116,8 @@ table fact_proposicoes
 
 	column id_tema
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 08652a00-c357-5e5e-8b56-cad282ddc2ca
 		summarizeBy: none
 		sourceColumn: id_tema
@@ -140,25 +160,7 @@ table fact_proposicoes
 		summarizeBy: none
 		sourceColumn: dia_apresentacao
 
-	measure 'Total proposicoes' = COUNTROWS ( fact_proposicoes )
-		formatString: #,0
-		lineageTag: 52dd2796-f7bc-5a7f-9c12-da4c6f772b8c
-
-	measure 'Proposicoes ALTO' = CALCULATE ( [Total proposicoes], fact_proposicoes[nivel_criticidade] = "ALTO" )
-		formatString: #,0
-		lineageTag: 85fb27ff-2039-53ec-bf21-781cd7e2b00c
-
-	measure '% ALTO' = DIVIDE ( [Proposicoes ALTO], [Total proposicoes] )
-		formatString: 0.0%
-		lineageTag: febd7e43-35cf-5912-9b7b-0660cf4673d4
-
-	measure 'Em urgencia' = CALCULATE ( [Total proposicoes], fact_proposicoes[em_urgencia] = TRUE () )
-		formatString: #,0
-		lineageTag: a9147928-6c9a-5d7b-9c52-5843b5b053a5
-
-	measure 'Score medio' = AVERAGE ( fact_proposicoes[score_similaridade] )
-		formatString: 0.00
-		lineageTag: 4734ccb7-621f-5957-9acc-d85190795edb
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition fact_proposicoes = m
 		mode: import
@@ -174,3 +176,4 @@ table fact_proposicoes
 				    Final
 
 	annotation PBI_ResultType = Table
+

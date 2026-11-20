@@ -8,6 +8,8 @@ table vw_volume_semanal_tema
 		summarizeBy: none
 		sourceColumn: semana
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column tema
 		dataType: string
 		lineageTag: 2ab7a826-566e-57c6-916c-008e5c666548
@@ -46,3 +48,4 @@ table vw_volume_semanal_tema
 				    Sel
 
 	annotation PBI_ResultType = Table
+

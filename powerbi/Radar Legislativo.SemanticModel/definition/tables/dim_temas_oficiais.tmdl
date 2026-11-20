@@ -3,9 +3,9 @@ table dim_temas_oficiais
 
 	column id_tema
 		dataType: int64
+		isHidden
 		isKey
 		formatString: 0
-		isHidden
 		lineageTag: 78a14614-edee-5645-886b-2f59da28649a
 		summarizeBy: none
 		sourceColumn: id_tema
@@ -33,3 +33,4 @@ table dim_temas_oficiais
 				    Sel
 
 	annotation PBI_ResultType = Table
+

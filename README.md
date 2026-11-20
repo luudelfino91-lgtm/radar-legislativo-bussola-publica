@@ -167,6 +167,9 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 
 O print do banco é a saída de consultas SQL reais renderizada em imagem (`scripts/render_banco_print.py`); o do n8n mostra a cadeia completa (consulta → card → Telegram → marcar alertado) com 1 item em cada passo, e o banco confirma o `alertado_em` gravado pelo fluxo.
 
+### 8.0.1 Modelo do Power BI (carregado do Supabase)
+Projeto em `powerbi/` (formato PBIP, arquivos de texto): 10 tabelas, 8 relacionamentos e 11 medidas, em estrela, sem a coluna `embedding`. Conexão pelo usuário somente leitura; nenhuma credencial é gravada nos arquivos. ![modelo](docs/prints_evidencias/powerbi_modelo.jpg)
+
 ### 8.1 Janela de cada entidade
 | Entidade | Janela |
 |---|---|

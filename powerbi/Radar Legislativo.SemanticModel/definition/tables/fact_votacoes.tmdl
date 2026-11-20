@@ -1,10 +1,14 @@
 table fact_votacoes
 	lineageTag: ad02644f-79b9-5a87-937a-f1596103cb03
 
+	measure 'Total votacoes' = COUNTROWS ( fact_votacoes )
+		formatString: #,0
+		lineageTag: c0af5a12-e739-5f30-b35a-be4b34928116
+
 	column id_votacao
 		dataType: string
-		isKey
 		isHidden
+		isKey
 		lineageTag: e5cfb5ed-a07f-5d3d-a0ec-cf3dea2813d6
 		summarizeBy: none
 		sourceColumn: id_votacao
@@ -16,6 +20,8 @@ table fact_votacoes
 		summarizeBy: none
 		sourceColumn: data
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column sigla_orgao
 		dataType: string
 		lineageTag: c853aa88-b6d5-5a1e-a791-848fa84b99cb
@@ -24,8 +30,8 @@ table fact_votacoes
 
 	column id_proposicao_objeto
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 13d35bdf-cb0f-5184-901e-7fb79977a3a4
 		summarizeBy: none
 		sourceColumn: id_proposicao_objeto
@@ -43,10 +49,6 @@ table fact_votacoes
 		summarizeBy: none
 		sourceColumn: aprovacao
 
-	measure 'Total votacoes' = COUNTROWS ( fact_votacoes )
-		formatString: #,0
-		lineageTag: c0af5a12-e739-5f30-b35a-be4b34928116
-
 	partition fact_votacoes = m
 		mode: import
 		source =
@@ -58,3 +60,4 @@ table fact_votacoes
 				    Sel
 
 	annotation PBI_ResultType = Table
+

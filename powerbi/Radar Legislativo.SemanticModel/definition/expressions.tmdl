@@ -1,5 +1,10 @@
 expression Servidor = "aws-0-us-east-1.pooler.supabase.com:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: c3540da0-2cc1-51c3-bf90-28760a664389
 
+	annotation PBI_ResultType = Text
+
 expression Banco = "postgres" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: c6210200-ac79-531d-bfcf-5b6250b87a0c
+
+	annotation PBI_ResultType = Text
+
