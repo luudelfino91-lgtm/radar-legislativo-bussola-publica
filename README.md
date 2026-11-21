@@ -172,11 +172,27 @@ O print do banco é a saída de consultas SQL reais renderizada em imagem (`scri
 ### 8.0.1 Modelo do Power BI (carregado do Supabase)
 Projeto em `powerbi/` (formato PBIP, arquivos de texto): 10 tabelas, 8 relacionamentos e 11 medidas, em estrela, sem a coluna `embedding`. Conexão pelo usuário somente leitura; nenhuma credencial é gravada nos arquivos. ![modelo](docs/prints_evidencias/powerbi_modelo.jpg)
 
+### 8.0.2 Painel do Power BI (8 páginas, identidade Lucas Delfino)
+Relatório PBIR gerado por `scripts/build_pbip_report.py` (tema `LucasDelfino.json`, páginas 1280×720 com ajuste à tela; fonte Segoe UI porque a Poppins não carrega no Power BI Service). Tabelas extras do modelo vêm de `scripts/build_pbip_extras.py`.
+
+| Página | O que mostra |
+|---|---|
+| Radar | KPIs, proposições por tema, mais críticas (ALTO), distribuição de criticidade |
+| Evolução | proposições por semana e tema (colunas empilhadas) |
+| Partidos | gasto médio por deputado por partido (valor por deputado, não favorece bancada grande) |
+| CEAP | deputados com sinal de atenção (concentração em fornecedor, razão vs. média) |
+| Ficha | fidelidade ao partido, alinhamento ao Governo e gasto da cota de um parlamentar |
+| Comparar | dois partidos lado a lado (governismo, coesão de Rice, fidelidade, gasto médio, deputados) |
+| Mapa | PCA dos votos Sim/Não: 520 deputados, 1.122 votações nominais (eixos: 40% e 10% da variação) |
+| Sobre | fontes, métodos e o que o painel não diz |
+
+Dados da legislatura: 8.563 votações, 455.297 votos nominais e 11.870 orientações (`fact_orientacoes`). **Limite da fidelidade:** as orientações de blocos chegam com rótulo truncado (ex.: `Bl UniPpPsd...`); decodifico só os partidos visíveis no rótulo e descarto rótulos ambíguos. Cobertura de votos Sim/Não com orientação: PSOL 86%, PT 79%, PL 67%, PP 65%, UNIÃO 64%, PSD 60%, MDB 43%, REPUBLICANOS 40%, PSB 33%, PDT 14%. Fidelidade e governismo só valem onde houve orientação. O mapa mede semelhança de voto, não ideologia. Layout de celular ainda não foi feito. Prints das páginas: pendentes (precisam do Power BI Desktop aberto).
+
 ### 8.1 Janela de cada entidade
 | Entidade | Janela |
 |---|---|
 | Proposições (PL/PLP/PEC/MPV) | 30 dias (e 7 dias na validação) |
-| Votações e votos nominais | 80 dias (`--votos-days 80`): na janela de 30 dias não havia votos nominais |
+| Votações e votos nominais | legislatura inteira em janelas de 89 dias (`--votos-days 1400`); antes 80 dias |
 | Despesas CEAP | meses `ano/mes` da janela + mês anterior (publicação com defasagem), 513 deputados |
 
 ### 8.2 Validação da regra de `valorLiquido` (dados brutos reais, 14.911 despesas únicas)
@@ -211,7 +227,7 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) e painel no Power BI (guia em `docs/powerbi_guia.md`).
+**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) painel do Power BI sem layout de celular e sem publicação (Microsoft login do responsável) — ver 8.0.2.
 
 **Qualidade da IA (decisões e limites)**
 - **Critérios de criticidade:** o prompt define ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho ou fase inicial; BAIXO = simbólico. Regra determinística por cima: urgência/pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO. Resultado: ALTO 6 · MEDIO ~180 · BAIXO ~75 em 291; o LLM é conservador. **Calibrar exige decisão do negócio.**
@@ -228,7 +244,7 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 - Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
 - Sem manifesto/hash do Bronze e sem observabilidade além de `pipeline_runs`, logs e o [relatório de execução](docs/relatorio_execucao.md).
 
-**Próximos passos:** painel BI sobre as views; amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; n8n em servidor; outbox de alertas e SCD2 como evolução; relatores, tramitação histórica e Senado.
+**Próximos passos:** layout de celular e publicação do painel; amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; n8n em servidor; outbox de alertas e SCD2 como evolução; relatores, tramitação histórica e Senado.
 
 ## 11. Segurança
 `.env` e `data/raw/` são ignorados pelo git; `.env.example` só tem nomes de variáveis; as chaves vivem no `.env` local e em *Secrets* do GitHub. Usuário de leitura do banco com privilégio só de `SELECT`. **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: nenhum achado na última execução (20/11/2026).
