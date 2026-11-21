@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 200,
-    "z": 7,
+    "z": 8,
     "height": 500,
     "width": 600,
-    "tabOrder": 7
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -138,8 +138,42 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#7C3AED'"
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Entity": "vw_auditoria_ceap_deputados"
+                            }
+                          },
+                          "Property": "Gasto medio por deputado"
+                        }
+                      },
+                      "FillRule": {
+                        "linearGradient2": {
+                          "min": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#C4B5FD'"
+                              }
+                            }
+                          },
+                          "max": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#4C1D95'"
+                              }
+                            }
+                          },
+                          "nullColoringStrategy": {
+                            "strategy": {
+                              "Literal": {
+                                "Value": "'noColor'"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }

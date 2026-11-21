@@ -17,11 +17,13 @@ SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/defini
 # ---------- identidade ----------
 ROXO, ROXO_P, LILAS, ESCURO, CLARO, CINZA, CIANO = "#7C3AED", "#5B21B6", "#A78BFA", "#0F0F1A", "#F8F8FB", "#94A3B8", "#22D3EE"
 CIANO_T = "#0E7490"      # ciano escuro: legivel como texto
+FUNDO_PAG = "#ECE9F4"     # lilas-acinzentado: faz os cartoes brancos se destacarem
+VERM_E = "#912018"
 VERM, AMBAR, CINZA_F = "#B42318", "#B54708", "#98A2B3"   # cores funcionais (criticidade)
 FONTE = os.environ.get("RADAR_FONTE", "Segoe UI")
 MV = "Medidas visuais"   # tabela de medidas de formatacao (scripts/build_pbip_extras.py)
 
-PALETA = [ROXO_P, ROXO, LILAS, "#DDD6FE", CIANO, CIANO_T, CINZA, "#CBD5E1", "#475569", ESCURO]
+PALETA = [ROXO_P, ROXO, LILAS, CIANO, CIANO_T, "#475569", "#C4B5FD", "#67E8F9", CINZA, ESCURO]
 THEME = {
     "name": "Lucas Delfino",
     "dataColors": PALETA,
@@ -113,15 +115,15 @@ class Page:
 
 
 # ---------- formatacao de container ----------
-def title_objs(text, sub=None, show=True, sub_medida=None, tam=10):
+def title_objs(text, sub=None, show=True, sub_medida=None, tam=10, cor_t="#5B6472", cor_s="#5B6472"):
     o = {"title": [{"properties": {"show": lit(show), "text": lit(text), "fontSize": lit(tam), "fontFamily": lit(FONTE),
-                                   "fontColor": color("#5B6472")}}]}
+                                   "fontColor": color(cor_t)}}]}
     if sub_medida:
         o["subTitle"] = [{"properties": {"show": lit(True), "text": {"expr": meas(*sub_medida)}, "fontSize": lit(9),
-                                         "fontFamily": lit(FONTE), "fontColor": color("#5B6472")}}]
+                                         "fontFamily": lit(FONTE), "fontColor": color(cor_s)}}]
     elif sub:
         o["subTitle"] = [{"properties": {"show": lit(True), "text": lit(sub), "fontSize": lit(9), "fontFamily": lit(FONTE),
-                                         "fontColor": color("#5B6472")}}]
+                                         "fontColor": color(cor_s)}}]
     return o
 
 
@@ -172,11 +174,17 @@ def botao(texto, bookmark, fundo, cor_texto="#FFFFFF", borda=None):
 
 
 # ---------- visuais ----------
-def card(entity, medida, titulo, cor=ESCURO, sub=None, sub_medida=None, tam=20):
+def card(entity, medida, titulo, cor=ESCURO, sub=None, sub_medida=None, tam=22, fundo=None):
+    """Cartao de KPI. Com 'fundo' vira cartao colorido (numero branco, titulo em lilas claro)."""
+    cor_v = "#FFFFFF" if fundo else cor
+    vc = title_objs(titulo, sub, sub_medida=sub_medida, cor_t="#EDE9FE" if fundo else "#5B6472", cor_s="#C4B5FD" if fundo else "#5B6472")
+    if fundo:
+        vc["background"] = [{"properties": {"show": lit(True), "color": color(fundo), "transparency": lit(0)}}]
+        vc["border"] = [{"properties": {"show": lit(False)}}]
     return {"visualType": "card", "query": {"queryState": {"Values": {"projections": [proj(meas(entity, medida), entity, medida)]}}},
-            "objects": {"labels": [{"properties": {"fontSize": lit(tam), "fontFamily": lit(FONTE), "color": color(cor), "bold": lit(True)}}],
+            "objects": {"labels": [{"properties": {"fontSize": lit(tam), "fontFamily": lit(FONTE), "color": color(cor_v), "bold": lit(True)}}],
                         "categoryLabels": [{"properties": {"show": lit(False)}}]},
-            "visualContainerObjects": title_objs(titulo, sub, sub_medida=sub_medida), "drillFilterOtherVisuals": True}
+            "visualContainerObjects": vc, "drillFilterOtherVisuals": True}
 
 
 def slicer(entity, prop, titulo, sync, modo="Dropdown", unico=False):
@@ -205,7 +213,13 @@ def bars(tipo, cat, valor, titulo, sub=None, desc=True, labels=True, cor=None, s
     if serie:
         objs["legend"] = [{"properties": {"show": lit(True), "position": lit("Top"), "fontFamily": lit(FONTE), "fontSize": lit(9)}}]
     if cor and not serie:
-        objs["dataPoint"] = [{"properties": {"fill": color(cor)}}]
+        if cor == ROXO:   # gradiente lilas -> roxo profundo conforme o valor
+            grad = {"FillRule": {"Input": meas(ve, vp), "FillRule": {"linearGradient2": {
+                "min": {"color": {"Literal": {"Value": "'#C4B5FD'"}}}, "max": {"color": {"Literal": {"Value": "'#4C1D95'"}}},
+                "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'noColor'"}}}}}}}
+            objs["dataPoint"] = [{"properties": {"fill": {"solid": {"color": {"expr": grad}}}}}]
+        else:
+            objs["dataPoint"] = [{"properties": {"fill": color(cor)}}]
     if cores_serie:
         objs["dataPoint"] = [{"properties": {"fill": color(c)}, "selector": seletor_categoria(serie[0], serie[1], k)} for k, c in cores_serie.items()]
     return {"visualType": tipo, "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
@@ -268,8 +282,8 @@ def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=Non
             valores.append({"properties": props, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"{e}.{p}"}})
     objs = {"grid": [{"properties": {"outlineColor": color("#EEF0F3"), "rowPadding": lit(5), "textSize": lit(10),
                                      "gridVertical": lit(False)}}],
-            "columnHeaders": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "fontColor": color("#5B6472"),
-                                              "bold": lit(True), "backColor": color("#FFFFFF")}}],
+            "columnHeaders": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "fontColor": color(ROXO_P),
+                                              "bold": lit(True), "backColor": color("#EDE9FE")}}],
             "values": valores, "total": [{"properties": {"totals": lit(False)}}]}
     if largura:
         objs["columnWidth"] = [{"properties": {"value": lit(w)}, "selector": {"metadata": f"{e}.{p}"}}
@@ -300,6 +314,7 @@ def cabecalho(page, com_filtros=False):
     page.add("hdr_fundo", 0, 0, 1280, 60, textbox([(" ", ts(10, "#FFFFFF"))], fundo=ESCURO))
     page.add("hdr_marca", 24, 8, 380, 44, textbox([("Radar Legislativo  ", ts(15, "#FFFFFF", True)),
                                                     ("Bússola Pública · por Lucas Delfino", ts(9, "#CBD5E1"))]))
+    page.add("hdr_linha", 0, 60, 1280, 3, textbox([(" ", ts(2, CIANO))], fundo=CIANO))
     x_nav, w_nav = (440, 650) if com_filtros else (440, 816)
     page.add("hdr_nav", x_nav, 12, w_nav, 38, navegador())
 
@@ -338,7 +353,10 @@ def painel_filtros(page, filtros, altura_slicer=64):
 
 
 def kpis(page, itens, y=72, x0=24, w=296, h=112, gap=16):
+    ciclo = [ROXO_P, ESCURO, ROXO, CIANO_T]
     for i, it in enumerate(itens):
+        it = dict(it)
+        it.setdefault("fundo", ciclo[i % len(ciclo)])
         page.add(f"kpi{i}", x0 + i * (w + gap), y, w, h, card(**it))
 
 
@@ -348,7 +366,7 @@ def pagina_radar():
     cabecalho(p, com_filtros=True)
     kpis(p, [
         dict(entity="fact_proposicoes", medida="Total proposicoes", titulo="Proposições no período", sub="todas as monitoradas"),
-        dict(entity="fact_proposicoes", medida="Proposicoes ALTO", titulo="Criticidade ALTO", cor=VERM, sub_medida=(MV, "Pct ALTO texto")),
+        dict(entity="fact_proposicoes", medida="Proposicoes ALTO", titulo="Criticidade ALTO", fundo=VERM_E, sub_medida=(MV, "Pct ALTO texto")),
         dict(entity="fact_proposicoes", medida="Em urgencia", titulo="Em regime de urgência", sub="MPVs e PLs com urgência"),
         dict(entity="fact_proposicoes", medida="Alertas enviados", titulo="Alertas enviados ao Telegram", sub="cards de criticidade ALTO"),
     ])
@@ -381,7 +399,7 @@ def pagina_semanal():
     cabecalho(p, com_filtros=True)
     kpis(p, [
         dict(entity="vw_volume_semanal_tema", medida="Proposicoes na semana", titulo="Proposições (período)"),
-        dict(entity="vw_volume_semanal_tema", medida="Criticas na semana", titulo="Criticidade ALTO", cor=VERM),
+        dict(entity="vw_volume_semanal_tema", medida="Criticas na semana", titulo="Criticidade ALTO", fundo=VERM_E),
         dict(entity="vw_volume_semanal_tema", medida="Urgencias na semana", titulo="Em urgência")], w=400)
     p.add("coluna", 24, 200, 1232, 320, linha_barras(("vw_volume_semanal_tema", "semana"), ("vw_volume_semanal_tema", "Proposicoes na semana"),
                                                       ("vw_volume_semanal_tema", "tema"), "Proposições por semana e tema",
@@ -419,7 +437,7 @@ def pagina_ceap():
     p = Page("ceap", "CEAP", 4)
     cabecalho(p, com_filtros=True)
     A = "vw_auditoria_ceap_deputados"
-    kpis(p, [dict(entity=A, medida="Deputados em atencao", titulo="Deputados com sinal de atenção", cor=VERM,
+    kpis(p, [dict(entity=A, medida="Deputados em atencao", titulo="Deputados com sinal de atenção", fundo=VERM_E,
                   sub="gasto acima de 2x a média ou 70%+ em um fornecedor"),
              dict(entity=MV, medida="Deputados no recorte", titulo="Deputados no recorte"),
              dict(entity=A, medida="Gasto CEAP auditado", titulo="Gasto CEAP no recorte")], w=400)
@@ -467,15 +485,15 @@ def pagina_comparador():
             ("deputados", "Deputados com voto no mapa")]
     for i, (m, t) in enumerate(mets):
         y = 150 + i * 110
-        p.add(f"a{i}", 24, y, 612, 100, card("Medidas comparador", f"A {m}", "A · " + t, cor=ROXO_P, tam=24))
-        p.add(f"b{i}", 648, y, 608, 100, card("Medidas comparador", f"B {m}", "B · " + t, cor=CIANO_T, tam=24))
+        p.add(f"a{i}", 24, y, 612, 100, card("Medidas comparador", f"A {m}", "A · " + t, fundo=ROXO_P, tam=26))
+        p.add(f"b{i}", 648, y, 608, 100, card("Medidas comparador", f"B {m}", "B · " + t, fundo=CIANO_T, tam=26))
     return p
 
 
 def pagina_mapa():
     p = Page("mapa", "Mapa", 7)
     cabecalho(p)
-    p.add("kpi0", 24, 72, 300, 96, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa"))
+    p.add("kpi0", 24, 72, 300, 112, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa", fundo=ROXO_P))
     p.add("mapa", 24, 184, 820, 516, dispersao(("vw_mapa_partidos", "sigla_partido"), ("vw_mapa_partidos", "x"), ("vw_mapa_partidos", "y"),
                                                "Quem vota parecido com quem",
                                                "cada bolha é um partido (tamanho = nº de deputados); mais perto = padrão de voto mais parecido",
@@ -551,7 +569,7 @@ def main():
         write(pdir / pg.id / "page.json", {
             "$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": pg.id, "displayName": pg.titulo, "displayOption": "FitToPage",
             "height": 720, "width": 1280,
-            "objects": {"background": [{"properties": {"color": color(CLARO), "transparency": lit(0)}}]}})
+            "objects": {"background": [{"properties": {"color": color(FUNDO_PAG), "transparency": lit(0)}}]}})
         for vid, v in pg.visuals:
             write(pdir / pg.id / "visuals" / vid / "visual.json", v)
         for nome, titulo, ids, ocultar in pg.bookmarks:

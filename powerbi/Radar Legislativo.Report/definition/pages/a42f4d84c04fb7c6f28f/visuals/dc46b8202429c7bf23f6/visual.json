@@ -4,10 +4,10 @@
   "position": {
     "x": 860,
     "y": 184,
-    "z": 6,
+    "z": 7,
     "height": 330,
     "width": 396,
-    "tabOrder": 6
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -138,8 +138,42 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#7C3AED'"
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Entity": "vw_coesao_partido"
+                            }
+                          },
+                          "Property": "Coesao (indice de Rice)"
+                        }
+                      },
+                      "FillRule": {
+                        "linearGradient2": {
+                          "min": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#C4B5FD'"
+                              }
+                            }
+                          },
+                          "max": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#4C1D95'"
+                              }
+                            }
+                          },
+                          "nullColoringStrategy": {
+                            "strategy": {
+                              "Literal": {
+                                "Value": "'noColor'"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
