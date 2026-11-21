@@ -156,3 +156,8 @@ FROM rice r LEFT JOIN gov g USING (sigla_partido);
 
 -- Mapa por partido: centro do partido no plano do PCA (tabela dim_mapa_deputados, gerada por scripts/build_mapa_votos.py)
 -- Criada pelo script do mapa, junto com a tabela de deputados, para existir apos o PCA.
+
+-- Votos agregados por votacao, partido e tipo de voto: base leve para o Power BI (o detalhe por deputado continua em fact_votos_nominais)
+CREATE OR REPLACE VIEW vw_votos_partido AS
+SELECT id_votacao, COALESCE(sigla_partido, 'Sem partido') AS sigla_partido, COALESCE(tipo_voto, 'Sem registro') AS tipo_voto, count(*)::int AS votos
+FROM fact_votos_nominais GROUP BY 1, 2, 3;

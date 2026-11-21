@@ -11,12 +11,8 @@ relationship cb6acd35-aa7c-5c43-85d5-422b40a1c408
 	toColumn: dim_calendario.data
 
 relationship a17fea42-4d2d-58ad-a9de-8cd2277a0135
-	fromColumn: fact_votos_nominais.id_votacao
+	fromColumn: vw_votos_partido.id_votacao
 	toColumn: fact_votacoes.id_votacao
-
-relationship 14f25c4e-952b-551e-8ab0-c6c01ddbe8e3
-	fromColumn: fact_votos_nominais.id_deputado
-	toColumn: dim_deputados.id_deputado
 
 relationship e99c1b57-3fbe-5aee-bcb3-e52c3d81b29c
 	fromColumn: fact_despesas.id_deputado
@@ -41,4 +37,3 @@ relationship 6111fc1d-0eb5-5d09-9602-9562e15db36b
 relationship 272c5872-69a5-591b-8f86-a237d1addc41
 	fromColumn: vw_auditoria_ceap_deputados.id_deputado
 	toColumn: dim_deputados.id_deputado
-

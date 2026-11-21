@@ -1,0 +1,45 @@
+table vw_votos_partido
+	lineageTag: ac11603b-a351-5758-ab10-298e91b8d694
+
+	measure 'Total votos' = SUM ( vw_votos_partido[votos] )
+		formatString: #,0
+		lineageTag: 4d01e555-8e15-54c0-8069-187661275cd2
+
+	measure '% Sim' = DIVIDE ( CALCULATE ( [Total votos], vw_votos_partido[tipo_voto] = "Sim" ), [Total votos] )
+		formatString: 0.0%
+		lineageTag: cf60de57-2644-56c2-881d-e1875b8112fd
+
+	column id_votacao
+		dataType: string
+		isHidden
+		lineageTag: 19bf5d9e-8301-508e-8be7-e807aca19421
+		summarizeBy: none
+		sourceColumn: id_votacao
+
+	column sigla_partido
+		dataType: string
+		lineageTag: b83682ef-e746-516a-95f7-38741abb2720
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column tipo_voto
+		dataType: string
+		lineageTag: 92aaed73-f38e-5984-9f76-a84cb75f503b
+		summarizeBy: none
+		sourceColumn: tipo_voto
+
+	column votos
+		dataType: int64
+		formatString: #,0
+		lineageTag: 96477d8f-8acd-5505-843d-91d448b2b50e
+		summarizeBy: sum
+		sourceColumn: votos
+
+	partition vw_votos_partido = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_votos_partido"]}[Data]
+				in
+				    Tab
