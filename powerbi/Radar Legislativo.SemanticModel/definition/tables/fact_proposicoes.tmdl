@@ -21,6 +21,10 @@ table fact_proposicoes
 		formatString: 0.00
 		lineageTag: 4734ccb7-621f-5957-9acc-d85190795edb
 
+	measure 'Alertas enviados' = CALCULATE ( [Total proposicoes], NOT ISBLANK ( fact_proposicoes[alertado_em] ) )
+		formatString: #,0
+		lineageTag: 8f3f3c1e-6a1b-4b6e-9d57-2c5a7a0d1e01
+
 	column id_proposicao
 		dataType: int64
 		isHidden
@@ -162,13 +166,20 @@ table fact_proposicoes
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column alertado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:mm
+		lineageTag: 3b6a9f52-0c44-4d1e-8a67-5e1d2f7b9c02
+		summarizeBy: none
+		sourceColumn: alertado_em
+
 	partition fact_proposicoes = m
 		mode: import
 		source =
 				let
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
 				    Tab = Fonte{[Schema="public", Item="fact_proposicoes"]}[Data],
-				    Sel = Table.SelectColumns(Tab, {"id_proposicao", "sigla_tipo", "numero", "ano", "ementa", "regime", "apreciacao", "sigla_orgao_status", "url_inteiro_teor", "em_urgencia", "pauta_comissao", "id_deputado_autor", "sigla_partido_autor", "id_tema", "tema_ia", "score_similaridade", "resumo_executivo_ia", "impacto_setorial", "nivel_criticidade", "data_apresentacao"}),
+				    Sel = Table.SelectColumns(Tab, {"id_proposicao", "sigla_tipo", "numero", "ano", "ementa", "regime", "apreciacao", "sigla_orgao_status", "url_inteiro_teor", "em_urgencia", "pauta_comissao", "id_deputado_autor", "sigla_partido_autor", "id_tema", "tema_ia", "score_similaridade", "resumo_executivo_ia", "impacto_setorial", "nivel_criticidade", "data_apresentacao", "alertado_em"}),
 				    Dia = Table.AddColumn(Sel, "dia_apresentacao", each Date.From(if Value.Is([data_apresentacao], type datetimezone) then DateTimeZone.SwitchZone([data_apresentacao], -3) else [data_apresentacao] - #duration(0, 3, 0, 0)), type date),
 				    Rotulo = Table.AddColumn(Dia, "proposicao", each [sigla_tipo] & " " & Text.From([numero]) & "/" & Text.From([ano]), type text),
 				    Final = Table.RemoveColumns(Rotulo, {"data_apresentacao"})

@@ -1,6 +1,18 @@
 table vw_volume_semanal_tema
 	lineageTag: d348e74a-5f8d-524c-a315-58e85cff9fda
 
+	measure 'Proposicoes na semana' = SUM ( vw_volume_semanal_tema[proposicoes] )
+		formatString: #,0
+		lineageTag: 25557219-0d74-44c4-9887-8e52ce1fe31e
+
+	measure 'Criticas na semana' = SUM ( vw_volume_semanal_tema[criticas_alto] )
+		formatString: #,0
+		lineageTag: 4cd29caf-9991-48fa-b353-543dcbcdcc27
+
+	measure 'Urgencias na semana' = SUM ( vw_volume_semanal_tema[em_urgencia] )
+		formatString: #,0
+		lineageTag: 0cfab7ca-7095-48c7-930c-fdc31146dee1
+
 	column semana
 		dataType: dateTime
 		formatString: dd/mm/yyyy
