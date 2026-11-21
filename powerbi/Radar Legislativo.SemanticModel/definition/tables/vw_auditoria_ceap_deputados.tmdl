@@ -1,6 +1,10 @@
 table vw_auditoria_ceap_deputados
 	lineageTag: 6b63c210-7640-509f-89e0-db1961b6452f
 
+	measure 'Deputados em atencao' = CALCULATE ( COUNTROWS ( vw_auditoria_ceap_deputados ), vw_auditoria_ceap_deputados[flag_atencao] = TRUE () )
+		formatString: #,0
+		lineageTag: 3d8dffcf-9a31-5986-8dc1-8ca6bdb909e1
+
 	measure 'Gasto CEAP auditado' = SUM ( vw_auditoria_ceap_deputados[total_liquido] )
 		formatString: "R$" #,0
 		lineageTag: 075852b4-dc63-413f-aecd-d5e11d7d43b6
@@ -12,10 +16,6 @@ table vw_auditoria_ceap_deputados
 	measure 'Gasto medio por deputado' = AVERAGE ( vw_auditoria_ceap_deputados[total_liquido] )
 		formatString: "R$" #,0
 		lineageTag: 578562b5-195e-475f-af49-44e17a9fe0d7
-
-	measure 'Deputados em atencao' = CALCULATE ( COUNTROWS ( vw_auditoria_ceap_deputados ), vw_auditoria_ceap_deputados[flag_atencao] = TRUE () )
-		formatString: #,0
-		lineageTag: 3d8dffcf-9a31-5986-8dc1-8ca6bdb909e1
 
 	column id_deputado
 		dataType: int64

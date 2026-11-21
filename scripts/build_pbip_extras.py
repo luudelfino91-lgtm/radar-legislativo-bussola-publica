@@ -69,6 +69,8 @@ mapa = table(M, [("id_deputado", "int64", "0", "none", True), ("x", "double", "0
                  ("sigla_partido", "string"), ("sigla_uf", "string"), ("pct_variacao_eixo1", "double", "0.0"),
                  ("pct_variacao_eixo2", "double", "0.0"), ("participacao", "double", "0.0")],
              meas(M, "Deputados no mapa", f"COUNTROWS ( {M} )", "#,0"))
+MP = "vw_mapa_partidos"
+mp_tab = table(MP, [("sigla_partido", "string"), ("deputados", "int64", "0", "sum"), ("x", "decimal", "0.00"), ("y", "decimal", "0.00")])
 pa = calc_table("Partido A", f'SELECTCOLUMNS ( DISTINCT ( {C}[sigla_partido] ), "Partido A", [sigla_partido] )', "Partido A")
 pb = calc_table("Partido B", f'SELECTCOLUMNS ( DISTINCT ( {C}[sigla_partido] ), "Partido B", [sigla_partido] )', "Partido B")
 sel = lambda t, c: f"SELECTEDVALUE ( '{t}'[{c}] )"
@@ -85,10 +87,10 @@ medidas = (DEF / "tables" / "Medidas comparador.tmdl")
 medidas.write_text(f"table 'Medidas comparador'\n{T}lineageTag: {tag('cmp')}\n\n{cmp_meas}"
                    f"{T}column Id\n{T*2}dataType: int64\n{T*2}isHidden\n{T*2}lineageTag: {tag('cmp','id')}\n{T*2}summarizeBy: none\n{T*2}sourceColumn: Id\n\n"
                    f"{T}partition 'Medidas comparador' = calculated\n{T*2}mode: import\n{T*2}source = ROW ( \"Id\", 1 )\n", encoding="utf-8")
-for n, c in ((V, fid), (C, coe), (M, mapa), ("Partido A", pa), ("Partido B", pb)):
+for n, c in ((V, fid), (C, coe), (M, mapa), (MP, mp_tab), ("Partido A", pa), ("Partido B", pb)):
     (DEF / "tables" / f"{n}.tmdl").write_text(c, encoding="utf-8")
 
-new = [V, C, M, "Partido A", "Partido B", "Medidas comparador"]
+new = [V, C, M, MP, "Partido A", "Partido B", "Medidas comparador"]
 mp = DEF / "model.tmdl"
 s = mp.read_text(encoding="utf-8")
 nl = "\r\n" if "\r\n" in s else "\n"

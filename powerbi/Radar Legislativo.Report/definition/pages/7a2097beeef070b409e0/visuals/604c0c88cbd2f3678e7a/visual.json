@@ -5,7 +5,7 @@
     "x": 340,
     "y": 68,
     "z": 5,
-    "height": 58,
+    "height": 64,
     "width": 200,
     "tabOrder": 5
   },
@@ -51,7 +51,7 @@
       "selection": [
         {
           "properties": {
-            "singleSelect": {
+            "strictSingleSelect": {
               "expr": {
                 "Literal": {
                   "Value": "false"

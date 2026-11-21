@@ -5,7 +5,7 @@
     "x": 856,
     "y": 76,
     "z": 6,
-    "height": 340,
+    "height": 300,
     "width": 400,
     "tabOrder": 6
   },
@@ -32,7 +32,7 @@
                     "value": "Não avalia qualidade, mérito ou honestidade de parlamentar.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -40,7 +40,7 @@
                     "value": "Concentração de gasto não prova irregularidade.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -48,7 +48,7 @@
                     "value": "Muitas proposições não significam bom desempenho.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -56,7 +56,7 @@
                     "value": "Não recomenda voto nem ranqueia melhores e piores.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -64,7 +64,7 @@
                     "value": "Temas e resumos de IA podem errar: confira o texto oficial.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -72,7 +72,7 @@
                     "value": "Projeto independente; não é canal oficial da Câmara.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   }

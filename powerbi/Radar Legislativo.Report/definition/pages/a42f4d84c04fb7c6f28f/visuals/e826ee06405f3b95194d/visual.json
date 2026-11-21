@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 168,
-    "z": 6,
+    "z": 5,
     "height": 532,
     "width": 820,
-    "tabOrder": 6
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "scatterChart",
@@ -20,33 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_mapa_deputados"
-                    }
-                  },
-                  "Property": "nome"
-                }
-              },
-              "queryRef": "dim_mapa_deputados.nome",
-              "nativeQueryRef": "nome",
-              "active": true
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_mapa_deputados"
+                      "Entity": "vw_mapa_partidos"
                     }
                   },
                   "Property": "sigla_partido"
                 }
               },
-              "queryRef": "dim_mapa_deputados.sigla_partido",
-              "nativeQueryRef": "sigla_partido"
+              "queryRef": "vw_mapa_partidos.sigla_partido",
+              "nativeQueryRef": "sigla_partido",
+              "active": true
             }
           ]
         },
@@ -59,7 +41,7 @@
                     "Column": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "dim_mapa_deputados"
+                          "Entity": "vw_mapa_partidos"
                         }
                       },
                       "Property": "x"
@@ -68,7 +50,7 @@
                   "Function": 1
                 }
               },
-              "queryRef": "dim_mapa_deputados.x",
+              "queryRef": "vw_mapa_partidos.x",
               "nativeQueryRef": "x"
             }
           ]
@@ -82,7 +64,7 @@
                     "Column": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "dim_mapa_deputados"
+                          "Entity": "vw_mapa_partidos"
                         }
                       },
                       "Property": "y"
@@ -91,8 +73,31 @@
                   "Function": 1
                 }
               },
-              "queryRef": "dim_mapa_deputados.y",
+              "queryRef": "vw_mapa_partidos.y",
               "nativeQueryRef": "y"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_mapa_partidos"
+                        }
+                      },
+                      "Property": "deputados"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "vw_mapa_partidos.deputados",
+              "nativeQueryRef": "deputados"
             }
           ]
         }
@@ -102,6 +107,13 @@
       "legend": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "position": {
               "expr": {
                 "Literal": {
@@ -120,6 +132,33 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
                 }
               }
             }
@@ -239,7 +278,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'cada ponto é um parlamentar; mais perto = padrão de voto mais parecido (votos Sim/Não)'"
+                  "Value": "'cada bolha é um partido (tamanho = nº de deputados); mais perto = padrão de voto mais parecido'"
                 }
               }
             }

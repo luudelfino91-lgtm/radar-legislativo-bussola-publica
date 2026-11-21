@@ -31,6 +31,10 @@ def main():
     out.to_sql("dim_mapa_deputados", e, if_exists="replace", index=False)
     with e.begin() as c:
         c.execute(text("GRANT SELECT ON dim_mapa_deputados TO radar_leitura"))
+        c.execute(text("""CREATE OR REPLACE VIEW vw_mapa_partidos AS
+            SELECT sigla_partido, count(*) AS deputados, round(avg(x)::numeric, 2) AS x, round(avg(y)::numeric, 2) AS y
+            FROM dim_mapa_deputados WHERE sigla_partido IS NOT NULL GROUP BY sigla_partido HAVING count(*) >= 3"""))
+        c.execute(text("GRANT SELECT ON vw_mapa_partidos TO radar_leitura"))
     print(len(out), "deputados;", m.shape[1], "votacoes; variancia eixos:", var[:2].round(3))
     print(out.groupby("sigla_partido").agg(n=("x", "size"), x=("x", "mean"), y=("y", "mean")).round(2).sort_values("n", ascending=False).head(14))
 

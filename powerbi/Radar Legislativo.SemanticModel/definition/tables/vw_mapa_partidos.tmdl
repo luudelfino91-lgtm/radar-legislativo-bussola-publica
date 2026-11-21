@@ -1,0 +1,39 @@
+table vw_mapa_partidos
+	lineageTag: 84e10025-f574-53e3-b403-ede76eff9e57
+
+	column sigla_partido
+		dataType: string
+		lineageTag: 6f87cb93-8599-5b63-a169-8a5f58354368
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column deputados
+		dataType: int64
+		formatString: 0
+		lineageTag: b04bcbdb-24fd-5cf8-8780-fe413a11dc21
+		summarizeBy: sum
+		sourceColumn: deputados
+
+	column x
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: 3a9a363d-b568-5cb6-8acb-8c9c90bce6d3
+		summarizeBy: none
+		sourceColumn: x
+
+	column y
+		dataType: decimal
+		formatString: 0.00
+		lineageTag: ec274829-863e-599b-bdb1-769d4f825b6f
+		summarizeBy: none
+		sourceColumn: y
+
+	partition vw_mapa_partidos = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_mapa_partidos"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "deputados", "x", "y"})
+				in
+				    Sel

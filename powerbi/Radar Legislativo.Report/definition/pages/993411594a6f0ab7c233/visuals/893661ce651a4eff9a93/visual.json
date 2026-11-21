@@ -5,7 +5,7 @@
     "x": 24,
     "y": 68,
     "z": 4,
-    "height": 58,
+    "height": 64,
     "width": 300,
     "tabOrder": 4
   },
@@ -23,11 +23,11 @@
                       "Entity": "dim_calendario"
                     }
                   },
-                  "Property": "data"
+                  "Property": "semana_inicio"
                 }
               },
-              "queryRef": "dim_calendario.data",
-              "nativeQueryRef": "data",
+              "queryRef": "dim_calendario.semana_inicio",
+              "nativeQueryRef": "semana_inicio",
               "active": true
             }
           ]
@@ -41,7 +41,7 @@
             "mode": {
               "expr": {
                 "Literal": {
-                  "Value": "'Between'"
+                  "Value": "'Dropdown'"
                 }
               }
             }
@@ -51,7 +51,7 @@
       "selection": [
         {
           "properties": {
-            "singleSelect": {
+            "strictSingleSelect": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -96,7 +96,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Período'"
+                  "Value": "'Semana de apresentação'"
                 }
               }
             },

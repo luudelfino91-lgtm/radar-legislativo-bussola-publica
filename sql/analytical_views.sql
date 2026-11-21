@@ -55,7 +55,7 @@ WITH base AS (
 SELECT b.*, tf.nome_fornecedor AS maior_fornecedor, tf.valor_fornecedor AS valor_maior_fornecedor,
        ROUND(100.0 * tf.valor_fornecedor / NULLIF(b.total_liquido,0), 1) AS pct_concentracao_fornecedor,
        ROUND(b.total_liquido / NULLIF(avg(b.total_liquido) OVER (),0), 2) AS razao_vs_media,
-       (b.total_liquido > 2 * avg(b.total_liquido) OVER () OR tf.valor_fornecedor > 0.5 * b.total_liquido) AS flag_atencao
+       (b.total_liquido > 2 * avg(b.total_liquido) OVER () OR (tf.valor_fornecedor > 0.7 * b.total_liquido AND b.total_liquido >= 10000)) AS flag_atencao
 FROM base b LEFT JOIN top_forn tf ON tf.id_deputado = b.id_deputado AND tf.rn = 1
 ORDER BY b.total_liquido DESC;
 
@@ -152,3 +152,7 @@ WITH vp AS (
 )
 SELECT r.sigla_partido, r.votacoes, r.indice_rice, g.pct_governismo, g.votos_base_governismo
 FROM rice r LEFT JOIN gov g USING (sigla_partido);
+
+
+-- Mapa por partido: centro do partido no plano do PCA (tabela dim_mapa_deputados, gerada por scripts/build_mapa_votos.py)
+-- Criada pelo script do mapa, junto com a tabela de deputados, para existir apos o PCA.

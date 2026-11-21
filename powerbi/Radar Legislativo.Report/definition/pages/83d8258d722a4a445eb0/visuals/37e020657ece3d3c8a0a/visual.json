@@ -5,7 +5,7 @@
     "x": 440,
     "y": 76,
     "z": 5,
-    "height": 340,
+    "height": 300,
     "width": 400,
     "tabOrder": 5
   },
@@ -32,7 +32,7 @@
                     "value": "Tema: IA compara a ementa com 10 temas fixos. Em amostra de 25, 15 estavam certos, 5 discutíveis e 5 errados.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -40,7 +40,7 @@
                     "value": "Resumo executivo: gerado por IA; sempre há link para o texto oficial.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -48,7 +48,7 @@
                     "value": "Criticidade: avaliação da IA mais regra fixa (urgência nunca fica em BAIXO). É sinal de atenção, não juízo de mérito.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   },
@@ -56,7 +56,15 @@
                     "value": "Comparações entre partidos usam valores por deputado.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
+                      "color": "#374151"
+                    }
+                  },
+                  {
+                    "value": "Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (com gasto de ao menos R$ 10 mil).\n",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
                       "color": "#374151"
                     }
                   }

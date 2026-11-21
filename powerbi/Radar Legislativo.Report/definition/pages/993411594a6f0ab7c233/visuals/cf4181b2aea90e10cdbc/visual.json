@@ -3,9 +3,9 @@
   "name": "cf4181b2aea90e10cdbc",
   "position": {
     "x": 24,
-    "y": 230,
+    "y": 238,
     "z": 12,
-    "height": 470,
+    "height": 462,
     "width": 470,
     "tabOrder": 12
   },
@@ -208,7 +208,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'fact_proposicoes · tema_ia'"
+                  "Value": "'classificação por IA, 10 temas fixos'"
                 }
               }
             }
