@@ -3,9 +3,9 @@
   "name": "37e020657ece3d3c8a0a",
   "position": {
     "x": 440,
-    "y": 76,
+    "y": 80,
     "z": 5,
-    "height": 300,
+    "height": 380,
     "width": 400,
     "tabOrder": 5
   },
@@ -23,7 +23,7 @@
                     "value": "Como cada indicador é calculado\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
                     }
@@ -61,7 +61,7 @@
                     }
                   },
                   {
-                    "value": "Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (com gasto de ao menos R$ 10 mil).\n",
+                    "value": "Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (gasto de ao menos R$ 10 mil).\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",

@@ -3,9 +3,9 @@
   "name": "e826ee06405f3b95194d",
   "position": {
     "x": 24,
-    "y": 168,
+    "y": 184,
     "z": 5,
-    "height": 532,
+    "height": 516,
     "width": 820,
     "tabOrder": 5
   },
@@ -113,27 +113,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Right'"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
             }
           }
         }
@@ -205,13 +184,17 @@
           }
         }
       ],
-      "bubbles": [
+      "dataPoint": [
         {
           "properties": {
-            "bubbleSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#7C3AED'"
+                    }
+                  }
                 }
               }
             }
@@ -279,6 +262,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'cada bolha é um partido (tamanho = nº de deputados); mais perto = padrão de voto mais parecido'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

@@ -3,11 +3,11 @@
   "name": "09c3ab436f76b2f9589e",
   "position": {
     "x": 24,
-    "y": 544,
-    "z": 9,
-    "height": 156,
+    "y": 536,
+    "z": 8,
+    "height": 164,
     "width": 1232,
-    "tabOrder": 9
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -139,7 +139,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B21B6'"
+                      "Value": "'#B42318'"
                     }
                   }
                 }
@@ -209,6 +209,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'total por semana'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

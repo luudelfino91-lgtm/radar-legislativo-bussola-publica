@@ -3,11 +3,11 @@
   "name": "f0bfa3e46a8cea951d62",
   "position": {
     "x": 24,
-    "y": 168,
-    "z": 8,
-    "height": 532,
+    "y": 200,
+    "z": 7,
+    "height": 500,
     "width": 600,
-    "tabOrder": 8
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -209,6 +209,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'valores por deputado: não favorece bancadas grandes'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

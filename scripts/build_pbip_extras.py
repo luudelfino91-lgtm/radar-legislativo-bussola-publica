@@ -87,10 +87,25 @@ medidas = (DEF / "tables" / "Medidas comparador.tmdl")
 medidas.write_text(f"table 'Medidas comparador'\n{T}lineageTag: {tag('cmp')}\n\n{cmp_meas}"
                    f"{T}column Id\n{T*2}dataType: int64\n{T*2}isHidden\n{T*2}lineageTag: {tag('cmp','id')}\n{T*2}summarizeBy: none\n{T*2}sourceColumn: Id\n\n"
                    f"{T}partition 'Medidas comparador' = calculated\n{T*2}mode: import\n{T*2}source = ROW ( \"Id\", 1 )\n", encoding="utf-8")
+P_ = "fact_proposicoes"
+A_ = "vw_auditoria_ceap_deputados"
+niv = f"SELECTEDVALUE ( {P_}[nivel_criticidade] )"
+vis = "".join([
+    meas("vis", "Cor fundo criticidade", f'SWITCH ( {niv}, "ALTO", "#FDE7E4", "MEDIO", "#FEF0C7", "BAIXO", "#F2F4F7", "#FFFFFF" )', "@"),
+    meas("vis", "Cor texto criticidade", f'SWITCH ( {niv}, "ALTO", "#912018", "MEDIO", "#93370D", "BAIXO", "#475467", "#0F0F1A" )', "@"),
+    meas("vis", "Pct ALTO texto", f'FORMAT ( DIVIDE ( [Proposicoes ALTO], [Total proposicoes] ), "0.0%" ) & " do total"', "@"),
+    meas("vis", "Fundo concentracao CEAP", f'IF ( MAX ( {A_}[pct_concentracao_fornecedor] ) >= 70, "#FEF0C7", "#FFFFFF" )', "@"),
+    meas("vis", "Fundo razao CEAP", f'IF ( MAX ( {A_}[razao_vs_media] ) >= 2, "#FDE7E4", "#FFFFFF" )', "@"),
+    meas("vis", "Cor razao CEAP", f'IF ( MAX ( {A_}[razao_vs_media] ) >= 2, "#912018", "#0F0F1A" )', "@"),
+    meas("vis", "Deputados no recorte", f"COUNTROWS ( {A_} )", "#,0")])
+(DEF / "tables" / "Medidas visuais.tmdl").write_text(
+    f"table 'Medidas visuais'\n{T}lineageTag: {tag('vis')}\n\n{vis}"
+    f"{T}column Id\n{T*2}dataType: int64\n{T*2}isHidden\n{T*2}lineageTag: {tag('vis','id')}\n{T*2}summarizeBy: none\n{T*2}sourceColumn: Id\n\n"
+    f"{T}partition 'Medidas visuais' = calculated\n{T*2}mode: import\n{T*2}source = ROW ( \"Id\", 1 )\n", encoding="utf-8")
 for n, c in ((V, fid), (C, coe), (M, mapa), (MP, mp_tab), ("Partido A", pa), ("Partido B", pb)):
     (DEF / "tables" / f"{n}.tmdl").write_text(c, encoding="utf-8")
 
-new = [V, C, M, MP, "Partido A", "Partido B", "Medidas comparador"]
+new = [V, C, M, MP, "Partido A", "Partido B", "Medidas comparador", "Medidas visuais"]
 mp = DEF / "model.tmdl"
 s = mp.read_text(encoding="utf-8")
 nl = "\r\n" if "\r\n" in s else "\n"

@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "f42c2d92f6ad88394fcc",
+  "name": "695766cefa88d09c9d50",
   "position": {
     "x": 24,
-    "y": 168,
-    "z": 8,
-    "height": 360,
+    "y": 200,
+    "z": 7,
+    "height": 320,
     "width": 1232,
-    "tabOrder": 8
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "columnChart",
@@ -199,6 +199,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'volume apresentado à Câmara; fonte: API de dados abertos'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

@@ -3,14 +3,14 @@
   "name": "cf4181b2aea90e10cdbc",
   "position": {
     "x": 24,
-    "y": 238,
-    "z": 12,
-    "height": 462,
+    "y": 200,
+    "z": 8,
+    "height": 500,
     "width": 470,
-    "tabOrder": 12
+    "tabOrder": 8
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "barChart",
     "query": {
       "queryState": {
         "Category": {
@@ -47,6 +47,24 @@
               },
               "queryRef": "fact_proposicoes.Total proposicoes",
               "nativeQueryRef": "Total proposicoes"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_proposicoes"
+                    }
+                  },
+                  "Property": "nivel_criticidade"
+                }
+              },
+              "queryRef": "fact_proposicoes.nivel_criticidade",
+              "nativeQueryRef": "nivel_criticidade"
             }
           ]
         }
@@ -131,6 +149,40 @@
           }
         }
       ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "dataPoint": [
         {
           "properties": {
@@ -139,12 +191,120 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#7C3AED'"
+                      "Value": "'#B42318'"
                     }
                   }
                 }
               }
             }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fact_proposicoes"
+                          }
+                        },
+                        "Property": "nivel_criticidade"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'ALTO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#B54708'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fact_proposicoes"
+                          }
+                        },
+                        "Property": "nivel_criticidade"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'MEDIO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#98A2B3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "fact_proposicoes"
+                          }
+                        },
+                        "Property": "nivel_criticidade"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'BAIXO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -208,7 +368,32 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'classificação por IA, 10 temas fixos'"
+                  "Value": "'vermelho: criticidade ALTO · âmbar: MÉDIO · cinza: BAIXO'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

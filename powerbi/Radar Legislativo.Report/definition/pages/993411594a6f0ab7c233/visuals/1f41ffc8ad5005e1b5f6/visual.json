@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "19e36e7ba489f3e59fcf",
+  "name": "1f41ffc8ad5005e1b5f6",
   "position": {
-    "x": 510,
-    "y": 526,
-    "z": 14,
-    "height": 174,
-    "width": 746,
-    "tabOrder": 14
+    "x": 898,
+    "y": 506,
+    "z": 11,
+    "height": 194,
+    "width": 358,
+    "tabOrder": 11
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -23,11 +23,11 @@
                       "Entity": "fact_proposicoes"
                     }
                   },
-                  "Property": "nivel_criticidade"
+                  "Property": "sigla_tipo"
                 }
               },
-              "queryRef": "fact_proposicoes.nivel_criticidade",
-              "nativeQueryRef": "nivel_criticidade",
+              "queryRef": "fact_proposicoes.sigla_tipo",
+              "nativeQueryRef": "sigla_tipo",
               "active": true
             }
           ]
@@ -163,7 +163,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Distribuição de criticidade'"
+                  "Value": "'Por tipo de proposição'"
                 }
               }
             },
@@ -208,7 +208,32 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'proposições por nível'"
+                  "Value": "'PL, PLP, PEC e MPV'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

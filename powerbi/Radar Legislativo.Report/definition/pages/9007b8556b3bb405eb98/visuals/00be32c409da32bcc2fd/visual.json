@@ -3,11 +3,11 @@
   "name": "00be32c409da32bcc2fd",
   "position": {
     "x": 24,
-    "y": 584,
-    "z": 9,
-    "height": 116,
+    "y": 604,
+    "z": 8,
+    "height": 96,
     "width": 1232,
-    "tabOrder": 9
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "textbox",
@@ -29,7 +29,7 @@
                     }
                   },
                   {
-                    "value": "Concentração: parcela do gasto de um deputado que foi para um único fornecedor. Razão vs média: gasto do deputado dividido pela média do conjunto.\n",
+                    "value": "Concentração: parcela do gasto de um deputado que foi para um único fornecedor (destaque a partir de 70%). Razão vs média: gasto do deputado dividido pela média do conjunto (destaque a partir de 2).\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",

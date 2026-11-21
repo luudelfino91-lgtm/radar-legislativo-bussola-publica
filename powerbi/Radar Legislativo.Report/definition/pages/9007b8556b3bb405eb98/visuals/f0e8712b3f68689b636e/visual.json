@@ -3,11 +3,11 @@
   "name": "f0e8712b3f68689b636e",
   "position": {
     "x": 24,
-    "y": 168,
-    "z": 8,
-    "height": 400,
+    "y": 200,
+    "z": 7,
+    "height": 390,
     "width": 1232,
-    "tabOrder": 8
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.nome",
-              "nativeQueryRef": "nome"
+              "nativeQueryRef": "nome",
+              "displayName": "Parlamentar"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.sigla_partido",
-              "nativeQueryRef": "sigla_partido"
+              "nativeQueryRef": "sigla_partido",
+              "displayName": "Partido"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.total_liquido",
-              "nativeQueryRef": "total_liquido"
+              "nativeQueryRef": "total_liquido",
+              "displayName": "Gasto na cota"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.maior_fornecedor",
-              "nativeQueryRef": "maior_fornecedor"
+              "nativeQueryRef": "maior_fornecedor",
+              "displayName": "Maior fornecedor"
             },
             {
               "field": {
@@ -83,7 +87,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.pct_concentracao_fornecedor",
-              "nativeQueryRef": "pct_concentracao_fornecedor"
+              "nativeQueryRef": "pct_concentracao_fornecedor",
+              "displayName": "% no maior fornecedor"
             },
             {
               "field": {
@@ -97,7 +102,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.razao_vs_media",
-              "nativeQueryRef": "razao_vs_media"
+              "nativeQueryRef": "razao_vs_media",
+              "displayName": "Razão vs média"
             }
           ]
         }
@@ -112,7 +118,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E5E7EB'"
+                      "Value": "'#EEF0F3'"
                     }
                   }
                 }
@@ -121,7 +127,21 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "5D"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -138,12 +158,19 @@
                 }
               }
             },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B21B6'"
+                      "Value": "'#5B6472'"
                     }
                   }
                 }
@@ -153,6 +180,17 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
                 }
               }
             }
@@ -175,7 +213,235 @@
                   "Value": "10D"
                 }
               }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
             }
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas visuais"
+                        }
+                      },
+                      "Property": "Fundo concentracao CEAP"
+                    }
+                  }
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "vw_auditoria_ceap_deputados.pct_concentracao_fornecedor"
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas visuais"
+                        }
+                      },
+                      "Property": "Fundo razao CEAP"
+                    }
+                  }
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas visuais"
+                        }
+                      },
+                      "Property": "Cor razao CEAP"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "vw_auditoria_ceap_deputados.razao_vs_media"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "190D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.nome"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.sigla_partido"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.total_liquido"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "400D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.maior_fornecedor"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "130D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.pct_concentracao_fornecedor"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.razao_vs_media"
           }
         }
       ]
@@ -242,6 +508,31 @@
                   "Value": "'sinal não é prova de irregularidade; confira o documento na fonte'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -252,7 +543,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b8c210b9108e4a8bc362",
+        "name": "9cb5be30496b14157d5d",
         "field": {
           "Column": {
             "Expression": {

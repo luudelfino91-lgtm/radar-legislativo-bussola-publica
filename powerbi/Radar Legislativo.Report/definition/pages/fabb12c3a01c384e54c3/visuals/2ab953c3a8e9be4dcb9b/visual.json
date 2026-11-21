@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "2ab953c3a8e9be4dcb9b",
   "position": {
-    "x": 860,
-    "y": 68,
-    "z": 7,
-    "height": 92,
-    "width": 188,
-    "tabOrder": 7
+    "x": 648,
+    "y": 72,
+    "z": 6,
+    "height": 112,
+    "width": 296,
+    "tabOrder": 6
   },
   "visual": {
     "visualType": "card",
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "20D"
                 }
               }
             },
@@ -59,6 +59,13 @@
                       "Value": "'#0F0F1A'"
                     }
                   }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -93,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Votos registrados'"
+                  "Value": "'Votos nominais registrados'"
                 }
               }
             },

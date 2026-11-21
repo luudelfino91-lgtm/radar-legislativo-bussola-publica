@@ -3,11 +3,11 @@
   "name": "001b68b9d436d3bcca0c",
   "position": {
     "x": 24,
-    "y": 564,
-    "z": 11,
-    "height": 136,
+    "y": 580,
+    "z": 10,
+    "height": 120,
     "width": 1232,
-    "tabOrder": 11
+    "tabOrder": 10
   },
   "visual": {
     "visualType": "textbox",
@@ -29,6 +29,14 @@
                     }
                   },
                   {
+                    "value": "Escolha um parlamentar em Filtros; sem escolha, os cartões mostram o total de todos.\n",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "10pt",
+                      "color": "#374151"
+                    }
+                  },
+                  {
                     "value": "Fidelidade: votos Sim/Não iguais à orientação do partido (ou do bloco/federação), só nas votações em que houve orientação.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
@@ -37,15 +45,7 @@
                     }
                   },
                   {
-                    "value": "Alinhamento ao Governo: votos Sim/Não iguais à orientação do Governo. Os dois números descrevem votos, não qualidade do mandato.\n",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#374151"
-                    }
-                  },
-                  {
-                    "value": "Os mesmos indicadores e a mesma ordem valem para todos os parlamentares.\n",
+                    "value": "Alinhamento ao Governo: votos Sim/Não iguais à orientação do Governo. Os dois números descrevem votos, não a qualidade do mandato.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",

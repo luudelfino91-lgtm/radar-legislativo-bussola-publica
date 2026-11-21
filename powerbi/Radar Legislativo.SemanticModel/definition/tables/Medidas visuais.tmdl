@@ -1,0 +1,41 @@
+table 'Medidas visuais'
+	lineageTag: f89e33a2-4509-5b5a-90fd-af5a54b8b442
+
+	measure 'Cor fundo criticidade' = SWITCH ( SELECTEDVALUE ( fact_proposicoes[nivel_criticidade] ), "ALTO", "#FDE7E4", "MEDIO", "#FEF0C7", "BAIXO", "#F2F4F7", "#FFFFFF" )
+		formatString: @
+		lineageTag: fd065119-3e82-582f-9624-ce90c0f5b3dd
+
+	measure 'Cor texto criticidade' = SWITCH ( SELECTEDVALUE ( fact_proposicoes[nivel_criticidade] ), "ALTO", "#912018", "MEDIO", "#93370D", "BAIXO", "#475467", "#0F0F1A" )
+		formatString: @
+		lineageTag: 92578267-9fc5-5124-b022-3d1ef01c09c7
+
+	measure 'Pct ALTO texto' = FORMAT ( DIVIDE ( [Proposicoes ALTO], [Total proposicoes] ), "0.0%" ) & " do total"
+		formatString: @
+		lineageTag: 2a4689e3-f3c3-524d-a75a-c4ef72252bce
+
+	measure 'Fundo concentracao CEAP' = IF ( MAX ( vw_auditoria_ceap_deputados[pct_concentracao_fornecedor] ) >= 70, "#FEF0C7", "#FFFFFF" )
+		formatString: @
+		lineageTag: acf06d01-ccb1-58a3-a197-346d6255b7f5
+
+	measure 'Fundo razao CEAP' = IF ( MAX ( vw_auditoria_ceap_deputados[razao_vs_media] ) >= 2, "#FDE7E4", "#FFFFFF" )
+		formatString: @
+		lineageTag: ecd87a0c-9164-52af-8e71-edaf76cf94ea
+
+	measure 'Cor razao CEAP' = IF ( MAX ( vw_auditoria_ceap_deputados[razao_vs_media] ) >= 2, "#912018", "#0F0F1A" )
+		formatString: @
+		lineageTag: 61b6df2a-4b7e-5b87-8f1b-e521c2f73b9a
+
+	measure 'Deputados no recorte' = COUNTROWS ( vw_auditoria_ceap_deputados )
+		formatString: #,0
+		lineageTag: cc6e9bd2-d240-5cb2-9dd9-b13c91f9f0a4
+
+	column Id
+		dataType: int64
+		isHidden
+		lineageTag: 7f493b4f-c48a-559b-a7e7-b4c0c30af3ac
+		summarizeBy: none
+		sourceColumn: Id
+
+	partition 'Medidas visuais' = calculated
+		mode: import
+		source = ROW ( "Id", 1 )

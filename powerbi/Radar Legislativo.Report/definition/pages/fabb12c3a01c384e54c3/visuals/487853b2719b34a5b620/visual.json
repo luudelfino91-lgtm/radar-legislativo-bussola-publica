@@ -3,11 +3,11 @@
   "name": "487853b2719b34a5b620",
   "position": {
     "x": 660,
-    "y": 168,
-    "z": 10,
-    "height": 380,
+    "y": 200,
+    "z": 9,
+    "height": 364,
     "width": 596,
-    "tabOrder": 10
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -209,6 +209,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'R$ por mês de 2026'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

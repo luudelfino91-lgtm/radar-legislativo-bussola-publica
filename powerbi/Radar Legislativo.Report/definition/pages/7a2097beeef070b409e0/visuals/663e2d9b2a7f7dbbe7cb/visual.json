@@ -3,11 +3,11 @@
   "name": "663e2d9b2a7f7dbbe7cb",
   "position": {
     "x": 640,
-    "y": 168,
-    "z": 9,
-    "height": 532,
+    "y": 200,
+    "z": 8,
+    "height": 500,
     "width": 616,
-    "tabOrder": 9
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.nome",
-              "nativeQueryRef": "nome"
+              "nativeQueryRef": "nome",
+              "displayName": "Parlamentar"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.sigla_partido",
-              "nativeQueryRef": "sigla_partido"
+              "nativeQueryRef": "sigla_partido",
+              "displayName": "Partido"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.sigla_uf",
-              "nativeQueryRef": "sigla_uf"
+              "nativeQueryRef": "sigla_uf",
+              "displayName": "UF"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.total_liquido",
-              "nativeQueryRef": "total_liquido"
+              "nativeQueryRef": "total_liquido",
+              "displayName": "Gasto na cota"
             },
             {
               "field": {
@@ -83,7 +87,8 @@
                 }
               },
               "queryRef": "vw_auditoria_ceap_deputados.qtd_fornecedores",
-              "nativeQueryRef": "qtd_fornecedores"
+              "nativeQueryRef": "qtd_fornecedores",
+              "displayName": "Fornecedores"
             }
           ]
         }
@@ -98,7 +103,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E5E7EB'"
+                      "Value": "'#EEF0F3'"
                     }
                   }
                 }
@@ -107,7 +112,21 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "5D"
+                }
+              }
+            },
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -124,12 +143,19 @@
                 }
               }
             },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
             "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B21B6'"
+                      "Value": "'#5B6472'"
                     }
                   }
                 }
@@ -139,6 +165,17 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
                 }
               }
             }
@@ -161,7 +198,103 @@
                   "Value": "10D"
                 }
               }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
             }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "200D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.nome"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.sigla_partido"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.sigla_uf"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.total_liquido"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.qtd_fornecedores"
           }
         }
       ]
@@ -226,6 +359,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'ordem alfabética neutra; clique no cabeçalho para reordenar'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

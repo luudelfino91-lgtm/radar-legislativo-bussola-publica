@@ -3,9 +3,9 @@
   "name": "8329f922fb71d412caea",
   "position": {
     "x": 24,
-    "y": 76,
+    "y": 80,
     "z": 4,
-    "height": 300,
+    "height": 380,
     "width": 400,
     "tabOrder": 4
   },
@@ -23,7 +23,7 @@
                     "value": "De onde vêm os dados\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
                     }
@@ -61,7 +61,7 @@
                     }
                   },
                   {
-                    "value": "Atualização por legislatura: 8.563 votações nominais e de plenário, 455 mil votos.\n",
+                    "value": "Legislatura inteira: 8.563 votações e 455 mil votos nominais.\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",

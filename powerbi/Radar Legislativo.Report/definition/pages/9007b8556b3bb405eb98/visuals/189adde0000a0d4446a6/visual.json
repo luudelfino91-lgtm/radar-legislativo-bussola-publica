@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "189adde0000a0d4446a6",
   "position": {
-    "x": 902,
-    "y": 68,
-    "z": 7,
-    "height": 92,
-    "width": 354,
-    "tabOrder": 7
+    "x": 440,
+    "y": 72,
+    "z": 5,
+    "height": 112,
+    "width": 400,
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "card",
@@ -20,14 +20,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "vw_auditoria_ceap_deputados"
+                      "Entity": "Medidas visuais"
                     }
                   },
-                  "Property": "Concentracao maxima"
+                  "Property": "Deputados no recorte"
                 }
               },
-              "queryRef": "vw_auditoria_ceap_deputados.Concentracao maxima",
-              "nativeQueryRef": "Concentracao maxima"
+              "queryRef": "Medidas visuais.Deputados no recorte",
+              "nativeQueryRef": "Deputados no recorte"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "20D"
                 }
               }
             },
@@ -59,6 +59,13 @@
                       "Value": "'#0F0F1A'"
                     }
                   }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -93,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Maior concentração em um fornecedor'"
+                  "Value": "'Deputados no recorte'"
                 }
               }
             },

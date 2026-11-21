@@ -3,11 +3,11 @@
   "name": "c47103fc1be2fb2e3c2d",
   "position": {
     "x": 24,
-    "y": 168,
-    "z": 9,
-    "height": 380,
+    "y": 200,
+    "z": 8,
+    "height": 364,
     "width": 620,
-    "tabOrder": 9
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -209,6 +209,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'por tipo de despesa'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5B6472'"
+                    }
+                  }
                 }
               }
             }

@@ -3,9 +3,9 @@
   "name": "b5713178551a28022404",
   "position": {
     "x": 856,
-    "y": 76,
+    "y": 80,
     "z": 6,
-    "height": 300,
+    "height": 380,
     "width": 400,
     "tabOrder": 6
   },
@@ -23,7 +23,7 @@
                     "value": "O que este painel não diz\n",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
                     }
