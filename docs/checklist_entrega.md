@@ -19,7 +19,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Link do banco em modo leitura no README | ✅/⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada). A senha é entregue ao avaliador por canal privado; falta só você decidir como compartilhar |
 | Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print da execução verde em `docs/prints_evidencias/n8n_execucao_ok.jpg` e card real no Telegram |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, 13 ADRs, prompts) |
-| Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx`: 6 slides renderizados e conferidos no PowerPoint; a demo (slide 4) tem prints do banco, da execução do n8n e do card no Telegram. Falta só o print do painel (Power BI), opcional |
+| Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx`: 6 slides renderizados e conferidos no PowerPoint; a demo (slide 4) tem prints do banco, da execução do n8n e do card no Telegram. O slide 6 mostra prints reais do painel (Radar e Mapa); a demo usa números da legislatura inteira (8.563 votações, 455.297 votos) |
 | README com prints do resultado | ✅ | Seção 8.0: banco (consultas reais), execução verde no n8n e card do Telegram. Falta o print do painel do Supabase (exige login) e do Power BI |
 
 ## Avaliação (5 dimensões)
