@@ -1,0 +1,96 @@
+table vw_fidelidade_deputado
+	lineageTag: 1cb3d7b8-2f29-5908-908f-44ad9b60e273
+
+	measure 'Fidelidade ao partido' = DIVIDE ( SUM ( vw_fidelidade_deputado[votos_fieis_partido] ), SUM ( vw_fidelidade_deputado[votos_com_orientacao_partido] ) ) * 100
+		formatString: 0.0"%"
+		lineageTag: b0ab6b2f-a1e0-5d7f-8c7f-f372d621c269
+
+	measure 'Governismo (deputado)' = AVERAGE ( vw_fidelidade_deputado[pct_governismo] )
+		formatString: 0.0"%"
+		lineageTag: ae6d098d-7685-55a7-9e89-d7a0f68d3a47
+
+	measure 'Votos registrados' = SUM ( vw_fidelidade_deputado[votos_registrados] )
+		formatString: #,0
+		lineageTag: 597d2a05-de20-58d4-a340-b6efab6c03d8
+
+	measure 'Votos com orientacao do partido' = SUM ( vw_fidelidade_deputado[votos_com_orientacao_partido] )
+		formatString: #,0
+		lineageTag: 6b47438a-0082-5d4a-aa3a-25cff2ceebaf
+
+	column id_deputado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f87df0df-6d0e-5f91-9e55-bfa71b736246
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column nome
+		dataType: string
+		lineageTag: 37d66e19-c443-5d1e-a4f5-093ada3077d5
+		summarizeBy: none
+		sourceColumn: nome
+
+	column sigla_partido
+		dataType: string
+		lineageTag: bcdaf5aa-c447-5e9d-b6a6-7ea9ce4a2edf
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column sigla_uf
+		dataType: string
+		lineageTag: 69f689de-8024-5ccb-8fb8-32f03f03ea87
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+	column votos_registrados
+		dataType: int64
+		formatString: 0
+		lineageTag: b5d0df5a-be46-5325-a8dd-70ea3e2748c2
+		summarizeBy: sum
+		sourceColumn: votos_registrados
+
+	column votos_com_orientacao_partido
+		dataType: int64
+		formatString: 0
+		lineageTag: ed287e5b-7bd1-5cfc-8256-d692df416a92
+		summarizeBy: sum
+		sourceColumn: votos_com_orientacao_partido
+
+	column votos_fieis_partido
+		dataType: int64
+		formatString: 0
+		lineageTag: cd87c2cb-724c-594d-b322-9f85288bbb8f
+		summarizeBy: sum
+		sourceColumn: votos_fieis_partido
+
+	column pct_fidelidade_partido
+		dataType: decimal
+		formatString: 0.0
+		lineageTag: dab9897c-a51e-5f73-b512-03966068375c
+		summarizeBy: none
+		sourceColumn: pct_fidelidade_partido
+
+	column votos_com_orientacao_governo
+		dataType: int64
+		formatString: 0
+		lineageTag: 360b7474-f1b7-501b-a999-8423a663e1a1
+		summarizeBy: sum
+		sourceColumn: votos_com_orientacao_governo
+
+	column pct_governismo
+		dataType: decimal
+		formatString: 0.0
+		lineageTag: e55b3758-ab18-54a7-91f2-787f8bc7b1a5
+		summarizeBy: none
+		sourceColumn: pct_governismo
+
+	partition vw_fidelidade_deputado = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_fidelidade_deputado"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "sigla_uf", "votos_registrados", "votos_com_orientacao_partido", "votos_fieis_partido", "pct_fidelidade_partido", "votos_com_orientacao_governo", "pct_governismo"})
+				in
+				    Sel

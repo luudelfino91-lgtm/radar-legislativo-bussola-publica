@@ -56,6 +56,10 @@ def meas(entity, prop):
     return {"Measure": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}}
 
 
+def meas_agg(entity, prop, fn=1):
+    return {"Aggregation": {"Expression": col(entity, prop), "Function": fn}}
+
+
 def proj(field, entity, prop, active=None):
     p = {"field": field, "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
     if active is not None:
@@ -128,9 +132,10 @@ def card(entity, medida, titulo):
             "visualContainerObjects": title_objs(titulo), "drillFilterOtherVisuals": True}
 
 
-def slicer(entity, prop, titulo, sync, modo="Dropdown"):
+def slicer(entity, prop, titulo, sync, modo="Dropdown", unico=False):
     return {"visualType": "slicer", "query": {"queryState": {"Values": {"projections": [proj(col(entity, prop), entity, prop, True)]}}},
             "objects": {"data": [{"properties": {"mode": lit(modo)}}],
+                        "selection": [{"properties": {"singleSelect": lit(unico), "selectAllCheckboxEnabled": lit(False)}}],
                         "header": [{"properties": {"show": lit(False)}}]},
             "visualContainerObjects": title_objs(titulo),
             "syncGroup": {"groupName": sync, "fieldChanges": True, "filterChanges": True}, "drillFilterOtherVisuals": True}
@@ -179,23 +184,23 @@ def cabecalho(page, subtitulo=None):
 
 # ---------- paginas ----------
 def pagina_radar():
-    p = Page("radar", "Radar executivo", 1)
+    p = Page("radar", "Radar", 1)
     cabecalho(p)
     sy = 68
-    p.add("sl_periodo", 24, sy, 300, 42, slicer("dim_calendario", "data", "Período", "g_periodo", "Between"))
-    p.add("sl_tema", 340, sy, 250, 42, slicer("dim_temas_oficiais", "nome", "Tema", "g_tema"))
-    p.add("sl_crit", 606, sy, 220, 42, slicer("fact_proposicoes", "nivel_criticidade", "Criticidade", "g_crit"))
-    p.add("sl_partido", 842, sy, 250, 42, slicer("fact_proposicoes", "sigla_partido_autor", "Partido do autor", "g_partido"))
-    ky, kw, kh, gap = 120, 296, 84, 16
+    p.add("sl_periodo", 24, sy, 300, 58, slicer("dim_calendario", "data", "Período", "g_periodo", "Between"))
+    p.add("sl_tema", 340, sy, 250, 58, slicer("dim_temas_oficiais", "nome", "Tema", "g_tema"))
+    p.add("sl_crit", 606, sy, 220, 58, slicer("fact_proposicoes", "nivel_criticidade", "Criticidade", "g_crit"))
+    p.add("sl_partido", 842, sy, 250, 58, slicer("fact_proposicoes", "sigla_partido_autor", "Partido do autor", "g_partido"))
+    ky, kw, kh, gap = 134, 296, 80, 16
     for i, (m, t) in enumerate([("Total proposicoes", "Proposições no período"), ("Proposicoes ALTO", "Criticidade ALTO"),
                                  ("Em urgencia", "Em regime de urgência"), ("Alertas enviados", "Alertas enviados ao Telegram")]):
         p.add(f"kpi{i}", 24 + i * (kw + gap), ky, kw, kh, card("fact_proposicoes", m, t))
-    p.add("bar_tema", 24, 220, 470, 480, bars("clusteredBarChart", ("dim_temas_oficiais", "nome"), ("fact_proposicoes", "Total proposicoes"),
+    p.add("bar_tema", 24, 230, 470, 470, bars("clusteredBarChart", ("dim_temas_oficiais", "nome"), ("fact_proposicoes", "Total proposicoes"),
                                                 "Proposições por tema", "fact_proposicoes · tema_ia", cor=ROXO))
     t, extra = tabela([("fact_proposicoes", "proposicao"), ("fact_proposicoes", "tema_ia"), ("fact_proposicoes", "nivel_criticidade"),
                        ("fact_proposicoes", "resumo_executivo_ia")], "Mais críticas (criticidade ALTO)",
                       "resumo gerado por IA; o link do inteiro teor abre ao detalhar", ("fact_proposicoes", "nivel_criticidade", ["ALTO"]))
-    p.add("tab_criticas", 510, 220, 746, 290, t, extra)
+    p.add("tab_criticas", 510, 230, 746, 280, t, extra)
     p.add("bar_crit", 510, 526, 746, 174, bars("clusteredBarChart", ("fact_proposicoes", "nivel_criticidade"), ("fact_proposicoes", "Total proposicoes"),
                                                  "Distribuição de criticidade", None, cor=ROXO))
     return p
@@ -220,7 +225,7 @@ def nota(texto_titulo, linhas, fundo="#FFFFFF"):
 def pagina_semanal():
     p = Page("semanal", "Evolução", 2)
     cabecalho(p)
-    p.add("sl_tema", 24, 68, 300, 42, slicer("vw_volume_semanal_tema", "tema", "Tema", "g_tema_sem"))
+    p.add("sl_tema", 24, 68, 300, 58, slicer("vw_volume_semanal_tema", "tema", "Tema", "g_tema_sem"))
     for i, (m, t) in enumerate([("Proposicoes na semana", "Proposições (período)"), ("Criticas na semana", "Criticidade ALTO"),
                                  ("Urgencias na semana", "Em urgência")]):
         p.add(f"kpi{i}", 340 + i * 304, 68, 288, 84, card("vw_volume_semanal_tema", m, t))
@@ -235,8 +240,8 @@ def pagina_semanal():
 def pagina_partidos():
     p = Page("partidos", "Partidos", 3)
     cabecalho(p)
-    p.add("sl_partido", 24, 68, 300, 42, slicer("vw_auditoria_ceap_deputados", "sigla_partido", "Partido", "g_partido_ceap"))
-    p.add("sl_uf", 340, 68, 200, 42, slicer("vw_auditoria_ceap_deputados", "sigla_uf", "UF", "g_uf_ceap"))
+    p.add("sl_partido", 24, 68, 300, 58, slicer("vw_auditoria_ceap_deputados", "sigla_partido", "Partido", "g_partido_ceap"))
+    p.add("sl_uf", 340, 68, 200, 58, slicer("vw_auditoria_ceap_deputados", "sigla_uf", "UF", "g_uf_ceap"))
     p.add("kpi0", 556, 68, 330, 84, card("vw_auditoria_ceap_deputados", "Gasto medio por deputado", "Gasto médio por deputado (CEAP)"))
     p.add("kpi1", 902, 68, 354, 84, card("vw_auditoria_ceap_deputados", "Gasto CEAP auditado", "Gasto CEAP no recorte"))
     p.add("bar", 24, 168, 600, 532, bars("clusteredBarChart", ("vw_auditoria_ceap_deputados", "sigla_partido"),
@@ -251,8 +256,8 @@ def pagina_partidos():
 def pagina_ceap():
     p = Page("ceap", "CEAP", 4)
     cabecalho(p)
-    p.add("sl_partido", 24, 68, 300, 42, slicer("vw_auditoria_ceap_deputados", "sigla_partido", "Partido", "g_partido_ceap"))
-    p.add("sl_uf", 340, 68, 200, 42, slicer("vw_auditoria_ceap_deputados", "sigla_uf", "UF", "g_uf_ceap"))
+    p.add("sl_partido", 24, 68, 300, 58, slicer("vw_auditoria_ceap_deputados", "sigla_partido", "Partido", "g_partido_ceap"))
+    p.add("sl_uf", 340, 68, 200, 58, slicer("vw_auditoria_ceap_deputados", "sigla_uf", "UF", "g_uf_ceap"))
     p.add("kpi0", 556, 68, 330, 84, card("vw_auditoria_ceap_deputados", "Deputados em atencao", "Deputados com sinal de atenção"))
     p.add("kpi1", 902, 68, 354, 84, card("vw_auditoria_ceap_deputados", "Concentracao maxima", "Maior concentração em um fornecedor"))
     t, extra = tabela([("vw_auditoria_ceap_deputados", c) for c in ("nome", "sigla_partido", "total_liquido", "maior_fornecedor",
@@ -287,7 +292,69 @@ def pagina_metodologia():
     return p
 
 
-PAGES = [pagina_radar, pagina_semanal, pagina_partidos, pagina_ceap, pagina_metodologia]
+def dispersao(detalhe, x, y, legenda, titulo, sub=None):
+    (de, dp), (xe, xp), (ye, yp), (le, lp) = detalhe, x, y, legenda
+    q = {"queryState": {"Category": {"projections": [proj(col(de, dp), de, dp, True)]},
+                        "Series": {"projections": [proj(col(le, lp), le, lp)]},
+                        "X": {"projections": [proj(meas_agg(xe, xp), xe, xp)]},
+                        "Y": {"projections": [proj(meas_agg(ye, yp), ye, yp)]}}}
+    objs = {"legend": [{"properties": {"position": lit("Right"), "fontFamily": lit(FONTE), "fontSize": lit(9)}}],
+            "categoryAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
+            "valueAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
+            "bubbles": [{"properties": {"bubbleSize": lit(4)}}]}
+    return {"visualType": "scatterChart", "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
+
+
+def pagina_ficha():
+    p = Page("ficha", "Ficha", 5)
+    cabecalho(p)
+    p.add("sl_dep", 24, 68, 420, 58, slicer("dim_deputados", "nome", "Parlamentar (digite para buscar)", "g_dep", unico=True))
+    ks = [("vw_fidelidade_deputado", "Fidelidade ao partido", "Fidelidade ao partido"), ("vw_fidelidade_deputado", "Governismo (deputado)", "Alinhamento ao Governo"),
+          ("vw_fidelidade_deputado", "Votos registrados", "Votos nominais registrados"), ("vw_auditoria_ceap_deputados", "Gasto CEAP auditado", "Gasto na cota (CEAP)")]
+    for i, (e, m, t) in enumerate(ks):
+        p.add(f"kpi{i}", 460 + i * 200, 68, 188, 84, card(e, m, t))
+    p.add("bar_tipo", 24, 168, 620, 380, bars("clusteredBarChart", ("fact_despesas", "tipo_despesa"), ("fact_despesas", "Gasto CEAP"),
+                                               "Onde o parlamentar gasta a cota", "por tipo de despesa", cor=ROXO))
+    p.add("bar_mes", 660, 168, 596, 380, bars("clusteredColumnChart", ("fact_despesas", "mes"), ("fact_despesas", "Gasto CEAP"),
+                                               "Gasto por mês", None, desc=False, cor=ROXO_P))
+    p.add("aviso", 24, 564, 1232, 136, nota("Como ler a ficha", [
+        "Fidelidade: votos Sim/Não iguais à orientação do partido (ou do bloco/federação), só nas votações em que houve orientação.",
+        "Alinhamento ao Governo: votos Sim/Não iguais à orientação do Governo. Os dois números descrevem votos, não qualidade do mandato.",
+        "Os mesmos indicadores e a mesma ordem valem para todos os parlamentares."]))
+    return p
+
+
+def pagina_comparador():
+    p = Page("comparador", "Comparar", 6)
+    cabecalho(p)
+    p.add("sl_a", 24, 68, 300, 58, slicer("Partido A", "Partido A", "Partido A", "g_pa", unico=True))
+    p.add("sl_b", 340, 68, 300, 58, slicer("Partido B", "Partido B", "Partido B", "g_pb", unico=True))
+    mets = [("governismo", "Alinhamento ao Governo"), ("coesao", "Coesão (índice de Rice; 1 = vota unido)"),
+            ("fidelidade media", "Fidelidade à orientação do partido"), ("gasto medio CEAP", "Gasto médio por deputado (CEAP)"), ("deputados", "Deputados com voto no mapa")]
+    for i, (m, t) in enumerate(mets):
+        y = 130 + i * 114
+        p.add(f"a{i}", 24, y, 600, 100, card("Medidas comparador", f"A {m}", "A · " + t))
+        p.add(f"b{i}", 656, y, 600, 100, card("Medidas comparador", f"B {m}", "B · " + t))
+    return p
+
+
+def pagina_mapa():
+    p = Page("mapa", "Mapa", 7)
+    cabecalho(p)
+    p.add("sl_partido", 24, 68, 300, 58, slicer("dim_mapa_deputados", "sigla_partido", "Partido", "g_pmapa"))
+    p.add("kpi0", 340, 68, 240, 84, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa"))
+    p.add("mapa", 24, 168, 820, 532, dispersao(("dim_mapa_deputados", "nome"), ("dim_mapa_deputados", "x"), ("dim_mapa_deputados", "y"),
+                                              ("dim_mapa_deputados", "sigla_partido"), "Quem vota parecido com quem",
+                                              "cada ponto é um parlamentar; mais perto = padrão de voto mais parecido (votos Sim/Não)"))
+    p.add("bar_rice", 860, 168, 396, 340, bars("clusteredBarChart", ("vw_coesao_partido", "sigla_partido"), ("vw_coesao_partido", "Coesao (indice de Rice)"),
+                                                "Coesão do partido", "1 = todos votam igual", cor=ROXO))
+    p.add("aviso", 860, 520, 396, 180, nota("Como ler", [
+        "Mede semelhança de voto, não ideologia. A posição dos eixos não indica esquerda ou direita.",
+        "Só entram parlamentares presentes em pelo menos 30% das votações nominais."]))
+    return p
+
+
+PAGES = [pagina_radar, pagina_semanal, pagina_partidos, pagina_ceap, pagina_ficha, pagina_comparador, pagina_mapa, pagina_metodologia]
 
 
 # ---------- escrita ----------

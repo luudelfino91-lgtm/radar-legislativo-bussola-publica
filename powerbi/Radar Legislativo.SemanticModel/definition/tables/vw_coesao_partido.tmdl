@@ -1,0 +1,54 @@
+table vw_coesao_partido
+	lineageTag: 9b78102a-bd13-58aa-ae6d-252baa5513a1
+
+	measure 'Coesao (indice de Rice)' = AVERAGE ( vw_coesao_partido[indice_rice] )
+		formatString: 0.00
+		lineageTag: 87ec524f-f4c5-5f99-aa82-172ae9d6904c
+
+	measure 'Governismo (partido)' = AVERAGE ( vw_coesao_partido[pct_governismo] )
+		formatString: 0.0"%"
+		lineageTag: 4f516460-92b4-5bba-be99-e0032141ddc5
+
+	column sigla_partido
+		dataType: string
+		lineageTag: c679b547-46b4-544b-937a-a2809f607cf2
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column votacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d916e7f-630d-5cbd-8995-6c2ecae720a5
+		summarizeBy: sum
+		sourceColumn: votacoes
+
+	column indice_rice
+		dataType: decimal
+		formatString: 0.000
+		lineageTag: 5ee34275-788b-52ff-95e5-d34edb9c973b
+		summarizeBy: none
+		sourceColumn: indice_rice
+
+	column pct_governismo
+		dataType: decimal
+		formatString: 0.0
+		lineageTag: 155ab435-a3fc-56a6-b167-eb7c7a0d54fd
+		summarizeBy: none
+		sourceColumn: pct_governismo
+
+	column votos_base_governismo
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cfbad2c-cdfb-5442-bfb1-f3e36af57b0c
+		summarizeBy: sum
+		sourceColumn: votos_base_governismo
+
+	partition vw_coesao_partido = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_coesao_partido"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "votacoes", "indice_rice", "pct_governismo", "votos_base_governismo"})
+				in
+				    Sel

@@ -5,7 +5,7 @@
     "x": 340,
     "y": 68,
     "z": 5,
-    "height": 42,
+    "height": 58,
     "width": 200,
     "tabOrder": 5
   },
@@ -42,6 +42,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "selection": [
+        {
+          "properties": {
+            "singleSelect": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectAllCheckboxEnabled": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

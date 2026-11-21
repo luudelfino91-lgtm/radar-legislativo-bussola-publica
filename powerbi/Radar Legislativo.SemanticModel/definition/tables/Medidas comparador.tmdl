@@ -1,0 +1,61 @@
+table 'Medidas comparador'
+	lineageTag: c5308fae-c9fa-5b11-99c3-d8cf0a7f1cca
+
+	measure 'A governismo' = CALCULATE ( AVERAGE ( vw_coesao_partido[pct_governismo] ), vw_coesao_partido[sigla_partido] = SELECTEDVALUE ( 'Partido A'[Partido A] ) )
+		formatString: 0.0"%"
+		lineageTag: 5dbe873b-be62-593e-95ca-c960e74c1fd2
+
+	measure 'A coesao' = CALCULATE ( AVERAGE ( vw_coesao_partido[indice_rice] ), vw_coesao_partido[sigla_partido] = SELECTEDVALUE ( 'Partido A'[Partido A] ) )
+		formatString: 0.00
+		lineageTag: fdcf0ff4-4770-5b3e-9a28-65ec277b097c
+
+	measure 'A fidelidade media' = CALCULATE ( [Fidelidade ao partido], vw_fidelidade_deputado[sigla_partido] = SELECTEDVALUE ( 'Partido A'[Partido A] ) )
+		formatString: 0.0"%"
+		lineageTag: 9438854e-e795-5507-9f77-45e0feffc857
+
+	measure 'A gasto medio CEAP' = CALCULATE ( AVERAGE ( vw_auditoria_ceap_deputados[total_liquido] ), vw_auditoria_ceap_deputados[sigla_partido] = SELECTEDVALUE ( 'Partido A'[Partido A] ) )
+		formatString: "R$" #,0
+		lineageTag: b5dcffdd-4f3e-5a7c-bd01-acc91c8e9a91
+
+	measure 'A deputados' = CALCULATE ( COUNTROWS ( dim_mapa_deputados ), dim_mapa_deputados[sigla_partido] = SELECTEDVALUE ( 'Partido A'[Partido A] ) )
+		formatString: #,0
+		lineageTag: a52cd6f7-918c-532c-84e6-4b1214dfae40
+
+	measure 'A rotulo' = COALESCE ( SELECTEDVALUE ( 'Partido A'[Partido A] ), "escolha" )
+		formatString: @
+		lineageTag: 7c394f29-6710-5158-93a4-29e4797c032f
+
+	measure 'B governismo' = CALCULATE ( AVERAGE ( vw_coesao_partido[pct_governismo] ), vw_coesao_partido[sigla_partido] = SELECTEDVALUE ( 'Partido B'[Partido B] ) )
+		formatString: 0.0"%"
+		lineageTag: 17815d2b-6dcd-5015-9425-ff0a5dd741d8
+
+	measure 'B coesao' = CALCULATE ( AVERAGE ( vw_coesao_partido[indice_rice] ), vw_coesao_partido[sigla_partido] = SELECTEDVALUE ( 'Partido B'[Partido B] ) )
+		formatString: 0.00
+		lineageTag: 65bb0499-7426-52c7-95d6-a76f0f8b41ca
+
+	measure 'B fidelidade media' = CALCULATE ( [Fidelidade ao partido], vw_fidelidade_deputado[sigla_partido] = SELECTEDVALUE ( 'Partido B'[Partido B] ) )
+		formatString: 0.0"%"
+		lineageTag: 64568ae6-23c1-5037-b5ff-ac175c53fe1b
+
+	measure 'B gasto medio CEAP' = CALCULATE ( AVERAGE ( vw_auditoria_ceap_deputados[total_liquido] ), vw_auditoria_ceap_deputados[sigla_partido] = SELECTEDVALUE ( 'Partido B'[Partido B] ) )
+		formatString: "R$" #,0
+		lineageTag: d3838f4f-519e-5bbe-bf7b-94308b4b3999
+
+	measure 'B deputados' = CALCULATE ( COUNTROWS ( dim_mapa_deputados ), dim_mapa_deputados[sigla_partido] = SELECTEDVALUE ( 'Partido B'[Partido B] ) )
+		formatString: #,0
+		lineageTag: c9718c27-253b-574f-91f3-c47a98a4f242
+
+	measure 'B rotulo' = COALESCE ( SELECTEDVALUE ( 'Partido B'[Partido B] ), "escolha" )
+		formatString: @
+		lineageTag: 1d089eb1-403f-530f-a93f-2f54d1653c60
+
+	column Id
+		dataType: int64
+		isHidden
+		lineageTag: 364c0fc7-c75f-5e75-8686-55c63d1d3ebc
+		summarizeBy: none
+		sourceColumn: Id
+
+	partition 'Medidas comparador' = calculated
+		mode: import
+		source = ROW ( "Id", 1 )

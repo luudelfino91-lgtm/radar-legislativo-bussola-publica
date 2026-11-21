@@ -91,10 +91,19 @@ GROUP BY 1, 2;
 -- ===== Fidelidade, governismo e coesao (base: votos nominais + orientacao das bancadas) =====
 -- Cada voto com a orientacao do proprio partido (tipo P) ou, na falta dela, da federacao a que o partido pertence
 -- (rotulos "Fdr PT-PCdoB-PV", "Fdr PSOL-REDE", "Fdr PSDB-CIDADANIA"), e com a orientacao do Governo.
--- Blocos de rotulo truncado (ex.: "Bl UniPpPsd...") nao permitem identificar os partidos e ficam sem orientacao.
+-- Blocos "Bl ..." sao decodificados pelos partidos visiveis no rotulo; rotulos ambiguos (com PT/PL juntos) ficam de fora.
 CREATE OR REPLACE VIEW vw_votos_orientados AS
+WITH tokens(token, sigla) AS (VALUES ('Uni','UNIÃO'),('Pp','PP'),('Psd','PSD'),('Mdb','MDB'),('Rep','REPUBLICANOS'),
+    ('Pode','PODE'),('Psc','PSC'),('Avan','AVANTE'),('Solid','SOLIDARIEDADE'),('Prd','PRD'),('Psdb','PSDB'),('Cid','CIDADANIA'),('Pl','PL')),
+blocos AS (  -- bloco "Bl ..." -> partidos cujo nome abreviado aparece no rotulo (a parte truncada fica de fora, nunca se infere)
+    SELECT DISTINCT o.id_votacao, o.sigla_partido_bloco AS bloco, t.sigla, o.orientacao
+    FROM fact_orientacoes o
+    CROSS JOIN LATERAL regexp_matches(substr(o.sigla_partido_bloco, 4), '[A-Z][a-z]*', 'g') AS m(tok)
+    JOIN tokens t ON t.token = m.tok[1]
+    WHERE o.tipo_lideranca = 'B' AND o.sigla_partido_bloco LIKE 'Bl %' AND o.sigla_partido_bloco !~ 'P[tT]'
+)
 SELECT v.id_votacao, v.id_deputado, v.sigla_partido, v.tipo_voto,
-       COALESCE(NULLIF(op.orientacao, ''), NULLIF(ofd.orientacao, '')) AS orientacao_partido,
+       COALESCE(NULLIF(op.orientacao, ''), NULLIF(ofd.orientacao, ''), NULLIF(ob.orientacao, '')) AS orientacao_partido,
        NULLIF(og.orientacao, '') AS orientacao_governo
 FROM fact_votos_nominais v
 LEFT JOIN fact_orientacoes op  ON op.id_votacao = v.id_votacao AND op.tipo_lideranca = 'P'
@@ -102,6 +111,7 @@ LEFT JOIN fact_orientacoes op  ON op.id_votacao = v.id_votacao AND op.tipo_lider
 LEFT JOIN fact_orientacoes ofd ON ofd.id_votacao = v.id_votacao AND ofd.tipo_lideranca = 'B'
                                AND ofd.sigla_partido_bloco ILIKE 'Fdr %'
                                AND position('-' || upper(v.sigla_partido) || '-' IN '-' || upper(substr(ofd.sigla_partido_bloco, 5)) || '-') > 0
+LEFT JOIN blocos ob ON ob.id_votacao = v.id_votacao AND upper(ob.sigla) = upper(v.sigla_partido)
 LEFT JOIN fact_orientacoes og  ON og.id_votacao = v.id_votacao AND upper(og.sigla_partido_bloco) = 'GOVERNO';
 
 -- Por deputado: fidelidade ao partido e alinhamento ao Governo (so votos Sim/Nao com orientacao Sim/Nao)

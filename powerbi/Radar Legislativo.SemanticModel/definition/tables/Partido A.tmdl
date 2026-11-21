@@ -1,0 +1,18 @@
+table 'Partido A'
+	lineageTag: 27be7da9-7e9b-5921-9cce-1d1a803366cc
+
+	column 'Partido A'
+		dataType: string
+		lineageTag: d8ad73d2-c332-58f9-8281-d79c8a391c4d
+		summarizeBy: none
+		sourceColumn: Partido A
+
+	partition 'Partido A' = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_coesao_partido"]}[Data],
+				    Sel = Table.RenameColumns(Table.SelectColumns(Tab, {"sigla_partido"}), {{"sigla_partido", "Partido A"}})
+				in
+				    Sel

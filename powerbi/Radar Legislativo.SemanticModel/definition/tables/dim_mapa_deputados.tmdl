@@ -1,0 +1,77 @@
+table dim_mapa_deputados
+	lineageTag: d41e9360-0884-5de7-ac9a-87a9e4cc353c
+
+	measure 'Deputados no mapa' = COUNTROWS ( dim_mapa_deputados )
+		formatString: #,0
+		lineageTag: 83a15780-c313-51c1-89c8-d10414701b3e
+
+	column id_deputado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 52852163-97fe-54be-bb9f-57d7827b1461
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column x
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2b921d07-7c52-5ceb-bb8f-e66ddbfa455b
+		summarizeBy: none
+		sourceColumn: x
+
+	column y
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9d39b1e2-6db5-5fa8-9932-3d2235577ded
+		summarizeBy: none
+		sourceColumn: y
+
+	column nome
+		dataType: string
+		lineageTag: 60f8647e-686a-5c08-984d-a053195cb6e2
+		summarizeBy: none
+		sourceColumn: nome
+
+	column sigla_partido
+		dataType: string
+		lineageTag: c55fb33e-a607-5fea-b8f0-5ee1fe9b0937
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column sigla_uf
+		dataType: string
+		lineageTag: f2465007-0129-5804-8acd-823481330edf
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+	column pct_variacao_eixo1
+		dataType: double
+		formatString: 0.0
+		lineageTag: 23500cef-7ac7-58b1-8bdf-b6fb6428aac6
+		summarizeBy: none
+		sourceColumn: pct_variacao_eixo1
+
+	column pct_variacao_eixo2
+		dataType: double
+		formatString: 0.0
+		lineageTag: 05e8060b-39b8-5d6e-9c0d-82415bc34b9b
+		summarizeBy: none
+		sourceColumn: pct_variacao_eixo2
+
+	column participacao
+		dataType: double
+		formatString: 0.0
+		lineageTag: bd9cb930-5165-5076-b696-09079c0ccf1d
+		summarizeBy: none
+		sourceColumn: participacao
+
+	partition dim_mapa_deputados = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="dim_mapa_deputados"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "x", "y", "nome", "sigla_partido", "sigla_uf", "pct_variacao_eixo1", "pct_variacao_eixo2", "participacao"})
+				in
+				    Sel

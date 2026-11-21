@@ -30,3 +30,14 @@ relationship 1247aea7-45fe-5181-8cbd-9d07eb5aadb0
 	fromColumn: dim_deputados.id_partido
 	toColumn: dim_partidos.id_partido
 
+relationship 9874611f-095a-5bd6-9af6-b4f09d94a9e4
+	fromColumn: vw_fidelidade_deputado.id_deputado
+	toColumn: dim_deputados.id_deputado
+
+relationship 6111fc1d-0eb5-5d09-9602-9562e15db36b
+	fromColumn: dim_mapa_deputados.id_deputado
+	toColumn: dim_deputados.id_deputado
+
+relationship 272c5872-69a5-591b-8f86-a237d1addc41
+	fromColumn: vw_auditoria_ceap_deputados.id_deputado
+	toColumn: dim_deputados.id_deputado

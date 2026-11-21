@@ -12,7 +12,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","fact_votos_nominais","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Servidor","Banco"]
+annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","fact_votos_nominais","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Medidas comparador","Partido B","Partido A","dim_mapa_deputados","vw_coesao_partido","vw_fidelidade_deputado","Servidor","Banco"]
 
 ref table dim_partidos
 ref table dim_deputados
@@ -24,6 +24,12 @@ ref table fact_votos_nominais
 ref table fact_despesas
 ref table vw_auditoria_ceap_deputados
 ref table vw_volume_semanal_tema
+ref table 'Medidas comparador'
+ref table 'Partido B'
+ref table 'Partido A'
+ref table dim_mapa_deputados
+ref table vw_coesao_partido
+ref table vw_fidelidade_deputado
 
 ref cultureInfo en-US
 
