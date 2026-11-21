@@ -2,7 +2,7 @@
 paginas 1280x720, visuais nativos ligados ao modelo semantico, formatacao condicional (medidas de cor) e
 painel de filtros retratil (bookmarks).
 Uso: python scripts/build_pbip_report.py   (depois reabra powerbi/Radar Legislativo.pbip no Power BI Desktop)
-Fonte: variavel RADAR_FONTE (padrao Segoe UI; use Poppins se estiver instalada neste computador)."""
+Fonte: variavel RADAR_FONTE (padrao Segoe UI; a Poppins instalada por usuario nao foi reconhecida pelo Desktop: teste RADAR_FONTE=Poppins apos reiniciar a sessao do Windows)."""
 import hashlib
 import json
 import os
