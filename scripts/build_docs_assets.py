@@ -95,7 +95,7 @@ slide("5. ROI (premissas declaradas, sem números inventados)", [
 ])
 slide("6. Painel no Power BI e próximos passos", [
     "Painel de 8 páginas sobre o Supabase: radar executivo, evolução, partidos, CEAP, ficha do parlamentar, comparador e mapa de votos. Mapa e coesão medem semelhança de voto, não ideologia.",
-    "Falta: layout de celular, publicação (login Microsoft do responsável), amostra rotulada à mão para calibrar tema e criticidade, n8n em servidor e Senado.",
+    "Falta: publicação (login Microsoft do responsável), amostra rotulada à mão para calibrar tema e criticidade, n8n em servidor e Senado.",
 ], notes="Prints reais do Power BI Desktop em docs/prints_evidencias/powerbi_*.jpg.",
     images=[(PR / "powerbi_1_radar.jpg", 1.6, 4.3, 4.6), (PR / "powerbi_7_mapa.jpg", 7.1, 4.3, 4.6)])
 prs.save(DOCS / "pitch_bussola_publica.pptx")
