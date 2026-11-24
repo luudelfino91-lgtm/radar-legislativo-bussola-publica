@@ -16,3 +16,4 @@ table 'Partido A'
 				    Sel = Table.RenameColumns(Table.SelectColumns(Tab, {"sigla_partido"}), {{"sigla_partido", "Partido A"}})
 				in
 				    Sel
+

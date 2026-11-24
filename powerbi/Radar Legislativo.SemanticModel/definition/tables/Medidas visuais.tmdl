@@ -30,12 +30,11 @@ table 'Medidas visuais'
 		lineageTag: cc6e9bd2-d240-5cb2-9dd9-b13c91f9f0a4
 
 	column Id
-		dataType: int64
-		isHidden
-		lineageTag: 7f493b4f-c48a-559b-a7e7-b4c0c30af3ac
-		summarizeBy: none
-		sourceColumn: Id
+		lineageTag: 5e4eaea6-37fd-4731-8c4f-a29ce50ec489
+		isNameInferred
+		sourceColumn: [Id]
 
 	partition 'Medidas visuais' = calculated
 		mode: import
 		source = ROW ( "Id", 1 )
+

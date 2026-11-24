@@ -12,7 +12,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","vw_votos_partido","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Medidas visuais","Medidas comparador","vw_mapa_partidos","Partido B","Partido A","dim_mapa_deputados","vw_coesao_partido","vw_fidelidade_deputado","Servidor","Banco"]
+annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","vw_votos_partido","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","vw_mapa_partidos","Partido B","Partido A","dim_mapa_deputados","vw_coesao_partido","vw_fidelidade_deputado","Servidor","Banco"]
 
 ref table dim_partidos
 ref table dim_deputados
@@ -20,18 +20,18 @@ ref table dim_temas_oficiais
 ref table dim_calendario
 ref table fact_proposicoes
 ref table fact_votacoes
-ref table vw_votos_partido
 ref table fact_despesas
 ref table vw_auditoria_ceap_deputados
 ref table vw_volume_semanal_tema
-ref table 'Medidas visuais'
-ref table vw_mapa_partidos
 ref table 'Medidas comparador'
 ref table 'Partido B'
 ref table 'Partido A'
 ref table dim_mapa_deputados
 ref table vw_coesao_partido
 ref table vw_fidelidade_deputado
+ref table vw_votos_partido
+ref table 'Medidas visuais'
+ref table vw_mapa_partidos
 
 ref cultureInfo en-US
 

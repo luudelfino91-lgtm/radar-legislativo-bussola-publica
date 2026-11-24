@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "e826ee06405f3b95194d",
   "position": {
     "x": 24,
@@ -32,6 +32,29 @@
             }
           ]
         },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_mapa_partidos"
+                        }
+                      },
+                      "Property": "deputados"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "vw_mapa_partidos.deputados",
+              "nativeQueryRef": "deputados"
+            }
+          ]
+        },
         "X": {
           "projections": [
             {
@@ -51,7 +74,8 @@
                 }
               },
               "queryRef": "vw_mapa_partidos.x",
-              "nativeQueryRef": "x"
+              "nativeQueryRef": "x",
+              "active": true
             }
           ]
         },
@@ -75,29 +99,6 @@
               },
               "queryRef": "vw_mapa_partidos.y",
               "nativeQueryRef": "y"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_mapa_partidos"
-                        }
-                      },
-                      "Property": "deputados"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "vw_mapa_partidos.deputados",
-              "nativeQueryRef": "deputados"
             }
           ]
         }

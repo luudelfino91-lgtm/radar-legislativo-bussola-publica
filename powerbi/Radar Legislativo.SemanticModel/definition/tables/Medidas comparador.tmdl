@@ -50,12 +50,11 @@ table 'Medidas comparador'
 		lineageTag: 1d089eb1-403f-530f-a93f-2f54d1653c60
 
 	column Id
-		dataType: int64
-		isHidden
-		lineageTag: 364c0fc7-c75f-5e75-8686-55c63d1d3ebc
-		summarizeBy: none
-		sourceColumn: Id
+		lineageTag: 09af4807-21e5-481c-9954-96b8e41e8d8b
+		isNameInferred
+		sourceColumn: [Id]
 
 	partition 'Medidas comparador' = calculated
 		mode: import
 		source = ROW ( "Id", 1 )
+

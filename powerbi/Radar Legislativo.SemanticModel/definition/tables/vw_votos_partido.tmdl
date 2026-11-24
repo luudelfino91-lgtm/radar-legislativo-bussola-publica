@@ -43,3 +43,4 @@ table vw_votos_partido
 				    Tab = Fonte{[Schema="public", Item="vw_votos_partido"]}[Data]
 				in
 				    Tab
+

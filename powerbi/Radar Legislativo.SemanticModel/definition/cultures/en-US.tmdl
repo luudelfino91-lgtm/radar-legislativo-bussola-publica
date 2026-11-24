@@ -1,2 +1,263 @@
 cultureInfo en-US
 
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "fact_proposicoes.proposicao": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "proposicao"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Proposição": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_proposicoes.tema_ia": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "tema_ia"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tema": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_proposicoes.nivel_criticidade": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "nivel_criticidade"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Criticidade": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_proposicoes.resumo_executivo_ia": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "resumo_executivo_ia"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Resumo executivo (IA)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.nome": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "nome"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Parlamentar": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.sigla_partido": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "sigla_partido"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Partido": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.sigla_uf": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "sigla_uf"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "UF": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.total_liquido": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "total_liquido"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Gasto na cota": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.qtd_fornecedores": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "qtd_fornecedores"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fornecedores": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.maior_fornecedor": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "maior_fornecedor"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Maior fornecedor": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.pct_concentracao_fornecedor": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "pct_concentracao_fornecedor"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "% no maior fornecedor": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_auditoria_ceap_deputados.razao_vs_media": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_auditoria_ceap_deputados",
+			          "ConceptualProperty": "razao_vs_media"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Razão vs média": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

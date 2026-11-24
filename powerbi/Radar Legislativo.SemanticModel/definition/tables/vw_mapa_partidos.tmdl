@@ -15,18 +15,22 @@ table vw_mapa_partidos
 		sourceColumn: deputados
 
 	column x
-		dataType: decimal
+		dataType: double
 		formatString: 0.00
 		lineageTag: 3a9a363d-b568-5cb6-8acb-8c9c90bce6d3
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: x
 
+		annotation SummarizationSetBy = Automatic
+
 	column y
-		dataType: decimal
+		dataType: double
 		formatString: 0.00
 		lineageTag: ec274829-863e-599b-bdb1-769d4f825b6f
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: y
+
+		annotation SummarizationSetBy = Automatic
 
 	partition vw_mapa_partidos = m
 		mode: import
@@ -37,3 +41,4 @@ table vw_mapa_partidos
 				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "deputados", "x", "y"})
 				in
 				    Sel
+
