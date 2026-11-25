@@ -2,16 +2,24 @@
 paginas 1280x720, visuais nativos ligados ao modelo semantico, formatacao condicional (medidas de cor) e
 painel de filtros retratil (bookmarks).
 Uso: python scripts/build_pbip_report.py   (depois reabra powerbi/Radar Legislativo.pbip no Power BI Desktop)
+     python scripts/build_pbip_report.py --publico   (versao para publicar na web: sem as paginas CEAP e Ficha e sem a lista de deputados,
+     gerada em powerbi_publico/ e ligada ao mesmo modelo semantico; a versao completa em powerbi/ nao muda)
 Fonte: variavel RADAR_FONTE (padrao Poppins, que precisa estar instalada no computador que abre o relatorio; sem ela use RADAR_FONTE="Segoe UI")."""
 import hashlib
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REP = ROOT / "powerbi" / "Radar Legislativo.Report"
 DEF = REP / "definition"
+PUBLICO = "--publico" in sys.argv   # versao sem deputados individuais
+REP_COMPLETO = REP
+if PUBLICO:
+    REP = ROOT / "powerbi_publico" / "Radar Legislativo.Report"
+    DEF = REP / "definition"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition"
 
 # ---------- identidade ----------
@@ -455,8 +463,11 @@ def pagina_partidos():
     kpis(p, [dict(entity=A, medida="Gasto medio por deputado", titulo="Gasto médio por deputado (CEAP)", cor=ROXO_P),
              dict(entity=A, medida="Gasto CEAP auditado", titulo="Gasto CEAP no recorte"),
              dict(entity=MV, medida="Deputados no recorte", titulo="Deputados no recorte")], w=400)
-    p.add("bar", 24, 200, 600, 500, bars("clusteredBarChart", (A, "sigla_partido"), (A, "Gasto medio por deputado"),
+    p.add("bar", 24, 200, 1232 if PUBLICO else 600, 500, bars("clusteredBarChart", (A, "sigla_partido"), (A, "Gasto medio por deputado"),
                                           "Gasto médio por deputado, por partido", "valores por deputado: não favorece bancadas grandes", cor=ROXO))
+    if PUBLICO:   # a lista nominal de deputados fica só na versão completa
+        painel_filtros(p, _filtros_ceap())
+        return p
     t, extra = tabela([(A, c) for c in ("nome", "sigla_partido", "sigla_uf", "total_liquido", "qtd_fornecedores")],
                       "Deputados no recorte", "do maior gasto para o menor; empate: menos fornecedores primeiro", ordem=[((A, "total_liquido"), "Descending"), ((A, "qtd_fornecedores"), "Ascending")],
                       largura={"nome": 160, "sigla_partido": 122, "sigla_uf": 40, "total_liquido": 112, "qtd_fornecedores": 108})
@@ -572,8 +583,8 @@ def pagina_metodologia():
         "Tema: IA compara a ementa com 10 temas fixos. Em amostra de 25, 15 estavam certos, 5 discutíveis e 5 errados.",
         "Resumo executivo: gerado por IA; sempre há link para o texto oficial.",
         "Criticidade: avaliação da IA mais regra fixa (urgência nunca fica em BAIXO). É sinal de atenção, não juízo de mérito.",
-        "Comparações entre partidos usam valores por deputado.",
-        "Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (gasto de ao menos R$ 10 mil)."], tam=11))
+        "Comparações entre partidos usam valores por deputado."]
+        + ([] if PUBLICO else ["Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (gasto de ao menos R$ 10 mil)."]), tam=11))
     p.add("n3", 856, 80, 400, 380, nota("O que este painel não diz", [
         "Não avalia qualidade, mérito ou honestidade de parlamentar.", "Concentração de gasto não prova irregularidade.",
         "Muitas proposições não significam bom desempenho.", "Não recomenda voto nem ranqueia melhores e piores.",
@@ -581,7 +592,7 @@ def pagina_metodologia():
     return p
 
 
-PAGES = [pagina_radar, pagina_semanal, pagina_partidos, pagina_ceap, pagina_ficha, pagina_comparador, pagina_mapa, pagina_metodologia]
+PAGES = [pagina_radar, pagina_semanal, pagina_partidos] + ([] if PUBLICO else [pagina_ceap, pagina_ficha]) + [pagina_comparador, pagina_mapa, pagina_metodologia]
 
 
 # ---------- escrita ----------
@@ -602,7 +613,23 @@ def bookmark_json(pagina, nome, titulo, ids, ocultar):
             "explorationState": {"version": "1.3", "activeSection": pagina.id, "sections": {pagina.id: {"visualContainers": visuais}}}}
 
 
+def preparar_publico():
+    """Copia a casca do relatorio completo (definition.pbir, report.json, tema) e liga ao mesmo modelo semantico."""
+    if REP.exists():
+        shutil.rmtree(REP)
+    shutil.copytree(REP_COMPLETO, REP, ignore=shutil.ignore_patterns(".pbi"))
+    pbir = REP / "definition.pbir"
+    obj = json.loads(pbir.read_text(encoding="utf-8"))
+    obj["datasetReference"]["byPath"]["path"] = "../../powerbi/Radar Legislativo.SemanticModel"
+    write(pbir, obj)
+    write(ROOT / "powerbi_publico" / "Radar Legislativo (publico).pbip", {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
+        "version": "1.0", "artifacts": [{"report": {"path": "Radar Legislativo.Report"}}], "settings": {"enableAutoRecovery": True}})
+
+
 def main():
+    if PUBLICO:
+        preparar_publico()
     tdir = REP / "StaticResources" / "RegisteredResources"
     write(tdir / "LucasDelfino.json", THEME)
     rep = json.loads((DEF / "report.json").read_text(encoding="utf-8"))
