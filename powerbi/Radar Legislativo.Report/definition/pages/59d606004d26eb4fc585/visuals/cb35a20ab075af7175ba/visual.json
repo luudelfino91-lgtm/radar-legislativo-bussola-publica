@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "e6c57760eea3b0233a93",
+  "name": "cb35a20ab075af7175ba",
   "position": {
     "x": 648,
-    "y": 590,
-    "z": 17,
+    "y": 516,
+    "z": 11,
     "height": 100,
-    "width": 608,
-    "tabOrder": 17
+    "width": 296,
+    "tabOrder": 11
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "Medidas comparador"
                     }
                   },
-                  "Property": "B deputados"
+                  "Property": "A deputados"
                 }
               },
-              "queryRef": "Medidas comparador.B deputados",
-              "nativeQueryRef": "B deputados"
+              "queryRef": "Medidas comparador.A deputados",
+              "nativeQueryRef": "A deputados"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26D"
+                  "Value": "22D"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#5B21B6'"
                     }
                   }
                 }
@@ -100,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'B · Deputados com voto no mapa'"
+                  "Value": "'Partido A · deputados no mapa'"
                 }
               }
             },
@@ -123,53 +123,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EDE9FE'"
+                      "Value": "'#5B6472'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "background": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0E7490'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "border": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }

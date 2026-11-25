@@ -15,8 +15,8 @@ TIMEOUT = 15
 PAGE_SIZE = 100
 TZ_LOCAL = "America/Sao_Paulo"
 
-DATABASE_URL = os.getenv("DATABASE_URL", "")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()  # segredo colado com quebra de linha quebrava o cabecalho HTTP
 EMBED_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
 CHAT_MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
 DAYS_BACK = int(os.getenv("DAYS_BACK", "7"))

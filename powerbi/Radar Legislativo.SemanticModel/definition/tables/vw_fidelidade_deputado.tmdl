@@ -65,13 +65,11 @@ table vw_fidelidade_deputado
 		sourceColumn: votos_fieis_partido
 
 	column pct_fidelidade_partido
-		dataType: double
+		dataType: decimal
 		formatString: 0.0
 		lineageTag: dab9897c-a51e-5f73-b512-03966068375c
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: pct_fidelidade_partido
-
-		annotation SummarizationSetBy = Automatic
 
 	column votos_com_orientacao_governo
 		dataType: int64
@@ -81,13 +79,11 @@ table vw_fidelidade_deputado
 		sourceColumn: votos_com_orientacao_governo
 
 	column pct_governismo
-		dataType: double
+		dataType: decimal
 		formatString: 0.0
 		lineageTag: e55b3758-ab18-54a7-91f2-787f8bc7b1a5
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: pct_governismo
-
-		annotation SummarizationSetBy = Automatic
 
 	partition vw_fidelidade_deputado = m
 		mode: import
@@ -98,4 +94,3 @@ table vw_fidelidade_deputado
 				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "sigla_uf", "votos_registrados", "votos_com_orientacao_partido", "votos_fieis_partido", "pct_fidelidade_partido", "votos_com_orientacao_governo", "pct_governismo"})
 				in
 				    Sel
-

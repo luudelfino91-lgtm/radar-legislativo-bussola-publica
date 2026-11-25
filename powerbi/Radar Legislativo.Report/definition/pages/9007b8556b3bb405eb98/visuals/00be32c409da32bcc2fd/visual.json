@@ -37,7 +37,7 @@
                     }
                   },
                   {
-                    "value": "Estornos e glosas totais ficam fora dos totais. Um sinal de atenção pede conferência, não indica irregularidade.\n",
+                    "value": "Estornos e glosas totais ficam fora dos totais. Fornecedores em vermelho claro: 3 ou menos. Um sinal de atenção pede conferência, não indica irregularidade.\n",
                     "textStyle": {
                       "fontFamily": "Poppins",
                       "fontSize": "9pt",

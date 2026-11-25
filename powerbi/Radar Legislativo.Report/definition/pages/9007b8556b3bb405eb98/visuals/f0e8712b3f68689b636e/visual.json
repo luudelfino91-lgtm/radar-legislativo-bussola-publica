@@ -68,6 +68,21 @@
                       "Entity": "vw_auditoria_ceap_deputados"
                     }
                   },
+                  "Property": "qtd_fornecedores"
+                }
+              },
+              "queryRef": "vw_auditoria_ceap_deputados.qtd_fornecedores",
+              "nativeQueryRef": "qtd_fornecedores",
+              "displayName": "Fornecedores"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_auditoria_ceap_deputados"
+                    }
+                  },
                   "Property": "maior_fornecedor"
                 }
               },
@@ -107,6 +122,37 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "vw_auditoria_ceap_deputados"
+                  }
+                },
+                "Property": "total_liquido"
+              }
+            },
+            "direction": "Descending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "vw_auditoria_ceap_deputados"
+                  }
+                },
+                "Property": "qtd_fornecedores"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {
@@ -139,6 +185,13 @@
               }
             },
             "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridHorizontal": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -225,6 +278,57 @@
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas visuais"
+                        }
+                      },
+                      "Property": "Fundo poucos fornecedores"
+                    }
+                  }
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Poppins'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "vw_auditoria_ceap_deputados.qtd_fornecedores"
           }
         },
         {
@@ -393,7 +497,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "110D"
+                  "Value": "120D"
                 }
               }
             }
@@ -407,7 +511,21 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "400D"
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "vw_auditoria_ceap_deputados.qtd_fornecedores"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "340D"
                 }
               }
             }
@@ -435,7 +553,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "100D"
+                  "Value": "90D"
                 }
               }
             }
@@ -460,7 +578,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sinais de atenção na cota parlamentar'"
+                  "Value": "'Onde olhar primeiro: maior gasto e menos fornecedores'"
                 }
               }
             },
@@ -505,7 +623,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'sinal não é prova de irregularidade; confira o documento na fonte'"
+                  "Value": "'só deputados com sinal de atenção; sinal não é prova de irregularidade'"
                 }
               }
             },

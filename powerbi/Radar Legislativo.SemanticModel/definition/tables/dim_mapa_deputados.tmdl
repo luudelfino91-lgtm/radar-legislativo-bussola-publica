@@ -75,4 +75,3 @@ table dim_mapa_deputados
 				    Sel = Table.SelectColumns(Tab, {"id_deputado", "x", "y", "nome", "sigla_partido", "sigla_uf", "pct_variacao_eixo1", "pct_variacao_eixo2", "participacao"})
 				in
 				    Sel
-

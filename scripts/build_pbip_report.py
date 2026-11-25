@@ -19,7 +19,7 @@ ROXO, ROXO_P, LILAS, ESCURO, CLARO, CINZA, CIANO = "#7C3AED", "#5B21B6", "#A78BF
 CIANO_T = "#0E7490"      # ciano escuro: legivel como texto
 FUNDO_PAG = "#ECE9F4"     # lilas-acinzentado: faz os cartoes brancos se destacarem
 VERM_E = "#912018"
-VERM, AMBAR, CINZA_F = "#B42318", "#B54708", "#98A2B3"   # cores funcionais (criticidade)
+VERM, AMBAR, CINZA_F = "#B42318", "#F59E0B", "#D0D5DD"   # cores funcionais (criticidade)
 FONTE = os.environ.get("RADAR_FONTE", "Poppins")
 MV = "Medidas visuais"   # tabela de medidas de formatacao (scripts/build_pbip_extras.py)
 
@@ -213,8 +213,8 @@ def bars(tipo, cat, valor, titulo, sub=None, desc=True, labels=True, cor=None, s
     q = {"queryState": qs,
          "sortDefinition": {"sort": [{"field": meas(ve, vp), "direction": "Descending" if desc else "Ascending"}], "isDefaultSort": True}}
     objs = {"labels": [{"properties": {"show": lit(labels), "fontFamily": lit(FONTE), "fontSize": lit(10)}}],
-            "valueAxis": [{"properties": {"show": lit(False)}}],
-            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10)}}]}
+            "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "gridlineShow": lit(False), "showAxisTitle": lit(False)}}]}
     if serie:
         objs["legend"] = [{"properties": {"show": lit(True), "position": lit("Top"), "fontFamily": lit(FONTE), "fontSize": lit(9)}}]
     if cor and not serie:
@@ -249,24 +249,31 @@ def linha_barras(cat, valor, serie, titulo, sub=None):
                         "Series": {"projections": [proj(col(se, sp), se, sp)]},
                         "Y": {"projections": [proj(meas(ve, vp), ve, vp)]}}}
     objs = {"legend": [{"properties": {"position": lit("Bottom"), "fontFamily": lit(FONTE), "fontSize": lit(9)}}],
-            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9)}}],
-            "valueAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9)}}]}
+            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9), "gridlineShow": lit(False), "showAxisTitle": lit(False)}}],
+            "valueAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9), "gridlineShow": lit(False), "showAxisTitle": lit(False)}}]}
     return {"visualType": "columnChart", "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
 
 
-def dispersao(detalhe, x, y, titulo, sub=None, tamanho=None, bolha=-20):
+CORES_GRUPO = {"Perto do PL": "#4a3aa7", "Centro do mapa": "#1baf7a", "Perto do PT": "#eb6834"}
+
+
+def dispersao(detalhe, x, y, titulo, sub=None, tamanho=None, bolha=-20, grupo=None):
     (de, dp), (xe, xp), (ye, yp) = detalhe, x, y
     q = {"queryState": {"Category": {"projections": [proj(col(de, dp), de, dp, True)]},
                         "X": {"projections": [proj(meas_agg(xe, xp), xe, xp)]},
                         "Y": {"projections": [proj(meas_agg(ye, yp), ye, yp)]}}}
     if tamanho:
         q["queryState"]["Size"] = {"projections": [proj(meas_agg(tamanho[0], tamanho[1], 0), tamanho[0], tamanho[1])]}
-    objs = {"legend": [{"properties": {"show": lit(False)}}],
+    objs = {"legend": [{"properties": {"show": lit(bool(grupo)), "position": lit("Top"), "showTitle": lit(False), "fontFamily": lit(FONTE), "fontSize": lit(9)}}],
             "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(10), "fontFamily": lit(FONTE)}}],
-            "categoryAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
-            "valueAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
-            "dataPoint": [{"properties": {"fill": color(ROXO)}}],
+            "categoryAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False), "showAxisTitle": lit(False)}}],
+            "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False), "showAxisTitle": lit(False)}}],
             "bubbles": [{"properties": {"bubbleSize": lit(bolha)}}]}
+    if grupo:
+        q["queryState"]["Series"] = {"projections": [proj(col(*grupo), grupo[0], grupo[1])]}
+        objs["dataPoint"] = [{"properties": {"fill": color(c)}, "selector": seletor_categoria(grupo[0], grupo[1], k)} for k, c in CORES_GRUPO.items()]
+    else:
+        objs["dataPoint"] = [{"properties": {"fill": color(ROXO)}}]
     return {"visualType": "scatterChart", "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
 
 
@@ -275,7 +282,7 @@ ROTULOS = {"proposicao": "Proposição", "tema_ia": "Tema", "nivel_criticidade":
           "maior_fornecedor": "Maior fornecedor", "pct_concentracao_fornecedor": "% no maior fornecedor", "razao_vs_media": "Razão vs média"}
 
 
-def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=None, rotulos=ROTULOS):
+def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=None, rotulos=ROTULOS, ordem=None):
     """colunas: [(entidade, coluna)]; largura: {coluna: px}; condicional: {coluna: (medida_fundo, medida_texto|None)}"""
     projs = [proj(col(e, p), e, p) for e, p in colunas]
     for pj, (e, p) in zip(projs, colunas):
@@ -290,7 +297,7 @@ def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=Non
                 props["fontColor"] = color_medida(MV, texto)
             valores.append({"properties": props, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"{e}.{p}"}})
     objs = {"grid": [{"properties": {"outlineColor": color("#EEF0F3"), "rowPadding": lit(5), "textSize": lit(10),
-                                     "gridVertical": lit(False)}}],
+                                     "gridVertical": lit(False), "gridHorizontal": lit(False)}}],
             "columnHeaders": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "fontColor": color(ROXO_P),
                                               "bold": lit(True), "backColor": color("#EDE9FE")}}],
             "values": valores, "total": [{"properties": {"totals": lit(False)}}]}
@@ -299,6 +306,8 @@ def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=Non
                                for (e, p) in colunas if p in largura for w in [largura[p]]]
     v = {"visualType": "tableEx", "query": {"queryState": {"Values": {"projections": projs}}}, "objects": objs,
          "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
+    if ordem:
+        v["query"]["sortDefinition"] = {"sort": [{"field": col(e, c), "direction": d} for (e, c), d in ordem], "isDefaultSort": True}
     extra = None
     if filtro:
         e, p, vals = filtro
@@ -311,7 +320,7 @@ def tabela(colunas, titulo, sub=None, filtro=None, largura=None, condicional=Non
 
 
 def navegador():
-    estados = [("default", "#FFFFFF", ESCURO), ("hover", "#EDE9FE", ESCURO), ("selected", ROXO, "#FFFFFF")]
+    estados = [("default", ESCURO, "#CBD5E1"), ("hover", "#2A2A3C", "#FFFFFF"), ("selected", "#FFFFFF", ESCURO)]
     return {"visualType": "pageNavigator", "drillFilterOtherVisuals": True, "visualContainerObjects": limpo(), "objects": {
         "fill": [{"properties": {"show": lit(True), "fillColor": color(f), "transparency": lit(0)}, "selector": {"id": i}} for i, f, _ in estados],
         "text": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(8), "fontColor": color(c), "bold": lit(i == "selected")}, "selector": {"id": i}}
@@ -362,27 +371,41 @@ def painel_filtros(page, filtros, altura_slicer=64):
 
 
 def kpis(page, itens, y=72, x0=24, w=296, h=112, gap=16):
-    ciclo = [ROXO_P, ESCURO, ROXO, CIANO_T]
     for i, it in enumerate(itens):
-        it = dict(it)
-        it.setdefault("fundo", ciclo[i % len(ciclo)])
         page.add(f"kpi{i}", x0 + i * (w + gap), y, w, h, card(**it))
 
 
 # ---------- paginas ----------
+def barras_criticidade():
+    series = [("Qtd ALTO", "ALTO", VERM), ("Qtd MEDIO", "MÉDIO", AMBAR), ("Qtd BAIXO", "BAIXO", CINZA_F)]
+    ys = []
+    for medida, nome, _ in series:
+        pj = proj(meas(MV, medida), MV, medida)
+        pj["displayName"] = nome
+        ys.append(pj)
+    q = {"queryState": {"Category": {"projections": [proj(col("dim_temas_oficiais", "nome"), "dim_temas_oficiais", "nome", True)]},
+                        "Y": {"projections": ys},
+                        "Tooltips": {"projections": [proj(meas("fact_proposicoes", "Total proposicoes"), "fact_proposicoes", "Total proposicoes")]}},
+         "sortDefinition": {"sort": [{"field": meas("fact_proposicoes", "Total proposicoes"), "direction": "Descending"}], "isDefaultSort": True}}
+    objs = {"legend": [{"properties": {"show": lit(True), "position": lit("Top"), "showTitle": lit(False), "fontFamily": lit(FONTE), "fontSize": lit(9)}}],
+            "labels": [{"properties": {"show": lit(True), "fontFamily": lit(FONTE), "fontSize": lit(9)}}],
+            "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "showAxisTitle": lit(False)}}],
+            "dataPoint": [{"properties": {"fill": color(c)}, "selector": {"metadata": f"{MV}.{m}"}} for m, _, c in series]}
+    return {"visualType": "barChart", "query": q, "objects": objs, "drillFilterOtherVisuals": True,
+            "visualContainerObjects": title_objs("Proposições por tema", "vermelho: ALTO · âmbar: MÉDIO · cinza: BAIXO")}
+
+
 def pagina_radar():
     p = Page("radar", "Radar", 1)
     cabecalho(p, com_filtros=True)
     kpis(p, [
         dict(entity="fact_proposicoes", medida="Total proposicoes", titulo="Proposições no período", sub="todas as monitoradas"),
-        dict(entity="fact_proposicoes", medida="Proposicoes ALTO", titulo="Criticidade ALTO", fundo=VERM_E, sub_medida=(MV, "Pct ALTO texto")),
+        dict(entity="fact_proposicoes", medida="Proposicoes ALTO", titulo="Criticidade ALTO", cor=VERM, sub_medida=(MV, "Pct ALTO texto")),
         dict(entity="fact_proposicoes", medida="Em urgencia", titulo="Em regime de urgência", sub="MPVs e PLs com urgência"),
         dict(entity="fact_proposicoes", medida="Alertas enviados", titulo="Alertas enviados ao Telegram", sub="cards de criticidade ALTO"),
     ])
-    p.add("bar_tema", 24, 200, 470, 500, bars(
-        "barChart", ("dim_temas_oficiais", "nome"), ("fact_proposicoes", "Total proposicoes"), "Proposições por tema",
-        "vermelho: criticidade ALTO · âmbar: MÉDIO · cinza: BAIXO", serie=("fact_proposicoes", "nivel_criticidade"),
-        cores_serie={"ALTO": VERM, "MEDIO": AMBAR, "BAIXO": CINZA_F}))
+    p.add("bar_tema", 24, 200, 470, 500, barras_criticidade())
     t, extra = tabela([("fact_proposicoes", "proposicao"), ("fact_proposicoes", "tema_ia"), ("fact_proposicoes", "nivel_criticidade"),
                        ("fact_proposicoes", "resumo_executivo_ia")], "Mais críticas (criticidade ALTO)",
                       "resumo gerado por IA; o texto oficial está no link do inteiro teor",
@@ -408,7 +431,7 @@ def pagina_semanal():
     cabecalho(p, com_filtros=True)
     kpis(p, [
         dict(entity="vw_volume_semanal_tema", medida="Proposicoes na semana", titulo="Proposições (período)"),
-        dict(entity="vw_volume_semanal_tema", medida="Criticas na semana", titulo="Criticidade ALTO", fundo=VERM_E),
+        dict(entity="vw_volume_semanal_tema", medida="Criticas na semana", titulo="Criticidade ALTO", cor=VERM),
         dict(entity="vw_volume_semanal_tema", medida="Urgencias na semana", titulo="Em urgência")], w=400)
     p.add("coluna", 24, 200, 1232, 320, linha_barras(("vw_volume_semanal_tema", "semana"), ("vw_volume_semanal_tema", "Proposicoes na semana"),
                                                       ("vw_volume_semanal_tema", "tema"), "Proposições por semana e tema",
@@ -435,8 +458,8 @@ def pagina_partidos():
     p.add("bar", 24, 200, 600, 500, bars("clusteredBarChart", (A, "sigla_partido"), (A, "Gasto medio por deputado"),
                                           "Gasto médio por deputado, por partido", "valores por deputado: não favorece bancadas grandes", cor=ROXO))
     t, extra = tabela([(A, c) for c in ("nome", "sigla_partido", "sigla_uf", "total_liquido", "qtd_fornecedores")],
-                      "Deputados no recorte", "ordem alfabética neutra; clique no cabeçalho para reordenar",
-                      largura={"nome": 180, "sigla_partido": 100, "sigla_uf": 50, "total_liquido": 110, "qtd_fornecedores": 130})
+                      "Deputados no recorte", "do maior gasto para o menor; empate: menos fornecedores primeiro", ordem=[((A, "total_liquido"), "Descending"), ((A, "qtd_fornecedores"), "Ascending")],
+                      largura={"nome": 160, "sigla_partido": 122, "sigla_uf": 40, "total_liquido": 112, "qtd_fornecedores": 108})
     p.add("tab", 640, 200, 616, 500, t, extra)
     painel_filtros(p, _filtros_ceap())
     return p
@@ -446,19 +469,19 @@ def pagina_ceap():
     p = Page("ceap", "CEAP", 4)
     cabecalho(p, com_filtros=True)
     A = "vw_auditoria_ceap_deputados"
-    kpis(p, [dict(entity=A, medida="Deputados em atencao", titulo="Deputados com sinal de atenção", fundo=VERM_E,
+    kpis(p, [dict(entity=A, medida="Deputados em atencao", titulo="Deputados com sinal de atenção", cor=VERM,
                   sub="gasto acima de 2x a média ou 70%+ em um fornecedor"),
              dict(entity=MV, medida="Deputados no recorte", titulo="Deputados no recorte"),
              dict(entity=A, medida="Gasto CEAP auditado", titulo="Gasto CEAP no recorte")], w=400)
-    t, extra = tabela([(A, c) for c in ("nome", "sigla_partido", "total_liquido", "maior_fornecedor", "pct_concentracao_fornecedor", "razao_vs_media")],
-                      "Sinais de atenção na cota parlamentar", "sinal não é prova de irregularidade; confira o documento na fonte",
-                      (A, "flag_atencao", ["true"]),
-                      largura={"nome": 190, "sigla_partido": 110, "total_liquido": 110, "maior_fornecedor": 400, "pct_concentracao_fornecedor": 130, "razao_vs_media": 100},
-                      condicional={"pct_concentracao_fornecedor": ("Fundo concentracao CEAP", None), "razao_vs_media": ("Fundo razao CEAP", "Cor razao CEAP")})
+    t, extra = tabela([(A, c) for c in ("nome", "sigla_partido", "total_liquido", "qtd_fornecedores", "maior_fornecedor", "pct_concentracao_fornecedor", "razao_vs_media")],
+                      "Onde olhar primeiro: maior gasto e menos fornecedores", "só deputados com sinal de atenção; sinal não é prova de irregularidade", ordem=[((A, "total_liquido"), "Descending"), ((A, "qtd_fornecedores"), "Ascending")],
+                      filtro=(A, "flag_atencao", ["true"]),
+                      largura={"nome": 190, "sigla_partido": 110, "total_liquido": 120, "qtd_fornecedores": 110, "maior_fornecedor": 340, "pct_concentracao_fornecedor": 130, "razao_vs_media": 90},
+                      condicional={"qtd_fornecedores": ("Fundo poucos fornecedores", None), "pct_concentracao_fornecedor": ("Fundo concentracao CEAP", None), "razao_vs_media": ("Fundo razao CEAP", "Cor razao CEAP")})
     p.add("tab", 24, 200, 1232, 376, t, extra)
     p.add("aviso", 24, 588, 1232, 120, nota("Como ler", [
         "Concentração: parcela do gasto de um deputado que foi para um único fornecedor (destaque a partir de 70%). Razão vs média: gasto do deputado dividido pela média do conjunto (destaque a partir de 2).",
-        "Estornos e glosas totais ficam fora dos totais. Um sinal de atenção pede conferência, não indica irregularidade."], tam=9))
+        "Estornos e glosas totais ficam fora dos totais. Fornecedores em vermelho claro: 3 ou menos. Um sinal de atenção pede conferência, não indica irregularidade."], tam=9))
     painel_filtros(p, _filtros_ceap())
     return p
 
@@ -483,36 +506,52 @@ def pagina_ficha():
     return p
 
 
+def borboleta():
+    ys = []
+    for medida, nome in (("Comp A", "Partido A"), ("Comp B", "Partido B")):
+        pj = proj(meas("Medidas comparador", medida), "Medidas comparador", medida)
+        pj["displayName"] = nome
+        ys.append(pj)
+    q = {"queryState": {"Category": {"projections": [proj(col("Indicadores", "Indicador"), "Indicadores", "Indicador", True)]}, "Y": {"projections": ys}}}
+    objs = {"legend": [{"properties": {"show": lit(True), "position": lit("TopCenter"), "showTitle": lit(False), "fontFamily": lit(FONTE), "fontSize": lit(11)}}],
+            "labels": [{"properties": {"show": lit(True), "fontFamily": lit(FONTE), "fontSize": lit(14), "labelPosition": lit("InsideEnd"), "color": color("#FFFFFF")}}],
+            "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+            "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(11), "showAxisTitle": lit(False), "maxMarginFactor": lit(30)}}],
+            "dataPoint": [{"properties": {"fill": color(c)}, "selector": {"metadata": "Medidas comparador." + m}} for m, c in (("Comp A", ROXO_P), ("Comp B", CIANO_T))]}
+    return {"visualType": "barChart", "query": q, "objects": objs, "drillFilterOtherVisuals": True,
+            "visualContainerObjects": title_objs("Frente a frente", "cada linha é um indicador; barra maior = valor maior")}
+
+
 def pagina_comparador():
     p = Page("comparador", "Comparar", 6)
     cabecalho(p)
     p.add("sl_a", 24, 72, 300, 66, slicer("Partido A", "Partido A", "Partido A (roxo)", "g_pa", unico=True, inicial="PL"))
-    p.add("sl_b", 340, 72, 300, 66, slicer("Partido B", "Partido B", "Partido B (ciano)", "g_pb", unico=True, inicial="PT"))
-    p.add("dica", 656, 72, 600, 66, textbox([("Abre com as duas maiores bancadas (PL e PT); troque à vontade. Valores por deputado ou por voto, na mesma ordem e escala para todos.", ts(10, "#5B6472"))]))
-    mets = [("governismo", "Alinhamento ao Governo"), ("coesao", "Coesão (índice de Rice; 1 = vota unido)"),
-            ("fidelidade media", "Fidelidade à orientação do partido"), ("gasto medio CEAP", "Gasto médio por deputado (CEAP)"),
-            ("deputados", "Deputados com voto no mapa")]
-    for i, (m, t) in enumerate(mets):
-        y = 150 + i * 110
-        p.add(f"a{i}", 24, y, 612, 100, card("Medidas comparador", f"A {m}", "A · " + t, fundo=ROXO_P, tam=26))
-        p.add(f"b{i}", 648, y, 608, 100, card("Medidas comparador", f"B {m}", "B · " + t, fundo=CIANO_T, tam=26))
+    p.add("sl_b", 340, 72, 300, 66, slicer("Partido B", "Partido B", "Partido B (azul-petróleo)", "g_pb", unico=True, inicial="PT"))
+    p.add("dica", 656, 72, 600, 66, textbox([("Abre com as duas maiores bancadas (PL e PT); troque à vontade. Mesmos indicadores e mesma escala para todos.", ts(10, "#5B6472"))]))
+    p.add("borboleta", 24, 150, 1232, 350, borboleta())
+    extras = [("A gasto medio CEAP", "Partido A · gasto médio por deputado", ROXO_P), ("B gasto medio CEAP", "Partido B · gasto médio por deputado", CIANO_T),
+              ("A deputados", "Partido A · deputados no mapa", ROXO_P), ("B deputados", "Partido B · deputados no mapa", CIANO_T)]
+    for i, (m, t, c) in enumerate(extras):
+        p.add(f"c{i}", 24 + i * 312, 516, 296, 100, card("Medidas comparador", m, t, cor=c, tam=22))
+    p.add("aviso", 24, 632, 1232, 68, textbox([("Como ler: Partido A (roxo) à esquerda e Partido B (azul-petróleo) à direita, na mesma escala de 0 a 100. "
+                                                 "Coesão é o índice de Rice multiplicado por 100. Os números descrevem votos, não a qualidade dos partidos.", ts(9, "#475467"))]))
     return p
 
 
 def pagina_mapa():
     p = Page("mapa", "Mapa", 7)
     cabecalho(p)
-    p.add("kpi0", 24, 72, 300, 112, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa", fundo=ROXO_P))
+    p.add("kpi0", 24, 72, 300, 112, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa"))
     MP = "vw_mapa_partidos"
     campos = ((MP, "sigla_partido"), (MP, "x"), (MP, "y"))
     p.add("mapa", 24, 200, 520, 500, dispersao(*campos, "Quem vota parecido com quem",
-                                              "bolha = partido (tamanho = deputados); perto = voto parecido", tamanho=(MP, "deputados")))
+                                              "bolha = partido (tamanho = deputados); cor = com quem vota parecido", tamanho=(MP, "deputados"), grupo=(MP, "grupo")))
     faixa = {"filterConfig": {"filters": [{"name": name_id("flt", "zoom", "x"), "field": col(MP, "x"), "type": "Advanced", "filter": {
         "Version": 2, "From": [{"Name": "m", "Entity": MP, "Type": 0}], "Where": [{"Condition": {"And": {
             "Left": {"Comparison": {"ComparisonKind": 2, "Left": {"Column": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": "x"}}, "Right": {"Literal": {"Value": "-5D"}}}},
             "Right": {"Comparison": {"ComparisonKind": 4, "Left": {"Column": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": "x"}}, "Right": {"Literal": {"Value": "5D"}}}}}}}]}}]}}
     p.add("mapa_zoom", 560, 200, 340, 500, dispersao(*campos, "Zoom no centro do mapa", "mesmos dados, só o trecho central",
-                                                    tamanho=(MP, "deputados"), bolha=-5), faixa)
+                                                    tamanho=(MP, "deputados"), bolha=-5, grupo=(MP, "grupo")), faixa)
     p.add("bar_rice", 916, 200, 340, 330, bars("clusteredBarChart", ("vw_coesao_partido", "sigla_partido"), ("vw_coesao_partido", "Coesao (indice de Rice)"),
                                                 "Coesão do partido", "1 = todos votam igual", cor=ROXO))
     p.add("aviso", 916, 546, 340, 154, nota("Como ler", [
@@ -584,7 +623,7 @@ def main():
         write(pdir / pg.id / "page.json", {
             "$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": pg.id, "displayName": pg.titulo, "displayOption": "FitToPage",
             "height": 720, "width": 1280,
-            "objects": {"background": [{"properties": {"color": color(FUNDO_PAG), "transparency": lit(0)}}]}})
+            "objects": {"background": [{"properties": {"color": color(CLARO), "transparency": lit(0)}}]}})
         for vid, v in pg.visuals:
             write(pdir / pg.id / "visuals" / vid / "visual.json", v)
         for nome, titulo, ids, ocultar in pg.bookmarks:

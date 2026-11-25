@@ -70,7 +70,7 @@ mapa = table(M, [("id_deputado", "int64", "0", "none", True), ("x", "double", "0
                  ("pct_variacao_eixo2", "double", "0.0"), ("participacao", "double", "0.0")],
              meas(M, "Deputados no mapa", f"COUNTROWS ( {M} )", "#,0"))
 MP = "vw_mapa_partidos"
-mp_tab = table(MP, [("sigla_partido", "string"), ("deputados", "int64", "0", "sum"), ("x", "decimal", "0.00"), ("y", "decimal", "0.00")])
+mp_tab = table(MP, [("sigla_partido", "string"), ("deputados", "int64", "0", "sum"), ("x", "decimal", "0.00"), ("y", "decimal", "0.00"), ("grupo", "string")])
 pa = calc_table("Partido A", f'SELECTCOLUMNS ( DISTINCT ( {C}[sigla_partido] ), "Partido A", [sigla_partido] )', "Partido A")
 pb = calc_table("Partido B", f'SELECTCOLUMNS ( DISTINCT ( {C}[sigla_partido] ), "Partido B", [sigla_partido] )', "Partido B")
 sel = lambda t, c: f"SELECTEDVALUE ( '{t}'[{c}] )"
@@ -83,6 +83,17 @@ for lado, t in (("A", "Partido A"), ("B", "Partido B")):
     cmp_meas += meas("cmp", f"{lado} gasto medio CEAP", f"CALCULATE ( AVERAGE ( vw_auditoria_ceap_deputados[total_liquido] ), vw_auditoria_ceap_deputados[sigla_partido] = {s} )", '"R$" #,0')
     cmp_meas += meas("cmp", f"{lado} deputados", f"CALCULATE ( COUNTROWS ( {M} ), {M}[sigla_partido] = {s} )", "#,0")
     cmp_meas += meas("cmp", f"{lado} rotulo", f'COALESCE ( {s}, "escolha" )', "@")
+IND = "Indicadores"
+sw = lambda lado: ('SWITCH ( SELECTEDVALUE ( Indicadores[Indicador] ), "Alinhamento ao Governo", [' + lado + ' governismo], '
+                   '"Fidelidade à orientação", [' + lado + ' fidelidade media], "Coesão interna (0 a 100)", [' + lado + ' coesao] * 100 )')
+cmp_meas += meas("cmp", "Comp A", "- " + sw("A"), '"0.0;0.0"')
+cmp_meas += meas("cmp", "Comp B", sw("B"), '"0.0;0.0"')
+linhas = [f"table {IND}", f"{T}lineageTag: {tag(IND)}", "",
+          f"{T}column Indicador", f"{T*2}dataType: string", f"{T*2}lineageTag: {tag(IND,'i')}", f"{T*2}summarizeBy: none", f"{T*2}sourceColumn: Indicador", f"{T*2}sortByColumn: Ordem", "",
+          f"{T}column Ordem", f"{T*2}dataType: int64", f"{T*2}isHidden", f"{T*2}lineageTag: {tag(IND,'o')}", f"{T*2}summarizeBy: none", f"{T*2}sourceColumn: Ordem", "",
+          f"{T}partition {IND} = m", f"{T*2}mode: import", f"{T*2}source =",
+          f'{T*4}#table(type table [Indicador = text, Ordem = Int64.Type], {{{{"Alinhamento ao Governo", 1}}, {{"Fidelidade à orientação", 2}}, {{"Coesão interna (0 a 100)", 3}}}})', ""]
+(DEF / "tables" / f"{IND}.tmdl").write_text(chr(10).join(linhas), encoding="utf-8")
 medidas = (DEF / "tables" / "Medidas comparador.tmdl")
 medidas.write_text(f"table 'Medidas comparador'\n{T}lineageTag: {tag('cmp')}\n\n{cmp_meas}"
                    f"{T}column Id\n{T*2}dataType: int64\n{T*2}isHidden\n{T*2}lineageTag: {tag('cmp','id')}\n{T*2}summarizeBy: none\n{T*2}sourceColumn: Id\n\n"
@@ -97,7 +108,11 @@ vis = "".join([
     meas("vis", "Fundo concentracao CEAP", f'IF ( MAX ( {A_}[pct_concentracao_fornecedor] ) >= 70, "#FEF0C7", "#FFFFFF" )', "@"),
     meas("vis", "Fundo razao CEAP", f'IF ( MAX ( {A_}[razao_vs_media] ) >= 2, "#FDE7E4", "#FFFFFF" )', "@"),
     meas("vis", "Cor razao CEAP", f'IF ( MAX ( {A_}[razao_vs_media] ) >= 2, "#912018", "#0F0F1A" )', "@"),
-    meas("vis", "Deputados no recorte", f"COUNTROWS ( {A_} )", "#,0")])
+    meas("vis", "Deputados no recorte", f"COUNTROWS ( {A_} )", "#,0"),
+    meas("vis", "Qtd ALTO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "ALTO" )', "#,0"),
+    meas("vis", "Qtd MEDIO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "MEDIO" )', "#,0"),
+    meas("vis", "Qtd BAIXO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "BAIXO" )', "#,0"),
+    meas("vis", "Fundo poucos fornecedores", f'IF ( MIN ( {A_}[qtd_fornecedores] ) <= 3, "#FDE7E4", "#FFFFFF" )', "@")])
 (DEF / "tables" / "Medidas visuais.tmdl").write_text(
     f"table 'Medidas visuais'\n{T}lineageTag: {tag('vis')}\n\n{vis}"
     f"{T}column Id\n{T*2}dataType: int64\n{T*2}isHidden\n{T*2}lineageTag: {tag('vis','id')}\n{T*2}summarizeBy: none\n{T*2}sourceColumn: Id\n\n"
@@ -105,7 +120,7 @@ vis = "".join([
 for n, c in ((V, fid), (C, coe), (M, mapa), (MP, mp_tab), ("Partido A", pa), ("Partido B", pb)):
     (DEF / "tables" / f"{n}.tmdl").write_text(c, encoding="utf-8")
 
-new = [V, C, M, MP, "Partido A", "Partido B", "Medidas comparador", "Medidas visuais"]
+new = [V, C, M, MP, "Partido A", "Partido B", "Medidas comparador", "Medidas visuais", "Indicadores"]
 mp = DEF / "model.tmdl"
 s = mp.read_text(encoding="utf-8")
 nl = "\r\n" if "\r\n" in s else "\n"

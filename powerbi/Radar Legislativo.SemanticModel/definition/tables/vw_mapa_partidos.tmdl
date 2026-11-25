@@ -15,22 +15,24 @@ table vw_mapa_partidos
 		sourceColumn: deputados
 
 	column x
-		dataType: double
+		dataType: decimal
 		formatString: 0.00
 		lineageTag: 3a9a363d-b568-5cb6-8acb-8c9c90bce6d3
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: x
 
-		annotation SummarizationSetBy = Automatic
-
 	column y
-		dataType: double
+		dataType: decimal
 		formatString: 0.00
 		lineageTag: ec274829-863e-599b-bdb1-769d4f825b6f
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: y
 
-		annotation SummarizationSetBy = Automatic
+	column grupo
+		dataType: string
+		lineageTag: 18538900-c245-5339-b33f-1c59c3bcdd3f
+		summarizeBy: none
+		sourceColumn: grupo
 
 	partition vw_mapa_partidos = m
 		mode: import
@@ -38,7 +40,6 @@ table vw_mapa_partidos
 				let
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
 				    Tab = Fonte{[Schema="public", Item="vw_mapa_partidos"]}[Data],
-				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "deputados", "x", "y"})
+				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "deputados", "x", "y", "grupo"})
 				in
 				    Sel
-

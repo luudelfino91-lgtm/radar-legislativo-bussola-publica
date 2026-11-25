@@ -1,0 +1,21 @@
+table Indicadores
+	lineageTag: 94feaaa0-c711-5ac3-8b33-cfbee7fd855e
+
+	column Indicador
+		dataType: string
+		lineageTag: d430eb20-6ffa-5e54-b553-6f2bd5dbe57d
+		summarizeBy: none
+		sourceColumn: Indicador
+		sortByColumn: Ordem
+
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: c78fe1c4-f6b1-54e1-ad78-c7bdabe10de3
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	partition Indicadores = m
+		mode: import
+		source =
+				#table(type table [Indicador = text, Ordem = Int64.Type], {{"Alinhamento ao Governo", 1}, {"Fidelidade à orientação", 2}, {"Coesão interna (0 a 100)", 3}})

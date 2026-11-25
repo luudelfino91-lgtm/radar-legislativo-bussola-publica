@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "8de86970cef1cc9c40aa",
+  "name": "5e8ea6407c3903d3a56a",
   "position": {
     "x": 24,
-    "y": 480,
-    "z": 14,
+    "y": 516,
+    "z": 9,
     "height": 100,
-    "width": 612,
-    "tabOrder": 14
+    "width": 296,
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "card",
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26D"
+                  "Value": "22D"
                 }
               }
             },
@@ -56,7 +56,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#5B21B6'"
                     }
                   }
                 }
@@ -100,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'A · Gasto médio por deputado (CEAP)'"
+                  "Value": "'Partido A · gasto médio por deputado'"
                 }
               }
             },
@@ -123,53 +123,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EDE9FE'"
+                      "Value": "'#5B6472'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "background": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#5B21B6'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "border": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }

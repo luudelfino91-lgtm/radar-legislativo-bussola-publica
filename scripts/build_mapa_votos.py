@@ -32,7 +32,8 @@ def main():
     with e.begin() as c:
         c.execute(text("GRANT SELECT ON dim_mapa_deputados TO radar_leitura"))
         c.execute(text("""CREATE OR REPLACE VIEW vw_mapa_partidos AS
-            SELECT sigla_partido, count(*) AS deputados, round(avg(x)::numeric, 2) AS x, round(avg(y)::numeric, 2) AS y
+            SELECT sigla_partido, count(*) AS deputados, round(avg(x)::numeric, 2) AS x, round(avg(y)::numeric, 2) AS y,
+                   CASE WHEN avg(x) < -10 THEN 'Perto do PL' WHEN avg(x) > 5 THEN 'Perto do PT' ELSE 'Centro do mapa' END AS grupo
             FROM dim_mapa_deputados WHERE sigla_partido IS NOT NULL GROUP BY sigla_partido HAVING count(*) >= 3"""))
         c.execute(text("GRANT SELECT ON vw_mapa_partidos TO radar_leitura"))
     print(len(out), "deputados;", m.shape[1], "votacoes; variancia eixos:", var[:2].round(3))
