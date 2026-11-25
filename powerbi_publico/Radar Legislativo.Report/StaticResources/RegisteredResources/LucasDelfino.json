@@ -1,0 +1,85 @@
+{
+  "name": "Lucas Delfino",
+  "dataColors": [
+    "#5B21B6",
+    "#7C3AED",
+    "#A78BFA",
+    "#22D3EE",
+    "#0E7490",
+    "#475569",
+    "#C4B5FD",
+    "#67E8F9",
+    "#94A3B8",
+    "#0F0F1A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0F0F1A",
+  "tableAccent": "#7C3AED",
+  "good": "#16A34A",
+  "neutral": "#F59E0B",
+  "bad": "#B42318",
+  "maximum": "#5B21B6",
+  "center": "#A78BFA",
+  "minimum": "#EDE9FE",
+  "textClasses": {
+    "callout": {
+      "fontSize": 26,
+      "fontFace": "Poppins",
+      "color": "#0F0F1A"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Poppins",
+      "color": "#0F0F1A"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Poppins",
+      "color": "#0F0F1A"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Poppins",
+      "color": "#374151"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E5E7EB"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Poppins",
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#0F0F1A"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

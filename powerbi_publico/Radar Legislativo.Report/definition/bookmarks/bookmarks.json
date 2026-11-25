@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "bm_radar_abrir"
+    },
+    {
+      "name": "bm_radar_fechar"
+    },
+    {
+      "name": "bm_semanal_abrir"
+    },
+    {
+      "name": "bm_semanal_fechar"
+    },
+    {
+      "name": "bm_partidos_abrir"
+    },
+    {
+      "name": "bm_partidos_fechar"
+    }
+  ]
+}
