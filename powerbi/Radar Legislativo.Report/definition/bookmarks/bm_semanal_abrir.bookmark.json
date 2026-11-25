@@ -11,11 +11,11 @@
       "e06e318bbe3525ef2a3f",
       "4284ebf7486c2eae3f14"
     ],
-    "suppressActiveSection": true,
-    "suppressData": true
+    "suppressData": true,
+    "suppressActiveSection": true
   },
   "explorationState": {
-    "version": "1.0",
+    "version": "1.3",
     "activeSection": "0f692796ccdde75e9c13",
     "sections": {
       "0f692796ccdde75e9c13": {

@@ -84,7 +84,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -117,7 +117,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -125,6 +125,19 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -168,7 +181,7 @@
                           "nullColoringStrategy": {
                             "strategy": {
                               "Literal": {
-                                "Value": "'noColor'"
+                                "Value": "'asZero'"
                               }
                             }
                           }
@@ -179,6 +192,15 @@
                 }
               }
             }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
           }
         }
       ]
@@ -211,7 +233,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -256,7 +278,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },

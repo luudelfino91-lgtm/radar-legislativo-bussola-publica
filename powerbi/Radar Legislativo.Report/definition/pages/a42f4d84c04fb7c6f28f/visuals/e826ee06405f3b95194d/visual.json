@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "e826ee06405f3b95194d",
   "position": {
     "x": 24,
-    "y": 184,
+    "y": 200,
     "z": 6,
-    "height": 516,
-    "width": 820,
+    "height": 500,
+    "width": 520,
     "tabOrder": 6
   },
   "visual": {
@@ -32,29 +32,6 @@
             }
           ]
         },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_mapa_partidos"
-                        }
-                      },
-                      "Property": "deputados"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "vw_mapa_partidos.deputados",
-              "nativeQueryRef": "deputados"
-            }
-          ]
-        },
         "X": {
           "projections": [
             {
@@ -74,8 +51,7 @@
                 }
               },
               "queryRef": "vw_mapa_partidos.x",
-              "nativeQueryRef": "x",
-              "active": true
+              "nativeQueryRef": "x"
             }
           ]
         },
@@ -99,6 +75,29 @@
               },
               "queryRef": "vw_mapa_partidos.y",
               "nativeQueryRef": "y"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_mapa_partidos"
+                        }
+                      },
+                      "Property": "deputados"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "vw_mapa_partidos.deputados",
+              "nativeQueryRef": "deputados"
             }
           ]
         }
@@ -138,7 +137,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             }
@@ -201,6 +200,19 @@
             }
           }
         }
+      ],
+      "bubbles": [
+        {
+          "properties": {
+            "bubbleSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "-20D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -231,7 +243,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -262,7 +274,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'cada bolha é um partido (tamanho = nº de deputados); mais perto = padrão de voto mais parecido'"
+                  "Value": "'bolha = partido (tamanho = deputados); perto = voto parecido'"
                 }
               }
             },
@@ -276,7 +288,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },

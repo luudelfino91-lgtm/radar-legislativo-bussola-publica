@@ -22,7 +22,7 @@
                   {
                     "value": "Como cada indicador é calculado\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
@@ -31,7 +31,7 @@
                   {
                     "value": "Tema: IA compara a ementa com 10 temas fixos. Em amostra de 25, 15 estavam certos, 5 discutíveis e 5 errados.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -39,7 +39,7 @@
                   {
                     "value": "Resumo executivo: gerado por IA; sempre há link para o texto oficial.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -47,7 +47,7 @@
                   {
                     "value": "Criticidade: avaliação da IA mais regra fixa (urgência nunca fica em BAIXO). É sinal de atenção, não juízo de mérito.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -55,7 +55,7 @@
                   {
                     "value": "Comparações entre partidos usam valores por deputado.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -63,7 +63,7 @@
                   {
                     "value": "Sinal de atenção na CEAP: gasto acima de 2x a média, ou mais de 70% com um só fornecedor (gasto de ao menos R$ 10 mil).\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }

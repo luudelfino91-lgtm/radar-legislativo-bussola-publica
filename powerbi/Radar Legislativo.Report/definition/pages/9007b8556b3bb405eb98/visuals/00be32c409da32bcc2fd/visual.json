@@ -3,9 +3,9 @@
   "name": "00be32c409da32bcc2fd",
   "position": {
     "x": 24,
-    "y": 604,
+    "y": 588,
     "z": 9,
-    "height": 96,
+    "height": 120,
     "width": 1232,
     "tabOrder": 9
   },
@@ -22,8 +22,8 @@
                   {
                     "value": "Como ler\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
+                      "fontFamily": "Poppins",
+                      "fontSize": "11pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
                     }
@@ -31,16 +31,16 @@
                   {
                     "value": "Concentração: parcela do gasto de um deputado que foi para um único fornecedor (destaque a partir de 70%). Razão vs média: gasto do deputado dividido pela média do conjunto (destaque a partir de 2).\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontFamily": "Poppins",
+                      "fontSize": "9pt",
                       "color": "#374151"
                     }
                   },
                   {
                     "value": "Estornos e glosas totais ficam fora dos totais. Um sinal de atenção pede conferência, não indica irregularidade.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontFamily": "Poppins",
+                      "fontSize": "9pt",
                       "color": "#374151"
                     }
                   }

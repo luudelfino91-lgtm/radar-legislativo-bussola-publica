@@ -22,7 +22,7 @@
                   {
                     "value": "O que este painel não diz\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
@@ -31,7 +31,7 @@
                   {
                     "value": "Não avalia qualidade, mérito ou honestidade de parlamentar.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -39,7 +39,7 @@
                   {
                     "value": "Concentração de gasto não prova irregularidade.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -47,7 +47,7 @@
                   {
                     "value": "Muitas proposições não significam bom desempenho.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -55,7 +55,7 @@
                   {
                     "value": "Não recomenda voto nem ranqueia melhores e piores.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -63,7 +63,7 @@
                   {
                     "value": "Temas e resumos de IA podem errar: confira o texto oficial.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -71,7 +71,7 @@
                   {
                     "value": "Projeto independente; não é canal oficial da Câmara.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }

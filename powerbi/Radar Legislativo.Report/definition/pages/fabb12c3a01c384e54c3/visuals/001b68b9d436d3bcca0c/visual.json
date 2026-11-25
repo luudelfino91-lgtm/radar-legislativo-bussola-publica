@@ -22,7 +22,7 @@
                   {
                     "value": "Como ler a ficha\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "12pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
@@ -31,7 +31,7 @@
                   {
                     "value": "Escolha um parlamentar em Filtros; sem escolha, os cartões mostram o total de todos.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "10pt",
                       "color": "#374151"
                     }
@@ -39,7 +39,7 @@
                   {
                     "value": "Fidelidade: votos Sim/Não iguais à orientação do partido (ou do bloco/federação), só nas votações em que houve orientação.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "10pt",
                       "color": "#374151"
                     }
@@ -47,7 +47,7 @@
                   {
                     "value": "Alinhamento ao Governo: votos Sim/Não iguais à orientação do Governo. Os dois números descrevem votos, não a qualidade do mandato.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "10pt",
                       "color": "#374151"
                     }

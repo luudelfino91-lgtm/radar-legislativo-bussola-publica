@@ -24,22 +24,22 @@
   "textClasses": {
     "callout": {
       "fontSize": 26,
-      "fontFace": "Segoe UI",
+      "fontFace": "Poppins",
       "color": "#0F0F1A"
     },
     "title": {
       "fontSize": 12,
-      "fontFace": "Segoe UI",
+      "fontFace": "Poppins",
       "color": "#0F0F1A"
     },
     "header": {
       "fontSize": 11,
-      "fontFace": "Segoe UI",
+      "fontFace": "Poppins",
       "color": "#0F0F1A"
     },
     "label": {
       "fontSize": 10,
-      "fontFace": "Segoe UI",
+      "fontFace": "Poppins",
       "color": "#374151"
     }
   },
@@ -70,7 +70,7 @@
         ],
         "title": [
           {
-            "fontFamily": "Segoe UI",
+            "fontFamily": "Poppins",
             "fontSize": 12,
             "fontColor": {
               "solid": {

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "5f636385d49a1c7181d9",
   "position": {
     "x": 24,
@@ -87,7 +87,14 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             },
@@ -113,7 +120,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "p",
+                    "Name": "s",
                     "Entity": "Partido A",
                     "Type": 0
                   }
@@ -127,7 +134,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "p"
+                                  "Source": "s"
                                 }
                               },
                               "Property": "Partido A"
@@ -138,7 +145,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'AVANTE'"
+                                "Value": "'PL'"
                               }
                             }
                           ]
@@ -181,7 +188,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },

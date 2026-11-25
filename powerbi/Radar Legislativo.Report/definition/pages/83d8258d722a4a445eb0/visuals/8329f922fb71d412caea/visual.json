@@ -22,7 +22,7 @@
                   {
                     "value": "De onde vêm os dados\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "13pt",
                       "color": "#0F0F1A",
                       "fontWeight": "bold"
@@ -31,7 +31,7 @@
                   {
                     "value": "Fonte única: API de dados abertos da Câmara dos Deputados.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -39,7 +39,7 @@
                   {
                     "value": "Atualização: ingestão diária às 05h30.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -47,7 +47,7 @@
                   {
                     "value": "Votos nominais só existem em votações nominais; 18% dos registros chegam sem tipo de voto e nunca são contados como Sim, Não ou abstenção.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -55,7 +55,7 @@
                   {
                     "value": "Estornos da CEAP: 90 lançamentos ficam fora dos totais e são guardados à parte.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }
@@ -63,7 +63,7 @@
                   {
                     "value": "Legislatura inteira: 8.563 votações e 455 mil votos nominais.\n",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "11pt",
                       "color": "#374151"
                     }

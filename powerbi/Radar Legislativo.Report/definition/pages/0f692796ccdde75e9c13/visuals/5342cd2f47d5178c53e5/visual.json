@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "5342cd2f47d5178c53e5",
   "position": {
-    "x": 24,
-    "y": 8,
+    "x": 12,
+    "y": 12,
     "z": 2,
-    "height": 44,
-    "width": 380,
+    "height": 40,
+    "width": 370,
     "tabOrder": 2
   },
   "visual": {
@@ -22,8 +22,8 @@
                   {
                     "value": "Radar Legislativo  ",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "15pt",
+                      "fontFamily": "Poppins",
+                      "fontSize": "13pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -31,8 +31,8 @@
                   {
                     "value": "Bússola Pública · por Lucas Delfino",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
+                      "fontFamily": "Poppins",
+                      "fontSize": "8pt",
                       "color": "#CBD5E1"
                     }
                   }

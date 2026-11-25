@@ -2,7 +2,7 @@
 paginas 1280x720, visuais nativos ligados ao modelo semantico, formatacao condicional (medidas de cor) e
 painel de filtros retratil (bookmarks).
 Uso: python scripts/build_pbip_report.py   (depois reabra powerbi/Radar Legislativo.pbip no Power BI Desktop)
-Fonte: variavel RADAR_FONTE (padrao Segoe UI; a Poppins instalada por usuario nao foi reconhecida pelo Desktop: teste RADAR_FONTE=Poppins apos reiniciar a sessao do Windows)."""
+Fonte: variavel RADAR_FONTE (padrao Poppins, que precisa estar instalada no computador que abre o relatorio; sem ela use RADAR_FONTE="Segoe UI")."""
 import hashlib
 import json
 import os
@@ -20,7 +20,7 @@ CIANO_T = "#0E7490"      # ciano escuro: legivel como texto
 FUNDO_PAG = "#ECE9F4"     # lilas-acinzentado: faz os cartoes brancos se destacarem
 VERM_E = "#912018"
 VERM, AMBAR, CINZA_F = "#B42318", "#B54708", "#98A2B3"   # cores funcionais (criticidade)
-FONTE = os.environ.get("RADAR_FONTE", "Segoe UI")
+FONTE = os.environ.get("RADAR_FONTE", "Poppins")
 MV = "Medidas visuais"   # tabela de medidas de formatacao (scripts/build_pbip_extras.py)
 
 PALETA = [ROXO_P, ROXO, LILAS, CIANO, CIANO_T, "#475569", "#C4B5FD", "#67E8F9", CINZA, ESCURO]
@@ -187,16 +187,21 @@ def card(entity, medida, titulo, cor=ESCURO, sub=None, sub_medida=None, tam=22, 
             "visualContainerObjects": vc, "drillFilterOtherVisuals": True}
 
 
-def slicer(entity, prop, titulo, sync, modo="Dropdown", unico=False):
+def slicer(entity, prop, titulo, sync, modo="Dropdown", unico=False, inicial=None):
     estilo = {"background": [{"properties": {"show": lit(True), "color": color("#FFFFFF"), "transparency": lit(0)}}],
               "border": [{"properties": {"show": lit(True), "color": color("#D0D5DD"), "radius": lit(6)}}]}
-    return {"visualType": "slicer", "query": {"queryState": {"Values": {"projections": [proj(col(entity, prop), entity, prop, True)]}}},
+    v = {"visualType": "slicer", "query": {"queryState": {"Values": {"projections": [proj(col(entity, prop), entity, prop, True)]}}},
             "objects": {"data": [{"properties": {"mode": lit(modo)}}],
                         "selection": [{"properties": {"strictSingleSelect": lit(unico), "selectAllCheckboxEnabled": lit(False)}}],
                         "header": [{"properties": {"show": lit(False)}}],
                         "items": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(10), "fontColor": color(ESCURO)}}]},
             "visualContainerObjects": {**title_objs(titulo, tam=9), **estilo},
             "syncGroup": {"groupName": sync, "fieldChanges": True, "filterChanges": True}, "drillFilterOtherVisuals": True}
+    if inicial:
+        v["objects"]["general"] = [{"properties": {"filter": {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": entity, "Type": 0}],
+            "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": prop}}],
+                                            "Values": [[{"Literal": {"Value": "'" + inicial + "'"}}]]}}}]}}}}]
+    return v
 
 
 def bars(tipo, cat, valor, titulo, sub=None, desc=True, labels=True, cor=None, serie=None, cores_serie=None):
@@ -213,11 +218,14 @@ def bars(tipo, cat, valor, titulo, sub=None, desc=True, labels=True, cor=None, s
     if serie:
         objs["legend"] = [{"properties": {"show": lit(True), "position": lit("Top"), "fontFamily": lit(FONTE), "fontSize": lit(9)}}]
     if cor and not serie:
+        if cor == ROXO:
+            objs["legend"] = [{"properties": {"show": lit(False)}}]   # sem a escala do gradiente
         if cor == ROXO:   # gradiente lilas -> roxo profundo conforme o valor
             grad = {"FillRule": {"Input": meas(ve, vp), "FillRule": {"linearGradient2": {
                 "min": {"color": {"Literal": {"Value": "'#C4B5FD'"}}}, "max": {"color": {"Literal": {"Value": "'#4C1D95'"}}},
-                "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'noColor'"}}}}}}}
-            objs["dataPoint"] = [{"properties": {"fill": {"solid": {"color": {"expr": grad}}}}}]
+                "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}
+            objs["dataPoint"] = [{"properties": {"fill": {"solid": {"color": {"expr": grad}}}},
+                                  "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]
         else:
             objs["dataPoint"] = [{"properties": {"fill": color(cor)}}]
     if cores_serie:
@@ -246,7 +254,7 @@ def linha_barras(cat, valor, serie, titulo, sub=None):
     return {"visualType": "columnChart", "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
 
 
-def dispersao(detalhe, x, y, titulo, sub=None, tamanho=None):
+def dispersao(detalhe, x, y, titulo, sub=None, tamanho=None, bolha=-20):
     (de, dp), (xe, xp), (ye, yp) = detalhe, x, y
     q = {"queryState": {"Category": {"projections": [proj(col(de, dp), de, dp, True)]},
                         "X": {"projections": [proj(meas_agg(xe, xp), xe, xp)]},
@@ -257,7 +265,8 @@ def dispersao(detalhe, x, y, titulo, sub=None, tamanho=None):
             "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(10), "fontFamily": lit(FONTE)}}],
             "categoryAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
             "valueAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9)}}],
-            "dataPoint": [{"properties": {"fill": color(ROXO)}}]}
+            "dataPoint": [{"properties": {"fill": color(ROXO)}}],
+            "bubbles": [{"properties": {"bubbleSize": lit(bolha)}}]}
     return {"visualType": "scatterChart", "query": q, "objects": objs, "visualContainerObjects": title_objs(titulo, sub), "drillFilterOtherVisuals": True}
 
 
@@ -305,17 +314,17 @@ def navegador():
     estados = [("default", "#FFFFFF", ESCURO), ("hover", "#EDE9FE", ESCURO), ("selected", ROXO, "#FFFFFF")]
     return {"visualType": "pageNavigator", "drillFilterOtherVisuals": True, "visualContainerObjects": limpo(), "objects": {
         "fill": [{"properties": {"show": lit(True), "fillColor": color(f), "transparency": lit(0)}, "selector": {"id": i}} for i, f, _ in estados],
-        "text": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9), "fontColor": color(c), "bold": lit(i == "selected")}, "selector": {"id": i}}
+        "text": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(8), "fontColor": color(c), "bold": lit(i == "selected")}, "selector": {"id": i}}
                  for i, _, c in estados],
         "outline": [{"properties": {"show": lit(False)}}]}}
 
 
 def cabecalho(page, com_filtros=False):
     page.add("hdr_fundo", 0, 0, 1280, 60, textbox([(" ", ts(10, "#FFFFFF"))], fundo=ESCURO))
-    page.add("hdr_marca", 24, 8, 380, 44, textbox([("Radar Legislativo  ", ts(15, "#FFFFFF", True)),
-                                                    ("Bússola Pública · por Lucas Delfino", ts(9, "#CBD5E1"))]))
+    page.add("hdr_marca", 12, 12, 370, 40, textbox([("Radar Legislativo  ", ts(13, "#FFFFFF", True)),
+                                                    ("Bússola Pública · por Lucas Delfino", ts(8, "#CBD5E1"))]))
     page.add("hdr_linha", 0, 60, 1280, 3, textbox([(" ", ts(2, CIANO))], fundo=CIANO))
-    x_nav, w_nav = (440, 650) if com_filtros else (440, 816)
+    x_nav, w_nav = (384, 722) if com_filtros else (384, 876)
     page.add("hdr_nav", x_nav, 12, w_nav, 38, navegador())
 
 
@@ -427,7 +436,7 @@ def pagina_partidos():
                                           "Gasto médio por deputado, por partido", "valores por deputado: não favorece bancadas grandes", cor=ROXO))
     t, extra = tabela([(A, c) for c in ("nome", "sigla_partido", "sigla_uf", "total_liquido", "qtd_fornecedores")],
                       "Deputados no recorte", "ordem alfabética neutra; clique no cabeçalho para reordenar",
-                      largura={"nome": 200, "sigla_partido": 110, "sigla_uf": 50, "total_liquido": 110, "qtd_fornecedores": 100})
+                      largura={"nome": 180, "sigla_partido": 100, "sigla_uf": 50, "total_liquido": 110, "qtd_fornecedores": 130})
     p.add("tab", 640, 200, 616, 500, t, extra)
     painel_filtros(p, _filtros_ceap())
     return p
@@ -446,10 +455,10 @@ def pagina_ceap():
                       (A, "flag_atencao", ["true"]),
                       largura={"nome": 190, "sigla_partido": 110, "total_liquido": 110, "maior_fornecedor": 400, "pct_concentracao_fornecedor": 130, "razao_vs_media": 100},
                       condicional={"pct_concentracao_fornecedor": ("Fundo concentracao CEAP", None), "razao_vs_media": ("Fundo razao CEAP", "Cor razao CEAP")})
-    p.add("tab", 24, 200, 1232, 390, t, extra)
-    p.add("aviso", 24, 604, 1232, 96, nota("Como ler", [
+    p.add("tab", 24, 200, 1232, 376, t, extra)
+    p.add("aviso", 24, 588, 1232, 120, nota("Como ler", [
         "Concentração: parcela do gasto de um deputado que foi para um único fornecedor (destaque a partir de 70%). Razão vs média: gasto do deputado dividido pela média do conjunto (destaque a partir de 2).",
-        "Estornos e glosas totais ficam fora dos totais. Um sinal de atenção pede conferência, não indica irregularidade."]))
+        "Estornos e glosas totais ficam fora dos totais. Um sinal de atenção pede conferência, não indica irregularidade."], tam=9))
     painel_filtros(p, _filtros_ceap())
     return p
 
@@ -477,9 +486,9 @@ def pagina_ficha():
 def pagina_comparador():
     p = Page("comparador", "Comparar", 6)
     cabecalho(p)
-    p.add("sl_a", 24, 72, 300, 66, slicer("Partido A", "Partido A", "Partido A (roxo)", "g_pa", unico=True))
-    p.add("sl_b", 340, 72, 300, 66, slicer("Partido B", "Partido B", "Partido B (ciano)", "g_pb", unico=True))
-    p.add("dica", 656, 72, 600, 66, textbox([("Escolha dois partidos para comparar. Valores por deputado ou por voto, na mesma ordem e escala para todos.", ts(10, "#5B6472"))]))
+    p.add("sl_a", 24, 72, 300, 66, slicer("Partido A", "Partido A", "Partido A (roxo)", "g_pa", unico=True, inicial="PL"))
+    p.add("sl_b", 340, 72, 300, 66, slicer("Partido B", "Partido B", "Partido B (ciano)", "g_pb", unico=True, inicial="PT"))
+    p.add("dica", 656, 72, 600, 66, textbox([("Abre com as duas maiores bancadas (PL e PT); troque à vontade. Valores por deputado ou por voto, na mesma ordem e escala para todos.", ts(10, "#5B6472"))]))
     mets = [("governismo", "Alinhamento ao Governo"), ("coesao", "Coesão (índice de Rice; 1 = vota unido)"),
             ("fidelidade media", "Fidelidade à orientação do partido"), ("gasto medio CEAP", "Gasto médio por deputado (CEAP)"),
             ("deputados", "Deputados com voto no mapa")]
@@ -494,13 +503,19 @@ def pagina_mapa():
     p = Page("mapa", "Mapa", 7)
     cabecalho(p)
     p.add("kpi0", 24, 72, 300, 112, card("dim_mapa_deputados", "Deputados no mapa", "Deputados no mapa", fundo=ROXO_P))
-    p.add("mapa", 24, 184, 820, 516, dispersao(("vw_mapa_partidos", "sigla_partido"), ("vw_mapa_partidos", "x"), ("vw_mapa_partidos", "y"),
-                                               "Quem vota parecido com quem",
-                                               "cada bolha é um partido (tamanho = nº de deputados); mais perto = padrão de voto mais parecido",
-                                               tamanho=("vw_mapa_partidos", "deputados")))
-    p.add("bar_rice", 860, 184, 396, 330, bars("clusteredBarChart", ("vw_coesao_partido", "sigla_partido"), ("vw_coesao_partido", "Coesao (indice de Rice)"),
+    MP = "vw_mapa_partidos"
+    campos = ((MP, "sigla_partido"), (MP, "x"), (MP, "y"))
+    p.add("mapa", 24, 200, 520, 500, dispersao(*campos, "Quem vota parecido com quem",
+                                              "bolha = partido (tamanho = deputados); perto = voto parecido", tamanho=(MP, "deputados")))
+    faixa = {"filterConfig": {"filters": [{"name": name_id("flt", "zoom", "x"), "field": col(MP, "x"), "type": "Advanced", "filter": {
+        "Version": 2, "From": [{"Name": "m", "Entity": MP, "Type": 0}], "Where": [{"Condition": {"And": {
+            "Left": {"Comparison": {"ComparisonKind": 2, "Left": {"Column": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": "x"}}, "Right": {"Literal": {"Value": "-5D"}}}},
+            "Right": {"Comparison": {"ComparisonKind": 4, "Left": {"Column": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": "x"}}, "Right": {"Literal": {"Value": "5D"}}}}}}}]}}]}}
+    p.add("mapa_zoom", 560, 200, 340, 500, dispersao(*campos, "Zoom no centro do mapa", "mesmos dados, só o trecho central",
+                                                    tamanho=(MP, "deputados"), bolha=-5), faixa)
+    p.add("bar_rice", 916, 200, 340, 330, bars("clusteredBarChart", ("vw_coesao_partido", "sigla_partido"), ("vw_coesao_partido", "Coesao (indice de Rice)"),
                                                 "Coesão do partido", "1 = todos votam igual", cor=ROXO))
-    p.add("aviso", 860, 530, 396, 170, nota("Como ler", [
+    p.add("aviso", 916, 546, 340, 154, nota("Como ler", [
         "Mede semelhança de voto, não ideologia. A posição dos eixos não indica esquerda ou direita.",
         "Só entram parlamentares presentes em pelo menos 30% das votações nominais."]))
     return p

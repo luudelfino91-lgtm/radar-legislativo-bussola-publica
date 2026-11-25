@@ -20,9 +20,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Escolha dois partidos para comparar. Valores por deputado ou por voto, na mesma ordem e escala para todos.",
+                    "value": "Abre com as duas maiores bancadas (PL e PT); troque à vontade. Valores por deputado ou por voto, na mesma ordem e escala para todos.",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "10pt",
                       "color": "#5B6472"
                     }

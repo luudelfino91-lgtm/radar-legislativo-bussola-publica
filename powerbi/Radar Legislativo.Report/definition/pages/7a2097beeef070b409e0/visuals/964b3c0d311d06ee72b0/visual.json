@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "964b3c0d311d06ee72b0",
   "position": {
     "x": 980,
@@ -9,6 +9,7 @@
     "width": 264,
     "tabOrder": 16
   },
+  "isHidden": true,
   "visual": {
     "visualType": "slicer",
     "query": {
@@ -87,7 +88,14 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             },
@@ -134,7 +142,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -221,6 +229,5 @@
       "filterChanges": true
     },
     "drillFilterOtherVisuals": true
-  },
-  "isHidden": true
+  }
 }

@@ -23,7 +23,7 @@
                   {
                     "value": "Fechar ✕",
                     "textStyle": {
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Poppins",
                       "fontSize": "10pt",
                       "color": "#5B21B6",
                       "fontWeight": "bold"
