@@ -24,7 +24,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,\n       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE alertado_em IS NULL\n  AND data_apresentacao >= now() - interval '7 days'\n  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '12 hours')\n  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))\nORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC\nLIMIT 20;",
+        "query": "SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,\n       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE alertado_em IS NULL\n  AND data_apresentacao >= now() - interval '7 days'\n  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')\n  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))\nORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC\nLIMIT 20;",
         "options": {}
       },
       "id": "f1-query",

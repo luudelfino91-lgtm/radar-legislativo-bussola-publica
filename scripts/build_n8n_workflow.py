@@ -9,7 +9,7 @@ Q_ALERTAS = """SELECT id_proposicao, proposicao, ementa, tema_ia, score_similari
 FROM vw_radar_executivo
 WHERE alertado_em IS NULL
   AND data_apresentacao >= now() - interval '7 days'
-  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '12 hours')
+  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')
   AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))
 ORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC
 LIMIT 20;"""
