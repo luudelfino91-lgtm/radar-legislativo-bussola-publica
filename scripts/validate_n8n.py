@@ -39,7 +39,7 @@ for name, n in nodes.items():
     with eng.connect() as c:
         if "$1" in q:  # UPDATE de marcacao: testa em transacao com rollback
             tx = c.begin()
-            r = c.exec_driver_sql(q.replace("$1", "%s"), (-1,))
+            r = c.exec_driver_sql(q.replace("$1", "%s"), ("-1",))
             tx.rollback()
             print(f"SQL OK  [{name}] (UPDATE testado com rollback, {r.rowcount} linhas)")
             continue
