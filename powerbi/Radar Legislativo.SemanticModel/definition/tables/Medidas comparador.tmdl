@@ -50,20 +50,19 @@ table 'Medidas comparador'
 		lineageTag: 1d089eb1-403f-530f-a93f-2f54d1653c60
 
 	measure 'Comp A' = - SWITCH ( SELECTEDVALUE ( Indicadores[Indicador] ), "Alinhamento ao Governo", [A governismo], "Fidelidade à orientação", [A fidelidade media], "Coesão interna (0 a 100)", [A coesao] * 100 )
-		formatString: "0.0;0.0"
+		formatString: 0.0;0.0
 		lineageTag: 582cc6c9-0c95-56de-8c39-7c210f456ee4
 
 	measure 'Comp B' = SWITCH ( SELECTEDVALUE ( Indicadores[Indicador] ), "Alinhamento ao Governo", [B governismo], "Fidelidade à orientação", [B fidelidade media], "Coesão interna (0 a 100)", [B coesao] * 100 )
-		formatString: "0.0;0.0"
+		formatString: 0.0;0.0
 		lineageTag: ca17eff1-6609-57b4-ab1b-6374662a3e93
 
 	column Id
-		dataType: int64
-		isHidden
-		lineageTag: 364c0fc7-c75f-5e75-8686-55c63d1d3ebc
-		summarizeBy: none
-		sourceColumn: Id
+		lineageTag: dad2043f-4432-4422-b90d-e29f28f223fc
+		isNameInferred
+		sourceColumn: [Id]
 
 	partition 'Medidas comparador' = calculated
 		mode: import
 		source = ROW ( "Id", 1 )
+

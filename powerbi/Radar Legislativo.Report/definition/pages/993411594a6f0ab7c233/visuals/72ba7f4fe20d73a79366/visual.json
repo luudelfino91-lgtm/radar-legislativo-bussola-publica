@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "72ba7f4fe20d73a79366",
   "position": {
     "x": 980,
@@ -9,7 +9,6 @@
     "width": 264,
     "tabOrder": 20
   },
-  "isHidden": true,
   "visual": {
     "visualType": "slicer",
     "query": {
@@ -89,13 +88,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'Poppins'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
                 }
               }
             },
@@ -229,5 +221,6 @@
       "filterChanges": true
     },
     "drillFilterOtherVisuals": true
-  }
+  },
+  "isHidden": true
 }

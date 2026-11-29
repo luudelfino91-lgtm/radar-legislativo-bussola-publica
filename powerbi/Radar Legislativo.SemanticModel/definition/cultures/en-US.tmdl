@@ -256,6 +256,111 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "medidas_visuais.qtd_alto": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas visuais",
+			          "ConceptualProperty": "Qtd ALTO"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ALTO": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_visuais.qtd_medio": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas visuais",
+			          "ConceptualProperty": "Qtd MEDIO"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "MÉDIO": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_visuais.qtd_baixo": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas visuais",
+			          "ConceptualProperty": "Qtd BAIXO"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "BAIXO": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_comparador.comp_a": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas comparador",
+			          "ConceptualProperty": "Comp A"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Partido A": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_comparador.comp_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas comparador",
+			          "ConceptualProperty": "Comp B"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Partido B": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  }
 			}

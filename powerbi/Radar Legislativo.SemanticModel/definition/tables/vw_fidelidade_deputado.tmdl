@@ -94,3 +94,4 @@ table vw_fidelidade_deputado
 				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "sigla_uf", "votos_registrados", "votos_com_orientacao_partido", "votos_fieis_partido", "pct_fidelidade_partido", "votos_com_orientacao_governo", "pct_governismo"})
 				in
 				    Sel
+

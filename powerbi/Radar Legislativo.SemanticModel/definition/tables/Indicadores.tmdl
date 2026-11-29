@@ -17,5 +17,5 @@ table Indicadores
 
 	partition Indicadores = m
 		mode: import
-		source =
-				#table(type table [Indicador = text, Ordem = Int64.Type], {{"Alinhamento ao Governo", 1}, {"Fidelidade à orientação", 2}, {"Coesão interna (0 a 100)", 3}})
+		source = #table(type table [Indicador = text, Ordem = Int64.Type], {{"Alinhamento ao Governo", 1}, {"Fidelidade à orientação", 2}, {"Coesão interna (0 a 100)", 3}})
+

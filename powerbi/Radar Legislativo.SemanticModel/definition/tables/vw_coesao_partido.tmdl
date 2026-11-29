@@ -52,3 +52,4 @@ table vw_coesao_partido
 				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "votacoes", "indice_rice", "pct_governismo", "votos_base_governismo"})
 				in
 				    Sel
+

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "1889a9f40c0568787b0b",
   "position": {
     "x": 560,
@@ -32,49 +32,21 @@
             }
           ]
         },
-        "X": {
+        "Series": {
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Column": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_mapa_partidos"
-                        }
-                      },
-                      "Property": "x"
+                    "SourceRef": {
+                      "Entity": "vw_mapa_partidos"
                     }
                   },
-                  "Function": 1
+                  "Property": "grupo"
                 }
               },
-              "queryRef": "vw_mapa_partidos.x",
-              "nativeQueryRef": "x"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_mapa_partidos"
-                        }
-                      },
-                      "Property": "y"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "vw_mapa_partidos.y",
-              "nativeQueryRef": "y"
+              "queryRef": "vw_mapa_partidos.grupo",
+              "nativeQueryRef": "grupo"
             }
           ]
         },
@@ -101,21 +73,50 @@
             }
           ]
         },
-        "Series": {
+        "X": {
           "projections": [
             {
               "field": {
-                "Column": {
+                "Aggregation": {
                   "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_mapa_partidos"
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_mapa_partidos"
+                        }
+                      },
+                      "Property": "x"
                     }
                   },
-                  "Property": "grupo"
+                  "Function": 1
                 }
               },
-              "queryRef": "vw_mapa_partidos.grupo",
-              "nativeQueryRef": "grupo"
+              "queryRef": "vw_mapa_partidos.x",
+              "nativeQueryRef": "x",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_mapa_partidos"
+                        }
+                      },
+                      "Property": "y"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "vw_mapa_partidos.y",
+              "nativeQueryRef": "y"
             }
           ]
         }
