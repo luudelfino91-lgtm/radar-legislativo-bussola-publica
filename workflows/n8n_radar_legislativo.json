@@ -24,7 +24,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,\n       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor\nFROM vw_radar_executivo\nWHERE alertado_em IS NULL\n  AND data_apresentacao >= now() - interval '7 days'\n  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')\n  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))\nORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC\nLIMIT 20;",
+        "query": "SELECT r.id_proposicao, r.proposicao, r.data_apresentacao, r.ementa, r.tema_ia, r.score_similaridade, r.tema_critico,\n       r.nivel_criticidade, r.em_urgencia, r.pauta_comissao, r.regime, r.sigla_orgao_status, r.autor, r.sigla_partido_autor,\n       d.sigla_uf, d.url_foto, r.resumo_executivo_ia, r.impacto_setorial, r.url_inteiro_teor\nFROM vw_radar_executivo r\nJOIN fact_proposicoes f ON f.id_proposicao = r.id_proposicao\nLEFT JOIN dim_deputados d ON d.id_deputado = f.id_deputado_autor\nWHERE r.alertado_em IS NULL\n  AND r.data_apresentacao >= now() - interval '7 days'\n  AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')\n  AND (r.em_urgencia OR r.pauta_comissao OR r.nivel_criticidade = 'ALTO' OR (r.tema_critico AND r.nivel_criticidade <> 'BAIXO'))\nORDER BY CASE WHEN r.nivel_criticidade = 'ALTO' THEN 1 WHEN r.em_urgencia THEN 2 ELSE 3 END, r.data_apresentacao DESC\nLIMIT 100;",
         "options": {}
       },
       "id": "f1-query",
@@ -46,7 +46,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nreturn $input.all().map(i => {\n  const p = i.json;\n  const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';\n  const urg = !p.em_urgencia ? null : (/urg/i.test(p.regime ?? '') ? esc(p.regime) : 'Urgência' + (p.regime ? ' — ' + esc(p.regime) : ''));\n  const extra = [urg, p.pauta_comissao ? 'Pauta em comissão' : null].filter(Boolean).join(' · ');\n  const tema = p.tema_ia ? esc(p.tema_ia) : 'não classificado (IA desligada)';\n  const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';\n  const resumo = p.resumo_executivo_ia ? `\\n\\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';\n  const impacto = p.impacto_setorial ? `\\n\\n<b>Quem é afetado:</b> ${esc(p.impacto_setorial)}` : '';\n  const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\\n<b>Tema:</b> ${tema}${extra ? '\\n<b>Sinais:</b> ' + extra : ''}` +\n    `${p.sigla_partido_autor ? '\\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\\n\\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}${impacto}\\n\\n` +\n    `<a href=\"${esc(p.url_inteiro_teor)}\">Inteiro teor (Câmara)</a>`;\n  return { json: { id_proposicao: p.id_proposicao, texto } };\n});"
+        "jsCode": "const CONFIANCA_MINIMA = 0.35;\nconst LIMITE = 3800; // mensagem de texto aceita 4096; legenda de foto aceita 1024 (os cortes do card garantem isso)\nconst esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');\nconst corta = (s, n) => {\n  const t = String(s ?? '').trim();\n  if (t.length <= n) return t;\n  const c = t.slice(0, n - 1);\n  const espaco = c.lastIndexOf(' ');\n  return (espaco > n / 2 ? c.slice(0, espaco) : c).replace(/[\\s,;:.]+$/, '') + '…';\n};\n// tira aberturas repetitivas do resumo da IA (\"A proposta visa ...\", \"O PL 1/2026 ...\")\nconst enxuga = s => {\n  let t = String(s ?? '').trim()\n    .replace(/^(A proposta|A proposição|A medida|O projeto de lei|O projeto|O (PL|PLP|PEC|MPV) \\d+\\/\\d{4}|A (PEC|MPV) \\d+\\/\\d{4})\\s+/i, '')\n    .replace(/^(visa|busca|pretende|propõe|tem como objetivo|tem o objetivo de)\\s+(?=[a-zà-ú]+(ar|er|ir|or)\\b)/i, '');\n  return t.charAt(0).toUpperCase() + t.slice(1);\n};\nconst NIVEL = { ALTO: 'Criticidade alta', MEDIO: 'Criticidade média', BAIXO: 'Criticidade baixa' };\nconst dia = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });\nconst tramitacao = p => 'https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=' + p.id_proposicao;\nconst duvidoso = p => Boolean(p.tema_ia) && p.score_similaridade !== null && Number(p.score_similaridade) < CONFIANCA_MINIMA;\nconst tema = p => p.tema_ia || 'Sem tema';\nconst bloco = s => `<blockquote>${esc(s)}</blockquote>`;\n\nconst card = p => {\n  const motivos = [\n    p.nivel_criticidade === 'ALTO' ? 'criticidade alta' : null,\n    p.em_urgencia ? 'regime de urgência' + (p.regime ? ' (' + corta(p.regime, 60) + ')' : '') : null,\n    p.pauta_comissao ? 'em pauta de comissão' : null,\n    p.tema_critico ? 'tema crítico' : null,\n  ].filter(Boolean).join(', ');\n  const partido = [p.sigla_partido_autor, p.sigla_uf ? String(p.sigla_uf).trim() : null].filter(Boolean).join('/');\n  const rodape = [p.sigla_orgao_status ? 'Órgão atual: ' + p.sigla_orgao_status : null,\n                  p.data_apresentacao ? 'Apresentada em ' + dia(p.data_apresentacao) : null].filter(Boolean).join(' · ');\n  const linhas = [\n    `<b>${esc(p.proposicao)}</b>`,\n    esc([p.em_urgencia ? 'Urgência' : null, NIVEL[p.nivel_criticidade], tema(p) + (duvidoso(p) ? ' (a confirmar)' : '')].filter(Boolean).join(' · ')),\n    p.autor ? `\\n<b>${esc(corta(p.autor, 60))}</b>${partido ? ' · ' + esc(partido) : ''}` : null,\n    '',\n    bloco(corta(p.resumo_executivo_ia ? enxuga(p.resumo_executivo_ia) : p.ementa, 320)),\n    p.impacto_setorial ? `<b>Quem é afetado</b>\\n${bloco(corta(p.impacto_setorial, 260))}` : null,\n    `Motivo do alerta: ${esc(motivos)}`,\n    rodape ? esc(rodape) : null,\n  ];\n  return { tipo: 'card', ids: String(p.id_proposicao), texto: linhas.filter(l => l !== null).join('\\n'),\n           url_foto: p.url_foto || '', url_texto: p.url_inteiro_teor || tramitacao(p), url_tramitacao: tramitacao(p) };\n};\n\nconst item = p => {\n  const marcas = [p.sigla_partido_autor, p.pauta_comissao ? 'pauta em comissão' : null,\n                  duvidoso(p) ? 'tema a confirmar' : null].filter(Boolean).join(' · ');\n  return `<a href=\"${esc(tramitacao(p))}\">${esc(p.proposicao)}</a>${marcas ? ' · ' + esc(marcas) : ''}\\n` +\n         esc(corta(enxuga(p.resumo_executivo_ia || p.ementa), 150));\n};\n\nconst resumo = lista => {\n  const temas = new Map();\n  for (const p of lista) {\n    if (!temas.has(tema(p))) temas.set(tema(p), []);\n    temas.get(tema(p)).push(p);\n  }\n  // cada parte guarda blocos completos, para nenhum <blockquote> ficar aberto na quebra\n  const partes = [];\n  const render = b => `\\n\\n<b>${esc(b.tema)}</b> (${b.total})\\n<blockquote expandable>${b.linhas.join('\\n\\n')}</blockquote>`;\n  const tamanho = parte => parte.blocos.reduce((n, b) => n + render(b).length, 0);\n  for (const [nome, itens] of [...temas].sort((a, b) => b[1].length - a[1].length)) {\n    let atual = null;\n    for (const p of itens) {\n      const linha = item(p);\n      let parte = partes[partes.length - 1];\n      if (!parte || tamanho(parte) + linha.length + nome.length + 80 > LIMITE) {\n        parte = { blocos: [], ids: [] };\n        partes.push(parte);\n        atual = null;\n      }\n      if (!atual) {\n        atual = { tema: nome, total: itens.length, linhas: [] };\n        parte.blocos.push(atual);\n      }\n      atual.linhas.push(linha);\n      parte.ids.push(p.id_proposicao);\n    }\n  }\n  const total = lista.length === 1 ? '1 proposição' : lista.length + ' proposições';\n  return partes.map((parte, k) => ({\n    tipo: 'resumo', ids: parte.ids.join(';'),\n    texto: `<b>Para acompanhar · ${dia(new Date())}</b>\\n${total}` +\n           (partes.length > 1 ? ` · parte ${k + 1} de ${partes.length}` : '') + parte.blocos.map(render).join(''),\n  }));\n};\n\nconst props = $input.all().map(i => i.json);\nconst urgente = p => p.nivel_criticidade === 'ALTO' || p.em_urgencia;\nreturn [...props.filter(urgente).map(card), ...resumo(props.filter(p => !urgente(p)))].map(json => ({ json }));"
       },
       "id": "f1-card",
       "name": "Montar card",
@@ -59,12 +59,152 @@
     },
     {
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1-if-c",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "card",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f1-if",
+      "name": "Card individual?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1-if-foto-c",
+              "leftValue": "={{ $json.url_foto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f1-if-foto",
+      "name": "Tem foto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM",
+        "operation": "sendPhoto",
+        "file": "={{ $json.url_foto }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false,
+          "caption": "={{ $json.texto }}"
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Inteiro teor",
+                    "additionalFields": {
+                      "url": "={{ $json.url_texto }}"
+                    }
+                  },
+                  {
+                    "text": "Tramitação",
+                    "additionalFields": {
+                      "url": "={{ $json.url_tramitacao }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "f1-telegram-foto",
+      "name": "Enviar foto Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        -200
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Telegram Bot (Radar)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
         "chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM",
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "parse_mode": "HTML",
-          "disable_web_page_preview": true,
-          "appendAttribution": false
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Inteiro teor",
+                    "additionalFields": {
+                      "url": "={{ $json.url_texto }}"
+                    }
+                  },
+                  {
+                    "text": "Tramitação",
+                    "additionalFields": {
+                      "url": "={{ $json.url_tramitacao }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "id": "f1-telegram",
@@ -72,8 +212,33 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        0
+        1680,
+        -60
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_IN_N8N_UI",
+          "name": "Telegram Bot (Radar)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "f1-telegram-resumo",
+      "name": "Enviar resumo Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        140
       ],
       "credentials": {
         "telegramApi": {
@@ -85,9 +250,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = $1;",
+        "query": "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = ANY(string_to_array($1, ';')::bigint[]);",
         "options": {
-          "queryReplacement": "={{ $('Montar card').item.json.id_proposicao }}"
+          "queryReplacement": "={{ $('Montar card').item.json.ids }}"
         }
       },
       "id": "f1-mark",
@@ -95,7 +260,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
-        1200,
+        1920,
         0
       ],
       "credentials": {
@@ -260,7 +425,7 @@
       "main": [
         [
           {
-            "node": "Enviar card Telegram",
+            "node": "Card individual?",
             "type": "main",
             "index": 0
           }
@@ -268,6 +433,17 @@
       ]
     },
     "Enviar card Telegram": {
+      "main": [
+        [
+          {
+            "node": "Marcar como alertada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar resumo Telegram": {
       "main": [
         [
           {
@@ -327,6 +503,60 @@
         [
           {
             "node": "Enviar e-mail executivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Card individual?": {
+      "main": [
+        [
+          {
+            "node": "Tem foto?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar resumo Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem foto?": {
+      "main": [
+        [
+          {
+            "node": "Enviar foto Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar card Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar foto Telegram": {
+      "main": [
+        [
+          {
+            "node": "Marcar como alertada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar card Telegram",
             "type": "main",
             "index": 0
           }

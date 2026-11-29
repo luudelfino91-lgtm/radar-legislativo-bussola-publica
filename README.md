@@ -220,6 +220,17 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 ### 8.5 Ingestão diária e trava do alerta
 `.github/workflows/ingestao.yml` roda o pipeline às 05h30 (Brasília) e manualmente (*workflow_dispatch*), com os segredos `DATABASE_URL` e `OPENAI_API_KEY` em *Secrets* do GitHub (`scripts/set_github_secrets.py` os cadastra a partir do `.env` local, sem exibir valores). Cada execução grava uma linha em `pipeline_runs` (OK/ERRO). O alerta do n8n às 06h00 **só dispara se houve ingestão OK nas últimas 24 h** (cláusula `EXISTS` na consulta; eram 12 h, mas o cron do GitHub tem atrasado várias horas e o alerta ficava barrado), evitando alertar sobre dados desatualizados. Execução real verificada: `python -m src.main --days 2 --despesas-n 0 --votos-days 7` → 30 proposições novas classificadas (US$ 0,0033) e registro `OK` em `pipeline_runs`. **Execução real no GitHub Actions verificada** (20/11/2026, `workflow_dispatch`, ~1 min 13 s): testes → pipeline `--days 2` → sucesso, com registro `OK` em `pipeline_runs` no Supabase e 0 proposições sem tema ([execução](https://github.com/luudelfino91-lgtm/radar-legislativo-bussola-publica/actions/runs/44783468170), visível a quem tem acesso ao repositório). O agendamento diário (cron 05h30) fica ativo no repositório; a primeira execução agendada ainda não ocorreu.
 
+### 8.6 Formato do alerta no Telegram
+A seleção do que é alertado não mudou; mudou a forma de entrega:
+
+- **Card individual** (criticidade ALTO ou urgência): foto do autor (`dim_deputados.url_foto`) com nome e partido/UF em texto, resumo, quem é afetado (`impacto_setorial`), motivo do alerta, órgão atual e botões *Inteiro teor* e *Tramitação*. Sem foto, ou se o Telegram recusar a foto, o mesmo card sai só em texto. A legenda de foto aceita 1.024 caracteres, por isso resumo e impacto são cortados em fim de palavra.
+- **Resumo por tema** (as demais selecionadas): um bloco recolhível por tema, dividido em partes quando passa do limite do Telegram.
+- Sem emojis. O símbolo do partido não é usado: na API, só parte dos partidos tem imagem disponível.
+- Tema com similaridade abaixo de 0,35 aparece como *a confirmar* (só no texto; a classificação no banco não muda).
+- A consulta leva até 100 itens por execução (antes 20).
+
+⚠️ Os prints e o exemplo de card das seções 8 e 9 são do **formato anterior**. O novo formato foi validado com a consulta no Supabase (somente leitura) e com a execução do fluxo em um n8n descartável contra um Telegram **falso**; **ainda não foi enviado ao Telegram real**, então falta conferir a aparência e se o Telegram baixa a foto do site da Câmara. Para ativar: reimporte `workflows/n8n_radar_legislativo.json`, selecione as credenciais, preencha o chat ID nos **três** nós do Telegram e publique (desative o workflow antigo para não duplicar).
+
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
 |---|---|

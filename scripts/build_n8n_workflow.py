@@ -4,17 +4,21 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "workflows" / "n8n_radar_legislativo.json"
 
-Q_ALERTAS = """SELECT id_proposicao, proposicao, ementa, tema_ia, score_similaridade, nivel_criticidade,
-       em_urgencia, pauta_comissao, regime, sigla_partido_autor, resumo_executivo_ia, impacto_setorial, url_inteiro_teor
-FROM vw_radar_executivo
-WHERE alertado_em IS NULL
-  AND data_apresentacao >= now() - interval '7 days'
+Q_ALERTAS = """SELECT r.id_proposicao, r.proposicao, r.data_apresentacao, r.ementa, r.tema_ia, r.score_similaridade, r.tema_critico,
+       r.nivel_criticidade, r.em_urgencia, r.pauta_comissao, r.regime, r.sigla_orgao_status, r.autor, r.sigla_partido_autor,
+       d.sigla_uf, d.url_foto, r.resumo_executivo_ia, r.impacto_setorial, r.url_inteiro_teor
+FROM vw_radar_executivo r
+JOIN fact_proposicoes f ON f.id_proposicao = r.id_proposicao
+LEFT JOIN dim_deputados d ON d.id_deputado = f.id_deputado_autor
+WHERE r.alertado_em IS NULL
+  AND r.data_apresentacao >= now() - interval '7 days'
   AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')
-  AND (em_urgencia OR pauta_comissao OR nivel_criticidade = 'ALTO' OR (tema_critico AND nivel_criticidade <> 'BAIXO'))
-ORDER BY CASE WHEN nivel_criticidade = 'ALTO' THEN 1 WHEN em_urgencia THEN 2 ELSE 3 END, data_apresentacao DESC
-LIMIT 20;"""
+  AND (r.em_urgencia OR r.pauta_comissao OR r.nivel_criticidade = 'ALTO' OR (r.tema_critico AND r.nivel_criticidade <> 'BAIXO'))
+ORDER BY CASE WHEN r.nivel_criticidade = 'ALTO' THEN 1 WHEN r.em_urgencia THEN 2 ELSE 3 END, r.data_apresentacao DESC
+LIMIT 100;"""
 
-Q_MARCAR = "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = $1;"
+# uma mensagem pode cobrir varias proposicoes: ids separados por ';' (a virgula separa parametros no n8n)
+Q_MARCAR = "UPDATE fact_proposicoes SET alertado_em = now() WHERE id_proposicao = ANY(string_to_array($1, ';')::bigint[]);"
 
 Q_VOLUME = """SELECT COALESCE(tema_ia, 'Sem classificação') AS tema, count(*) AS qtd,
        count(*) FILTER (WHERE nivel_criticidade = 'ALTO') AS qtd_alto
@@ -34,21 +38,102 @@ FROM fact_proposicoes
 WHERE data_apresentacao >= now() - interval '7 days' AND sigla_partido_autor IS NOT NULL
 GROUP BY 1 ORDER BY proposicoes DESC, partido LIMIT 1;"""
 
-JS_CARD = r"""const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-return $input.all().map(i => {
-  const p = i.json;
-  const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';
-  const urg = !p.em_urgencia ? null : (/urg/i.test(p.regime ?? '') ? esc(p.regime) : 'Urgência' + (p.regime ? ' — ' + esc(p.regime) : ''));
-  const extra = [urg, p.pauta_comissao ? 'Pauta em comissão' : null].filter(Boolean).join(' · ');
-  const tema = p.tema_ia ? esc(p.tema_ia) : 'não classificado (IA desligada)';
-  const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';
-  const resumo = p.resumo_executivo_ia ? `\n\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';
-  const impacto = p.impacto_setorial ? `\n\n<b>Quem é afetado:</b> ${esc(p.impacto_setorial)}` : '';
-  const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\n<b>Tema:</b> ${tema}${extra ? '\n<b>Sinais:</b> ' + extra : ''}` +
-    `${p.sigla_partido_autor ? '\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\n\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}${impacto}\n\n` +
-    `<a href="${esc(p.url_inteiro_teor)}">Inteiro teor (Câmara)</a>`;
-  return { json: { id_proposicao: p.id_proposicao, texto } };
-});"""
+# Card individual: criticidade ALTO ou urgencia (com foto do autor, quando houver). O restante vai em um resumo por tema.
+# CONFIANCA_MINIMA so escreve "tema a confirmar"; nao muda a classificacao nem a selecao.
+JS_CARD = r"""const CONFIANCA_MINIMA = 0.35;
+const LIMITE = 3800; // mensagem de texto aceita 4096; legenda de foto aceita 1024 (os cortes do card garantem isso)
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const corta = (s, n) => {
+  const t = String(s ?? '').trim();
+  if (t.length <= n) return t;
+  const c = t.slice(0, n - 1);
+  const espaco = c.lastIndexOf(' ');
+  return (espaco > n / 2 ? c.slice(0, espaco) : c).replace(/[\s,;:.]+$/, '') + '…';
+};
+// tira aberturas repetitivas do resumo da IA ("A proposta visa ...", "O PL 1/2026 ...")
+const enxuga = s => {
+  let t = String(s ?? '').trim()
+    .replace(/^(A proposta|A proposição|A medida|O projeto de lei|O projeto|O (PL|PLP|PEC|MPV) \d+\/\d{4}|A (PEC|MPV) \d+\/\d{4})\s+/i, '')
+    .replace(/^(visa|busca|pretende|propõe|tem como objetivo|tem o objetivo de)\s+(?=[a-zà-ú]+(ar|er|ir|or)\b)/i, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const NIVEL = { ALTO: 'Criticidade alta', MEDIO: 'Criticidade média', BAIXO: 'Criticidade baixa' };
+const dia = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+const tramitacao = p => 'https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=' + p.id_proposicao;
+const duvidoso = p => Boolean(p.tema_ia) && p.score_similaridade !== null && Number(p.score_similaridade) < CONFIANCA_MINIMA;
+const tema = p => p.tema_ia || 'Sem tema';
+const bloco = s => `<blockquote>${esc(s)}</blockquote>`;
+
+const card = p => {
+  const motivos = [
+    p.nivel_criticidade === 'ALTO' ? 'criticidade alta' : null,
+    p.em_urgencia ? 'regime de urgência' + (p.regime ? ' (' + corta(p.regime, 60) + ')' : '') : null,
+    p.pauta_comissao ? 'em pauta de comissão' : null,
+    p.tema_critico ? 'tema crítico' : null,
+  ].filter(Boolean).join(', ');
+  const partido = [p.sigla_partido_autor, p.sigla_uf ? String(p.sigla_uf).trim() : null].filter(Boolean).join('/');
+  const rodape = [p.sigla_orgao_status ? 'Órgão atual: ' + p.sigla_orgao_status : null,
+                  p.data_apresentacao ? 'Apresentada em ' + dia(p.data_apresentacao) : null].filter(Boolean).join(' · ');
+  const linhas = [
+    `<b>${esc(p.proposicao)}</b>`,
+    esc([p.em_urgencia ? 'Urgência' : null, NIVEL[p.nivel_criticidade], tema(p) + (duvidoso(p) ? ' (a confirmar)' : '')].filter(Boolean).join(' · ')),
+    p.autor ? `\n<b>${esc(corta(p.autor, 60))}</b>${partido ? ' · ' + esc(partido) : ''}` : null,
+    '',
+    bloco(corta(p.resumo_executivo_ia ? enxuga(p.resumo_executivo_ia) : p.ementa, 320)),
+    p.impacto_setorial ? `<b>Quem é afetado</b>\n${bloco(corta(p.impacto_setorial, 260))}` : null,
+    `Motivo do alerta: ${esc(motivos)}`,
+    rodape ? esc(rodape) : null,
+  ];
+  return { tipo: 'card', ids: String(p.id_proposicao), texto: linhas.filter(l => l !== null).join('\n'),
+           url_foto: p.url_foto || '', url_texto: p.url_inteiro_teor || tramitacao(p), url_tramitacao: tramitacao(p) };
+};
+
+const item = p => {
+  const marcas = [p.sigla_partido_autor, p.pauta_comissao ? 'pauta em comissão' : null,
+                  duvidoso(p) ? 'tema a confirmar' : null].filter(Boolean).join(' · ');
+  return `<a href="${esc(tramitacao(p))}">${esc(p.proposicao)}</a>${marcas ? ' · ' + esc(marcas) : ''}\n` +
+         esc(corta(enxuga(p.resumo_executivo_ia || p.ementa), 150));
+};
+
+const resumo = lista => {
+  const temas = new Map();
+  for (const p of lista) {
+    if (!temas.has(tema(p))) temas.set(tema(p), []);
+    temas.get(tema(p)).push(p);
+  }
+  // cada parte guarda blocos completos, para nenhum <blockquote> ficar aberto na quebra
+  const partes = [];
+  const render = b => `\n\n<b>${esc(b.tema)}</b> (${b.total})\n<blockquote expandable>${b.linhas.join('\n\n')}</blockquote>`;
+  const tamanho = parte => parte.blocos.reduce((n, b) => n + render(b).length, 0);
+  for (const [nome, itens] of [...temas].sort((a, b) => b[1].length - a[1].length)) {
+    let atual = null;
+    for (const p of itens) {
+      const linha = item(p);
+      let parte = partes[partes.length - 1];
+      if (!parte || tamanho(parte) + linha.length + nome.length + 80 > LIMITE) {
+        parte = { blocos: [], ids: [] };
+        partes.push(parte);
+        atual = null;
+      }
+      if (!atual) {
+        atual = { tema: nome, total: itens.length, linhas: [] };
+        parte.blocos.push(atual);
+      }
+      atual.linhas.push(linha);
+      parte.ids.push(p.id_proposicao);
+    }
+  }
+  const total = lista.length === 1 ? '1 proposição' : lista.length + ' proposições';
+  return partes.map((parte, k) => ({
+    tipo: 'resumo', ids: parte.ids.join(';'),
+    texto: `<b>Para acompanhar · ${dia(new Date())}</b>\n${total}` +
+           (partes.length > 1 ? ` · parte ${k + 1} de ${partes.length}` : '') + parte.blocos.map(render).join(''),
+  }));
+};
+
+const props = $input.all().map(i => i.json);
+const urgente = p => p.nivel_criticidade === 'ALTO' || p.em_urgencia;
+return [...props.filter(urgente).map(card), ...resumo(props.filter(p => !urgente(p)))].map(json => ({ json }));"""
 
 JS_DIGEST = r"""const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const vol = $('Volume por tema').all().map(i => i.json);
@@ -78,17 +163,48 @@ def pg(name, pos, query, once=True, replacement=None, node_id=None):
     return n
 
 
+def telegram(name, pos, node_id, botoes=False, foto=False):
+    extra = {"parse_mode": "HTML", "appendAttribution": False}
+    p = {"chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM"}
+    if foto:
+        p.update(operation="sendPhoto", file="={{ $json.url_foto }}")
+        extra["caption"] = "={{ $json.texto }}"
+    else:
+        p["text"] = "={{ $json.texto }}"
+        extra["disable_web_page_preview"] = True
+    p["additionalFields"] = extra
+    if botoes:
+        links = (("Inteiro teor", "={{ $json.url_texto }}"), ("Tramitação", "={{ $json.url_tramitacao }}"))
+        p["replyMarkup"] = "inlineKeyboard"
+        p["inlineKeyboard"] = {"rows": [{"row": {"buttons": [{"text": t, "additionalFields": {"url": u}} for t, u in links]}}]}
+    n = {"parameters": p, "id": node_id, "name": name, "type": "n8n-nodes-base.telegram", "typeVersion": 1.2, "position": pos,
+         "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}}
+    if foto:  # se o Telegram recusar a foto, o item segue pela saida de erro e vai como card de texto
+        n["onError"] = "continueErrorOutput"
+    return n
+
+
+def se(name, pos, node_id, esquerda, operador, direita=""):
+    return {"parameters": {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
+                                          "conditions": [{"id": node_id + "-c", "leftValue": esquerda, "rightValue": direita,
+                                                          "operator": operador}],
+                                          "combinator": "and"}, "options": {}},
+            "id": node_id, "name": name, "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": pos}
+
+
 nodes = [
     # ---------- Fluxo 1: alerta diario 06h00 (a ingestao roda fora do n8n: ver README) ----------
     {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 6 * * *"}]}},
      "id": "f1-trigger", "name": "Diario 06h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
     pg("Proposicoes novas criticas", [480, 0], Q_ALERTAS, once=True, node_id="f1-query"),
     {"parameters": {"jsCode": JS_CARD}, "id": "f1-card", "name": "Montar card", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [720, 0]},
-    {"parameters": {"chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM", "text": "={{ $json.texto }}",
-                    "additionalFields": {"parse_mode": "HTML", "disable_web_page_preview": True, "appendAttribution": False}},
-     "id": "f1-telegram", "name": "Enviar card Telegram", "type": "n8n-nodes-base.telegram", "typeVersion": 1.2, "position": [960, 0],
-     "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}},
-    pg("Marcar como alertada", [1200, 0], Q_MARCAR, once=False, replacement="={{ $('Montar card').item.json.id_proposicao }}", node_id="f1-mark"),
+    se("Card individual?", [960, 0], "f1-if", "={{ $json.tipo }}", {"type": "string", "operation": "equals"}, "card"),
+    se("Tem foto?", [1200, -100], "f1-if-foto", "={{ $json.url_foto }}",
+       {"type": "string", "operation": "notEmpty", "singleValue": True}),
+    telegram("Enviar foto Telegram", [1440, -200], "f1-telegram-foto", botoes=True, foto=True),
+    telegram("Enviar card Telegram", [1680, -60], "f1-telegram", botoes=True),
+    telegram("Enviar resumo Telegram", [1440, 140], "f1-telegram-resumo"),
+    pg("Marcar como alertada", [1920, 0], Q_MARCAR, once=False, replacement="={{ $('Montar card').item.json.ids }}", node_id="f1-mark"),
     # ---------- Fluxo 2: digest semanal sexta 17h00 ----------
     {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 17 * * 5"}]}},
      "id": "f2-trigger", "name": "Sexta 17h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 400]},
@@ -112,11 +228,20 @@ def link(a, b):
 
 connections = {}
 for a, b in [("Diario 06h00", "Proposicoes novas criticas"),
-             ("Proposicoes novas criticas", "Montar card"), ("Montar card", "Enviar card Telegram"),
-             ("Enviar card Telegram", "Marcar como alertada"),
+             ("Proposicoes novas criticas", "Montar card"), ("Montar card", "Card individual?"),
+             ("Enviar card Telegram", "Marcar como alertada"), ("Enviar resumo Telegram", "Marcar como alertada"),
              ("Sexta 17h00", "Volume por tema"), ("Volume por tema", "Top 5 criticas"), ("Top 5 criticas", "Partido mais ativo"),
              ("Partido mais ativo", "Montar HTML"), ("Montar HTML", "Enviar e-mail executivo")]:
     connections.update(link(a, b))
+
+
+def saidas(origem, *destinos):
+    connections[origem] = {"main": [[{"node": n, "type": "main", "index": 0}] for n in destinos]}
+
+
+saidas("Card individual?", "Tem foto?", "Enviar resumo Telegram")  # verdadeiro, falso
+saidas("Tem foto?", "Enviar foto Telegram", "Enviar card Telegram")  # verdadeiro, falso
+saidas("Enviar foto Telegram", "Marcar como alertada", "Enviar card Telegram")  # sucesso, erro
 
 wf = {"name": "Radar Legislativo - Bussola Publica", "nodes": nodes, "connections": connections,
       "active": False, "settings": {"executionOrder": "v1", "timezone": "America/Sao_Paulo"}, "pinData": {}, "tags": []}
