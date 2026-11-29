@@ -46,7 +46,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nreturn $input.all().map(i => {\n  const p = i.json;\n  const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';\n  const extra = [p.em_urgencia ? 'URGÊNCIA (' + esc(p.regime) + ')' : null, p.pauta_comissao ? 'PAUTA EM COMISSÃO' : null].filter(Boolean).join(' · ');\n  const tema = p.tema_ia ? `${esc(p.tema_ia)} (score ${Number(p.score_similaridade).toFixed(2)})` : 'não classificado (IA desligada)';\n  const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';\n  const resumo = p.resumo_executivo_ia ? `\\n\\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';\n  const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\\n<b>Tema:</b> ${tema}${extra ? '\\n<b>Sinais:</b> ' + extra : ''}` +\n    `${p.sigla_partido_autor ? '\\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\\n\\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}\\n\\n` +\n    `<a href=\"${esc(p.url_inteiro_teor)}\">Inteiro teor (Câmara)</a>`;\n  return { json: { id_proposicao: p.id_proposicao, texto } };\n});"
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nreturn $input.all().map(i => {\n  const p = i.json;\n  const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';\n  const urg = !p.em_urgencia ? null : (/urg/i.test(p.regime ?? '') ? esc(p.regime) : 'Urgência' + (p.regime ? ' — ' + esc(p.regime) : ''));\n  const extra = [urg, p.pauta_comissao ? 'Pauta em comissão' : null].filter(Boolean).join(' · ');\n  const tema = p.tema_ia ? esc(p.tema_ia) : 'não classificado (IA desligada)';\n  const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';\n  const resumo = p.resumo_executivo_ia ? `\\n\\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';\n  const impacto = p.impacto_setorial ? `\\n\\n<b>Quem é afetado:</b> ${esc(p.impacto_setorial)}` : '';\n  const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\\n<b>Tema:</b> ${tema}${extra ? '\\n<b>Sinais:</b> ' + extra : ''}` +\n    `${p.sigla_partido_autor ? '\\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\\n\\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}${impacto}\\n\\n` +\n    `<a href=\"${esc(p.url_inteiro_teor)}\">Inteiro teor (Câmara)</a>`;\n  return { json: { id_proposicao: p.id_proposicao, texto } };\n});"
       },
       "id": "f1-card",
       "name": "Montar card",
@@ -63,7 +63,8 @@
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "parse_mode": "HTML",
-          "disable_web_page_preview": true
+          "disable_web_page_preview": true,
+          "appendAttribution": false
         }
       },
       "id": "f1-telegram",

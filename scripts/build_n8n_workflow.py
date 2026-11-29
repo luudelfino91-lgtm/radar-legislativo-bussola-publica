@@ -38,12 +38,14 @@ JS_CARD = r"""const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</
 return $input.all().map(i => {
   const p = i.json;
   const flag = (p.nivel_criticidade === 'ALTO' || p.em_urgencia) ? '🔴' : '🟠';
-  const extra = [p.em_urgencia ? 'URGÊNCIA (' + esc(p.regime) + ')' : null, p.pauta_comissao ? 'PAUTA EM COMISSÃO' : null].filter(Boolean).join(' · ');
-  const tema = p.tema_ia ? `${esc(p.tema_ia)} (score ${Number(p.score_similaridade).toFixed(2)})` : 'não classificado (IA desligada)';
+  const urg = !p.em_urgencia ? null : (/urg/i.test(p.regime ?? '') ? esc(p.regime) : 'Urgência' + (p.regime ? ' — ' + esc(p.regime) : ''));
+  const extra = [urg, p.pauta_comissao ? 'Pauta em comissão' : null].filter(Boolean).join(' · ');
+  const tema = p.tema_ia ? esc(p.tema_ia) : 'não classificado (IA desligada)';
   const crit = p.nivel_criticidade ? ` — criticidade <b>${esc(p.nivel_criticidade)}</b>` : '';
   const resumo = p.resumo_executivo_ia ? `\n\n<b>Resumo:</b> ${esc(p.resumo_executivo_ia)}` : '';
+  const impacto = p.impacto_setorial ? `\n\n<b>Quem é afetado:</b> ${esc(p.impacto_setorial)}` : '';
   const texto = `${flag} <b>${esc(p.proposicao)}</b>${crit}\n<b>Tema:</b> ${tema}${extra ? '\n<b>Sinais:</b> ' + extra : ''}` +
-    `${p.sigla_partido_autor ? '\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\n\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}\n\n` +
+    `${p.sigla_partido_autor ? '\n<b>Partido do autor:</b> ' + esc(p.sigla_partido_autor) : ''}\n\n<b>Ementa:</b> ${esc(p.ementa)}${resumo}${impacto}\n\n` +
     `<a href="${esc(p.url_inteiro_teor)}">Inteiro teor (Câmara)</a>`;
   return { json: { id_proposicao: p.id_proposicao, texto } };
 });"""
@@ -83,7 +85,7 @@ nodes = [
     pg("Proposicoes novas criticas", [480, 0], Q_ALERTAS, once=True, node_id="f1-query"),
     {"parameters": {"jsCode": JS_CARD}, "id": "f1-card", "name": "Montar card", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [720, 0]},
     {"parameters": {"chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM", "text": "={{ $json.texto }}",
-                    "additionalFields": {"parse_mode": "HTML", "disable_web_page_preview": True}},
+                    "additionalFields": {"parse_mode": "HTML", "disable_web_page_preview": True, "appendAttribution": False}},
      "id": "f1-telegram", "name": "Enviar card Telegram", "type": "n8n-nodes-base.telegram", "typeVersion": 1.2, "position": [960, 0],
      "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}},
     pg("Marcar como alertada", [1200, 0], Q_MARCAR, once=False, replacement="={{ $('Montar card').item.json.id_proposicao }}", node_id="f1-mark"),
