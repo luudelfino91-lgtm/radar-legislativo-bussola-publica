@@ -2,6 +2,8 @@
 
 Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgvector) → IA (tema, resumo, criticidade) → alertas e digest via n8n.
 
+**Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
+
 > **Status honesto (20/11/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#10-limitações-conhecidas-e-próximos-passos). Nenhum número deste documento foi inventado; o resumo de checagem contra o enunciado está em [`docs/checklist_entrega.md`](docs/checklist_entrega.md) e o plano de fechamento em [`docs/plano_fechamento.md`](docs/plano_fechamento.md).
 
 ## 1. Problema e visão executiva
@@ -173,6 +175,8 @@ O print do banco é a saída de consultas SQL reais renderizada em imagem (`scri
 Projeto em `powerbi/` (formato PBIP, arquivos de texto): 10 tabelas, 8 relacionamentos e 11 medidas, em estrela, sem a coluna `embedding`. Conexão pelo usuário somente leitura; nenhuma credencial é gravada nos arquivos. ![modelo](docs/prints_evidencias/powerbi_modelo.jpg)
 
 ### 8.0.2 Painel do Power BI (8 páginas, identidade Lucas Delfino)
+**Link público:** [abrir o painel no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9).
+
 Relatório PBIR gerado por `scripts/build_pbip_report.py` (tema `LucasDelfino.json`, páginas 1280×720 com ajuste à tela; fonte Poppins; no Power BI Service ela só aparece se instalada em quem abre). Tabelas extras do modelo vêm de `scripts/build_pbip_extras.py`.
 
 | Página | O que mostra |
@@ -227,7 +231,7 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) painel do Power BI sem publicação (Microsoft login do responsável) — ver 8.0.2.
+**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) painel do Power BI já publicado na web (link em 8.0.2).
 
 **Qualidade da IA (decisões e limites)**
 - **Critérios de criticidade:** o prompt define ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho ou fase inicial; BAIXO = simbólico. Regra determinística por cima: urgência/pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO. Resultado: ALTO 6 · MEDIO ~180 · BAIXO ~75 em 291; o LLM é conservador. **Calibrar exige decisão do negócio.**
@@ -244,7 +248,7 @@ Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_
 - Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
 - Sem manifesto/hash do Bronze e sem observabilidade além de `pipeline_runs`, logs e o [relatório de execução](docs/relatorio_execucao.md).
 
-**Próximos passos:** publicação do painel; amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; n8n em servidor; outbox de alertas e SCD2 como evolução; relatores, tramitação histórica e Senado.
+**Próximos passos:** amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; n8n em servidor; outbox de alertas e SCD2 como evolução; relatores, tramitação histórica e Senado.
 
 ## 11. Segurança
 `.env` e `data/raw/` são ignorados pelo git; `.env.example` só tem nomes de variáveis; as chaves vivem no `.env` local e em *Secrets* do GitHub. Usuário de leitura do banco com privilégio só de `SELECT`. **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: nenhum achado na última execução (20/11/2026).
