@@ -229,7 +229,7 @@ A seleção do que é alertado não mudou; mudou a forma de entrega:
 - Tema com similaridade abaixo de 0,35 aparece como *a confirmar* (só no texto; a classificação no banco não muda).
 - A consulta leva até 100 itens por execução (antes 20).
 
-⚠️ Os prints e o exemplo de card das seções 8 e 9 são do **formato anterior**. O novo formato foi validado com a consulta no Supabase (somente leitura) e com a execução do fluxo em um n8n descartável contra um Telegram **falso**; **ainda não foi enviado ao Telegram real**, então falta conferir a aparência e se o Telegram baixa a foto do site da Câmara. Para ativar: reimporte `workflows/n8n_radar_legislativo.json`, selecione as credenciais, preencha o chat ID nos **três** nós do Telegram e publique (desative o workflow antigo para não duplicar).
+⚠️ Os prints e o exemplo de card das seções 8 e 9 são do **formato anterior**. O novo formato foi enviado ao Telegram real em 29/11/2026 com uma amostra (um card com foto e um resumo com 4 itens), e o Telegram aceitou as duas mensagens. O caminho de reserva sem foto só foi testado contra um Telegram falso. Para ativar em outro n8n: reimporte `workflows/n8n_radar_legislativo.json`, selecione as credenciais, preencha o chat ID nos **três** nós do Telegram e publique (desative o workflow antigo para não duplicar).
 
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
