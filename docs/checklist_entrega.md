@@ -21,12 +21,12 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
 | README com prints do resultado | ✅ | Banco, n8n, alerta no Telegram (formato atual) e 8 páginas do Power BI |
-| Painel (extra) | ⚠️ | Layout novo e dados atuais (385 proposições) no Power BI Desktop; o link público ainda mostra a versão antiga (291) até republicar |
+| Painel (extra) | ✅ | Link público conferido em 30/11: 8 páginas, layout novo e dados até 30/11 (395 proposições) |
 
 ## Avaliação (5 dimensões)
 | Dimensão | Situação |
 |---|---|
-| Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 27 testes passando |
+| Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 30 testes passando |
 | Modelagem | ✅ estrela com PKs/FKs/índices e views analíticas |
 | IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (265 de 385) e o limiar de relevância é permissivo |
 | Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. ⚠️ n8n roda no PC (sem PC e Docker ligados, nada é enviado); o cron do GitHub atrasa horas; o disparo do digest de sexta pelo agendamento não foi confirmado |
@@ -49,6 +49,5 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 ## Pendências para entregar
 1. Convidar o avaliador (o repositório continua privado, por decisão do responsável).
 2. Entregar a senha do usuário de leitura por canal privado.
-3. Republicar o painel (login Microsoft do responsável).
 
 Opcionais: n8n em servidor permanente; amostra rotulada à mão para calibrar tema e criticidade.

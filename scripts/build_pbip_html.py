@@ -221,7 +221,7 @@ def kpis_ficha():
     posicao = (f"CALCULATE ( COUNTROWS ( {ATV} ), ALL ( {ATV} ), ALL ( {DEP} ), {ATV}[proposicoes_autoria] > _autoria ) + 1")
     ordem = (f'IF ( HASONEVALUE ( {DEP}[nome] ) && _autoria > 0, {posicao} & "º em autoria", "no período" )')
     cards = [cartao("Proposições de autoria", num("_autoria"), ordem, tam=26, tam_rotulo=11),
-             cartao("Votos nominais", num("[Votos registrados]"), s("na legislatura"), tam=26, tam_rotulo=11),
+             cartao("Votos nominais", num("[Votos do deputado]"), s("na legislatura"), tam=26, tam_rotulo=11),
              cartao("Fidelidade ao partido", f'{dec("[Fidelidade ao partido]", "0.0")} & "%"', s("com orientação"), ROXO_P, 26, 11),
              cartao("Alinhamento ao Governo", f'{dec("[Governismo (deputado)]", "0.0")} & "%"', s("com orientação"), ROXO_P, 26, 11),
              cartao("Cota parlamentar (CEAP)", reais("[Gasto CEAP auditado]"), 'FORMAT ( [Documentos CEAP] + 0, "#,0", "pt-BR" ) & " doc."', tam=24, tam_rotulo=11)]

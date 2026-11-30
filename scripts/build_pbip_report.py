@@ -319,8 +319,10 @@ TOTAL_DICA = [(F, "Total proposicoes", "Proposições"), (F, "Proposicoes ALTO",
 
 
 def temas_empilhado(titulo, sub):
-    return barras("barChart", (TEMA, "nome"), [(MP, "Qtd demais", "Demais", ROXO), (MV, "Qtd ALTO", "Criticidade ALTO", VERM)], titulo, sub,
-                  dicas=TOTAL_DICA, ordem=(meas(F, "Total proposicoes"), "Descending"), margem=42, cor_rotulo="#FFFFFF")
+    visual = barras("barChart", (TEMA, "nome"), [(MP, "Qtd demais", "Demais", ROXO), (MV, "Qtd ALTO", "Criticidade ALTO", VERM)], titulo, sub,
+                    dicas=TOTAL_DICA, ordem=(meas(F, "Total proposicoes"), "Descending"), margem=42, totais=True)
+    visual["objects"]["labels"] = [{"properties": {"show": lit(False)}}]  # so o total: o rotulo do segmento parecia o total do tema
+    return visual
 
 
 def pagina_radar():
