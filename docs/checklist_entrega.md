@@ -20,8 +20,8 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_execucao_ok.jpg` (fluxo anterior ao novo formato do alerta) |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
-| README com prints do resultado | ⚠️ | Banco, n8n e 8 páginas do Power BI. O print do card no Telegram mostra o **formato anterior** |
-| Painel (extra) | ✅/⚠️ | Publicado na web (link no README); falta conferir se a versão publicada é a última |
+| README com prints do resultado | ✅ | Banco, n8n, alerta no Telegram (formato atual) e 8 páginas do Power BI |
+| Painel (extra) | ⚠️ | Publicado na web; as 8 páginas abriram em 30/11, mas os dados são de uma carga antiga (291 proposições; o banco tem 385) |
 
 ## Avaliação (5 dimensões)
 | Dimensão | Situação |
@@ -43,13 +43,12 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 - Salvar o JSON bruto antes de transformar → ✅. Começar com 7 dias → ✅.
 - Testar IA com 10 antes de escalar → ✅ (custo medido). Evitar "teatro de IA" → ✅ (tema/criticidade decidem o alerta).
 - Nunca subir chave no GitHub → ✅ varredura de 30/11 sem achados (árvore e histórico).
-- README com prints e diagrama → ✅ (ressalva do print do card acima).
+- README com prints e diagrama → ✅.
 - O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n consulta/notifica e a ingestão roda fora (a imagem do n8n não tem Python). O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregue: alerta Telegram + digest.
 
 ## Pendências para entregar
-1. Acesso do avaliador ao repositório (público ou convite).
+1. Convidar o avaliador (o repositório continua privado, por decisão do responsável).
 2. Entregar a senha do usuário de leitura por canal privado.
-3. Trocar o print do card do Telegram (README e slide 4) pelo formato novo.
-4. Conferir o painel público em janela anônima (8 páginas).
+3. Atualizar os dados do painel público e o texto da página Sobre (cita 05h30 e a contagem antiga de votos).
 
 Opcionais: n8n em servidor permanente; amostra rotulada à mão para calibrar tema e criticidade.

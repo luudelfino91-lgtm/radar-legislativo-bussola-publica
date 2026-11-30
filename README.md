@@ -165,11 +165,11 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 - ✅ **Plumbing da IA e do n8n com cliente SIMULADO** (`scripts/demo_mock_ai.py`, banco `radar_mock` separado): o `UPDATE` de enriquecimento, as 5 consultas SQL do n8n e o JS dos nós *Code* rodaram com sucesso; amostras em `docs/prints_evidencias/SIMULADO_*`. **Esses temas/criticidades/resumos são fictícios (mock determinístico) e não representam o modelo real.**
 
 ### 8.0 Prints da execução real
-| Banco (consultas reais no Supabase) | Execução verde no n8n | Card no Telegram (formato anterior, ver 8.6) |
+| Banco (consultas reais no Supabase) | Execução verde no n8n | Alerta no Telegram (ver 8.6) |
 |---|---|---|
-| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_execucao_ok.jpg) | ![telegram](docs/prints_evidencias/card_telegram_n8n_real.jpg) |
+| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_execucao_ok.jpg) | ![telegram](docs/prints_evidencias/card_telegram_novo_formato.jpg) |
 
-O print do banco é a saída de consultas SQL reais renderizada em imagem (`scripts/render_banco_print.py`); o do n8n mostra a cadeia completa (consulta → card → Telegram → marcar alertado) com 1 item em cada passo, e o banco confirma o `alertado_em` gravado pelo fluxo.
+O print do banco é a saída de consultas SQL reais renderizada em imagem (`scripts/render_banco_print.py`); o do n8n mostra a cadeia completa (consulta → card → Telegram → marcar alertado) com 1 item em cada passo, numa execução anterior ao novo formato, e o banco confirma o `alertado_em` gravado pelo fluxo. O print do Telegram é do formato atual (envio de teste de 29/11, que não marca o banco).
 
 ### 8.0.1 Modelo do Power BI (carregado do Supabase)
 Projeto em `powerbi/` (formato PBIP, arquivos de texto): 10 tabelas, 8 relacionamentos e 11 medidas, em estrela, sem a coluna `embedding`. Conexão pelo usuário somente leitura; nenhuma credencial é gravada nos arquivos. ![modelo](docs/prints_evidencias/powerbi_modelo.jpg)
@@ -229,7 +229,7 @@ A seleção do que é alertado não mudou; mudou a forma de entrega:
 - Tema com similaridade abaixo de 0,35 aparece como *a confirmar* (só no texto; a classificação no banco não muda).
 - A consulta leva até 100 itens por execução (antes 20).
 
-⚠️ Os prints e o exemplo de card das seções 8 e 9 são do **formato anterior**. O novo formato foi enviado ao Telegram real em 29/11/2026 com uma amostra (um card com foto e um resumo com 4 itens), e o Telegram aceitou as duas mensagens. O caminho de reserva sem foto só foi testado contra um Telegram falso. Para ativar em outro n8n: reimporte `workflows/n8n_radar_legislativo.json`, selecione as credenciais, preencha o chat ID nos **três** nós do Telegram e publique (desative o workflow antigo para não duplicar).
+O print do n8n e o exemplo de card citado na seção 9 são do **formato anterior**. O novo formato foi enviado ao Telegram real em 29/11/2026 com uma amostra (um card com foto e um resumo com 4 itens), e o Telegram aceitou as duas mensagens. O caminho de reserva sem foto só foi testado contra um Telegram falso. Para ativar em outro n8n: reimporte `workflows/n8n_radar_legislativo.json`, selecione as credenciais, preencha o chat ID nos **três** nós do Telegram e publique (desative o workflow antigo para não duplicar).
 
 ## 9. Critérios de aceite — situação
 | Critério | Situação |
@@ -242,7 +242,7 @@ A seleção do que é alertado não mudou; mudou a forma de entrega:
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam) e o print do card do Telegram no formato atual. O painel do Power BI já está publicado na web (link em 8.0.2).
+**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** repositório público ou convite ao avaliador (hoje **privado**, por decisão do responsável), entrega da senha do usuário de leitura ao avaliador (canal privado), n8n em servidor permanente (hoje roda no Docker do PC; sem o PC ligado os gatilhos de 6h e sexta 17h não disparam). O painel do Power BI já está publicado na web (link em 8.0.2).
 
 **Qualidade da IA (decisões e limites)**
 - **Critérios de criticidade:** o prompt define ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho ou fase inicial; BAIXO = simbólico. Regra determinística por cima: urgência/pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO. Resultado em 30/11/2026: ALTO 6 · MEDIO 265 · BAIXO 114 em 385; o LLM é conservador. **Calibrar exige decisão do negócio.**

@@ -83,10 +83,10 @@ slide("3. Arquitetura", [
 PR = DOCS / "prints_evidencias"
 slide("4. Demonstração com resultados reais", [
     "Dados reais no Supabase (30/11/2026): 385 proposições (16/10 a 27/11), 644 deputados, 8.597 votações e 460.821 votos nominais, 14.819 despesas CEAP e 12.050 orientações de bancada.",
-    "IA ligada ao negócio: tema e criticidade decidem o alerta; card com foto do autor para ALTO ou urgência e resumo por tema para as demais (o print é do formato anterior).",
+    "IA ligada ao negócio: tema e criticidade decidem o alerta; card com foto do autor para ALTO ou urgência e resumo por tema para as demais.",
     "Automação: n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado; ingestão diária no GitHub Actions; reexecução não duplica.",
-], notes="Prints reais em docs/prints_evidencias/: consultas ao banco, execução verde no n8n e card recebido no Telegram.",
-    images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.1), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_n8n_real.jpg", 10.65, 4.45, 2.35)])
+], notes="Prints reais em docs/prints_evidencias/: consultas ao banco, execução verde no n8n e mensagens recebidas no Telegram (formato atual).",
+    images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.1), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_novo_formato.jpg", 11.0, 4.0, 1.9)])
 slide("5. ROI (premissas declaradas, sem números inventados)", [
     "Premissa A (dada pelo CEO): 2 analistas dedicados ao relatório semanal manual. O custo deles não foi informado: preencher com o valor real.",
     "Premissa B (medida): custo de IA de US$ 0,036 para classificar e resumir 291 proposições, cerca de US$ 0,13 por 1.000. Reexecutar sem novidades custa zero.",
