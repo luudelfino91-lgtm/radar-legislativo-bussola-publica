@@ -64,6 +64,14 @@ def dim_deputados(rows, votos_rows=()):
     return df.reindex(columns=cols).drop_duplicates("id_deputado", keep="first").reset_index(drop=True)
 
 
+def sinais_tramitacao(regime, descricao_tramitacao, orgao):
+    """(em_urgencia, pauta_comissao) a partir do status atual. Usada na carga e na reconsulta diaria.
+    Pauta em comissao: tramitacao atual menciona 'pauta' num orgao que nao seja MESA/PLEN/CN (despacho NAO entra: MPV traz "Sobrestar Pauta")."""
+    urgencia = "urg" in (regime or "").lower()
+    pauta = "pauta" in (descricao_tramitacao or "").lower() and (orgao or "") not in ("PLEN", "MESA", "CN")
+    return urgencia, pauta
+
+
 def fact_proposicoes(detalhes, autores, deps_df, window):
     """Uma linha por proposicao (chave natural = id). Datas fora da janela sao descartadas e logadas."""
     df = _norm(detalhes)
@@ -81,12 +89,10 @@ def fact_proposicoes(detalhes, autores, deps_df, window):
     for c in ["ementa", "keywords", "statusProposicao_despacho", "statusProposicao_regime",
               "statusProposicao_descricaoTramitacao", "statusProposicao_apreciacao"]:
         df[c] = df[c].map(clean_text)
-    reg = df["statusProposicao_regime"].fillna("")
-    df["em_urgencia"] = reg.str.contains("Urg", case=False)
-    # pauta em comissao: tramitacao atual menciona 'pauta' num orgao que nao seja MESA/PLEN/CN (despacho NAO entra: MPV traz "Sobrestar Pauta")
-    txt = df["statusProposicao_descricaoTramitacao"].fillna("").str.lower()
-    org = df["statusProposicao_siglaOrgao"].fillna("")
-    df["pauta_comissao"] = txt.str.contains("pauta") & ~org.isin(["PLEN", "MESA", "CN"])
+    sinais = [sinais_tramitacao(*(x if isinstance(x, str) else None for x in linha)) for linha in
+              zip(df["statusProposicao_regime"], df["statusProposicao_descricaoTramitacao"], df["statusProposicao_siglaOrgao"])]
+    df["em_urgencia"] = [u for u, _ in sinais]
+    df["pauta_comissao"] = [p for _, p in sinais]
     aut = _norm(autores)
     df["id_deputado_autor"], df["sigla_partido_autor"] = None, None
     if not aut.empty:

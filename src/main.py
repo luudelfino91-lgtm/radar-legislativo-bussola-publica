@@ -4,14 +4,14 @@ Exemplos:
   python -m src.main --days 7                      # pipeline sem IA se nao houver OPENAI_API_KEY
   python -m src.main --days 7 --sample 10          # dry-run de IA em 10 proposicoes + relatorio de custo
   python -m src.main --days 30                     # producao (lote completo)
-  python -m src.main --days 2 --despesas-n 0       # rotina diaria (GitHub Actions)
+  python -m src.main --days 2 --despesas-n 513 --despesas-meses 4   # rotina diaria (GitHub Actions)
 """
 import argparse
 import logging
 import sys
 from datetime import datetime, timezone
 
-from src import ai_enrichment, config, extract, load, transform
+from src import ai_enrichment, config, extract, load, refresh, transform
 
 log = logging.getLogger("main")
 
@@ -20,7 +20,7 @@ def run(a) -> int:
     started = datetime.now(timezone.utc)
     engine = None
     try:
-        raw = extract.run(a.days, a.despesas_n, votos_days=a.votos_days)
+        raw = extract.run(a.days, a.despesas_n, votos_days=a.votos_days, despesas_meses=a.despesas_meses)
         data = transform.run(raw)
         for k, v in data.items():
             log.info("transform %-24s %6d linhas", k, len(v))
@@ -34,6 +34,8 @@ def run(a) -> int:
         engine = load.get_engine()
         load.apply_schema(engine)
         load.load_all(engine, data)
+        if a.status_days:  # depois da carga: o status da API prevalece sobre o bruto em cache
+            refresh.refresh_status(engine, a.status_days)
 
         if a.no_ai or a.sample == 0:
             log.info("IA ignorada (--no-ai)")
@@ -48,6 +50,7 @@ def run(a) -> int:
             print("\n=== RELATORIO DE CUSTO DE IA ===\n" + tracker.report((1000, n + pend)))
             if a.sample:
                 print(f"(dry-run com --sample {a.sample}; faltam {pend} proposicoes. Revise o custo e rode sem --sample.)")
+        refresh.reapply_floor(engine)
         counts = load.table_counts(engine)
         load.log_run(engine, started, "OK", a.days, "; ".join(f"{t}={n}" for t, n in counts.items()))
         print("\n=== LINHAS POR TABELA ===")
@@ -69,6 +72,8 @@ def main(argv=None):
     ap.add_argument("--sample", type=int, default=None, help="enriquece com IA apenas N proposicoes e imprime custo/projecao")
     ap.add_argument("--despesas-n", type=int, default=50, help="quantos deputados terao CEAP extraida (513 = todos; 0 = nenhum)")
     ap.add_argument("--votos-days", type=int, default=None, help="janela maior (em dias) so para votacoes/votos/orientacoes; acima de 89 dias e fatiada em janelas de 3 meses")
+    ap.add_argument("--despesas-meses", type=int, default=None, help="CEAP: mes atual e os N-1 anteriores (padrao: meses da janela + o anterior)")
+    ap.add_argument("--status-days", type=int, default=180, help="reconsulta o status das proposicoes apresentadas nos ultimos N dias (0 = nao)")
     ap.add_argument("--no-ai", action="store_true", help="pula a etapa de IA")
     ap.add_argument("--estimate-only", action="store_true", help="so estima custo de IA offline (sem chamar a API)")
     a = ap.parse_args(argv)

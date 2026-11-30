@@ -12,12 +12,12 @@ on:
         default: "2"
       despesas_n:
         description: "Deputados com CEAP (0 = nenhum, 513 = todos)"
-        default: "0"
+        default: "513"
 
 jobs:
   ingestao:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -31,4 +31,4 @@ jobs:
       - name: Testes
         run: python -m pytest -q
       - name: Pipeline incremental
-        run: python -m src.main --days "${{ github.event.inputs.days || '2' }}" --despesas-n "${{ github.event.inputs.despesas_n || '0' }}" --votos-days 7
+        run: python -m src.main --days "${{ github.event.inputs.days || '2' }}" --despesas-n "${{ github.event.inputs.despesas_n || '513' }}" --despesas-meses 4 --votos-days 7

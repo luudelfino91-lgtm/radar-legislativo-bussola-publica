@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from src import ai_enrichment as ai
-from src import extract, load, transform
+from src import extract, load, refresh, transform
 
 FX = Path(__file__).parent / "fixtures"
 
@@ -282,3 +282,50 @@ def test_dim_deputados_nao_duplica_suplente_que_votou():
              {"deputado_": {"id": 2, "nome": "B", "siglaPartido": "Y", "uriPartido": "u/6", "siglaUf": "RJ", "idLegislatura": 57}},
              {"deputado_": {"id": 2, "nome": "B", "siglaPartido": "Y", "uriPartido": "u/6", "siglaUf": "RJ", "idLegislatura": 57}}]
     assert sorted(transform.dim_deputados(deps, votos)["id_deputado"]) == [1, 2]
+
+
+# ---------- reconsulta de status e meses da CEAP ----------
+def test_meses_despesas_padrao_e_ampliado():
+    from datetime import date
+    assert extract.meses_despesas(date(2026, 11, 28), date(2026, 11, 30)) == [(2026, 10), (2026, 11)]
+    assert extract.meses_despesas(date(2027, 1, 30), date(2027, 2, 1), 4) == [(2026, 11), (2026, 12), (2027, 1), (2027, 2)]
+
+
+class StatusSession:
+    def __init__(self, status, falha=False):
+        self.status, self.falha = status, falha
+
+    def get(self, url, timeout=None):
+        return FakeResp({"dados": {"statusProposicao": self.status}}, 500 if self.falha else 200)
+
+
+@pytest.fixture
+def eng_props():
+    e = create_engine("sqlite://")
+    with e.begin() as c:
+        c.exec_driver_sql("CREATE TABLE fact_proposicoes (id_proposicao INTEGER PRIMARY KEY, data_apresentacao TIMESTAMP, regime TEXT, "
+                          "apreciacao TEXT, sigla_orgao_status TEXT, descricao_tramitacao TEXT, despacho TEXT, data_status TIMESTAMP, "
+                          "em_urgencia BOOLEAN, pauta_comissao BOOLEAN, id_tema INTEGER, nivel_criticidade TEXT)")
+        c.exec_driver_sql("CREATE TABLE dim_temas_oficiais (id_tema INTEGER PRIMARY KEY, critico BOOLEAN)")
+        c.exec_driver_sql("INSERT INTO dim_temas_oficiais VALUES (1, 1), (2, 0)")
+        c.exec_driver_sql("INSERT INTO fact_proposicoes VALUES (10, datetime('now','-10 days'), '.', NULL, 'MESA', 't', NULL, NULL, 0, 0, 1, 'BAIXO'), "
+                          "(11, datetime('now','-400 days'), '.', NULL, 'MESA', 't', NULL, NULL, 0, 0, 2, 'BAIXO')")
+    return e
+
+
+URGENTE = {"regime": "Urgência (Art. 155, RICD)", "siglaOrgao": "MESA", "descricaoTramitacao": "t", "dataHora": "2026-11-25T10:30"}
+
+
+def test_refresh_marca_urgencia_posterior_e_sobe_criticidade(eng_props):
+    s = StatusSession(URGENTE)
+    assert refresh.refresh_status(eng_props, 180, s) == 1  # a de 400 dias fica fora
+    assert refresh.refresh_status(eng_props, 180, s) == 0  # idempotente
+    assert refresh.reapply_floor(eng_props) == 1 and refresh.reapply_floor(eng_props) == 0
+    with eng_props.connect() as c:
+        rows = c.execute(text("SELECT em_urgencia, nivel_criticidade FROM fact_proposicoes ORDER BY id_proposicao")).fetchall()
+    assert [tuple(r) for r in rows] == [(1, "ALTO"), (0, "BAIXO")]
+
+
+def test_refresh_com_api_fora_do_ar_levanta(eng_props):
+    with pytest.raises(RuntimeError):
+        refresh.refresh_status(eng_props, 180, StatusSession(URGENTE, falha=True))

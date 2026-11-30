@@ -10,7 +10,7 @@ SELECT p.id_proposicao,
        p.em_urgencia, p.pauta_comissao, p.regime, p.sigla_orgao_status,
        p.sigla_partido_autor, d.nome AS autor,
        p.ementa, p.resumo_executivo_ia, p.impacto_setorial,
-       p.url_inteiro_teor, p.alertado_em
+       p.url_inteiro_teor, p.alertado_em, p.sinal_detectado_em
 FROM fact_proposicoes p
 LEFT JOIN dim_temas_oficiais t ON t.id_tema = p.id_tema
 LEFT JOIN dim_deputados d ON d.id_deputado = p.id_deputado_autor
