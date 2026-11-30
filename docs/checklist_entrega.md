@@ -21,7 +21,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
 | README com prints do resultado | ✅ | Banco, n8n, alerta no Telegram (formato atual) e 8 páginas do Power BI |
-| Painel (extra) | ⚠️ | Publicado na web; as 8 páginas abriram em 30/11, mas os dados são de uma carga antiga (291 proposições; o banco tem 385) |
+| Painel (extra) | ⚠️ | Layout novo e dados atuais (385 proposições) no Power BI Desktop; o link público ainda mostra a versão antiga (291) até republicar |
 
 ## Avaliação (5 dimensões)
 | Dimensão | Situação |
@@ -49,6 +49,6 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 ## Pendências para entregar
 1. Convidar o avaliador (o repositório continua privado, por decisão do responsável).
 2. Entregar a senha do usuário de leitura por canal privado.
-3. Atualizar os dados do painel público e o texto da página Sobre (cita 05h30 e a contagem antiga de votos).
+3. Republicar o painel (login Microsoft do responsável).
 
 Opcionais: n8n em servidor permanente; amostra rotulada à mão para calibrar tema e criticidade.

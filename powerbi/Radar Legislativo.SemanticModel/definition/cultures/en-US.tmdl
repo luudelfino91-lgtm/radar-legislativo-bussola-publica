@@ -99,7 +99,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Parlamentar": {
+			          "Deputado": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -138,19 +138,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "sigla_uf"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "UF": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "vw_auditoria_ceap_deputados.total_liquido": {
 			      "Definition": {
@@ -162,7 +150,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Gasto na cota": {
+			          "Gasto líquido": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -201,19 +189,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "maior_fornecedor"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Maior fornecedor": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "vw_auditoria_ceap_deputados.pct_concentracao_fornecedor": {
 			      "Definition": {
@@ -225,7 +201,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "% no maior fornecedor": {
+			          "% num fornecedor": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -243,19 +219,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "razao_vs_media"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Razão vs média": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "medidas_visuais.qtd_alto": {
 			      "Definition": {
@@ -267,7 +231,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "ALTO": {
+			          "criticidade ALTO": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -285,19 +249,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "Qtd MEDIO"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "MÉDIO": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "medidas_visuais.qtd_baixo": {
 			      "Definition": {
@@ -306,10 +258,47 @@ cultureInfo en-US
 			          "ConceptualProperty": "Qtd BAIXO"
 			        }
 			      },
+			      "State": "Generated"
+			    },
+			    "medidas_comparador.comp_a": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas comparador",
+			          "ConceptualProperty": "Comp A"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "medidas_comparador.comp_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas comparador",
+			          "ConceptualProperty": "Comp B"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "fact_proposicoes.total_proposicoes": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "Total proposicoes"
+			        }
+			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "BAIXO": {
+			          "Total": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Total proposicoes": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -320,11 +309,242 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "medidas_comparador.comp_a": {
+			    "fact_proposicoes.proposicoes_alto": {
 			      "Definition": {
 			        "Binding": {
-			          "ConceptualEntity": "Medidas comparador",
-			          "ConceptualProperty": "Comp A"
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "Proposicoes ALTO"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ALTO": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_proposicoes.em_urgencia": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "Em urgencia"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Urgência": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_proposicoes.dia_apresentacao": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_proposicoes",
+			          "ConceptualProperty": "dia_apresentacao"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Data": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.qtd_demais": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Qtd demais"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "demais": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.votos_8_maiores": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Votos (8 maiores)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Votos (8 maiores)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.autoria": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Autoria"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Prop.": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.votos_do_deputado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Votos do deputado"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Votos": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.proposicoes_8_maiores": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Proposicoes (8 maiores)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Proposicoes (8 maiores)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.gasto_ceap_6_maiores_tipos": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Gasto CEAP (6 maiores tipos)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Gasto CEAP (6 maiores tipos)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.atencao": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Atencao"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Atenção": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.b_pct_tema": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "B pct tema"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "B pct tema": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.lado_a": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Lado A"
 			        }
 			      },
 			      "State": "Generated",
@@ -341,17 +561,131 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "medidas_comparador.comp_b": {
+			    "medidas_painel.lado_b": {
 			      "Definition": {
 			        "Binding": {
-			          "ConceptualEntity": "Medidas comparador",
-			          "ConceptualProperty": "Comp B"
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "Lado B"
 			        }
 			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
 			          "Partido B": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "medidas_painel.a_pct_tema": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas painel",
+			          "ConceptualProperty": "A pct tema"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "A pct tema": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_temas_oficiais.nome": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_temas_oficiais",
+			          "ConceptualProperty": "nome"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tema": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_deputados_atividade.nome": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_deputados_atividade",
+			          "ConceptualProperty": "nome"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Deputado": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "vw_deputados_atividade.sigla_partido": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_deputados_atividade",
+			          "ConceptualProperty": "sigla_partido"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Partido": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_deputados.url_foto": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_deputados",
+			          "ConceptualProperty": "url_foto"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "vw_coesao_partido.coesao_indice_de_rice": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "vw_coesao_partido",
+			          "ConceptualProperty": "Coesao (indice de Rice)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Coesao (indice de Rice)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

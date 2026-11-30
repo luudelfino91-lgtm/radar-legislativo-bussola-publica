@@ -1,0 +1,334 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1655.677747401428,
+            "y": 519.94651443880934
+          },
+          "nodeIndex": "Medidas painel",
+          "nodeLineageTag": "50a27fb0-cc5a-5251-8a14-fe68675f77f8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 261.06055928626864,
+            "y": 58.096390098713528
+          },
+          "nodeIndex": "dim_calendario",
+          "nodeLineageTag": "42207498-8672-51fb-8f72-740665c008bb",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 450.34849381322528,
+            "y": 688.38982293036406
+          },
+          "nodeIndex": "dim_deputados",
+          "nodeLineageTag": "74287879-dd29-5015-bf69-e2c49c9b5687",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 514.11806908977883,
+            "y": 989.89302887761846
+          },
+          "nodeIndex": "dim_mapa_deputados",
+          "nodeLineageTag": "d41e9360-0884-5de7-ac9a-87a9e4cc353c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 227.61533961276547,
+            "y": 1038.6642749744738
+          },
+          "nodeIndex": "dim_partidos",
+          "nodeLineageTag": "09c1b4ae-c245-5a21-81b3-869b076cfbbe",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 794.668155350525,
+            "y": -50
+          },
+          "nodeIndex": "dim_temas_oficiais",
+          "nodeLineageTag": "21170b1f-b70d-5136-8a8d-b0d42f9ebf2c",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 248.17484463418646,
+            "y": 334.92194542941093
+          },
+          "nodeIndex": "fact_despesas",
+          "nodeLineageTag": "9cfa6ca0-61c3-5049-996b-69b2b4bcb92e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 609.80522869546678,
+            "y": 154.97590047809615
+          },
+          "nodeIndex": "fact_proposicoes",
+          "nodeLineageTag": "e443c097-1e2e-5400-8c10-8f26e978b9b7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1421.677747401428,
+            "y": 495.94651443880934
+          },
+          "nodeIndex": "fact_votacoes",
+          "nodeLineageTag": "ad02644f-79b9-5a87-937a-f1596103cb03",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1939.677747401428,
+            "y": 605.94651443880934
+          },
+          "nodeIndex": "Indicadores",
+          "nodeLineageTag": "94feaaa0-c711-5ac3-8b33-cfbee7fd855e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2223.677747401428,
+            "y": 605.94651443880934
+          },
+          "nodeIndex": "Linhas comparador",
+          "nodeLineageTag": "085cfb13-fecf-58fd-bf4d-0bfbafb15edf",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2507.677747401428,
+            "y": 519.94651443880934
+          },
+          "nodeIndex": "Medidas comparador",
+          "nodeLineageTag": "c5308fae-c9fa-5b11-99c3-d8cf0a7f1cca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2791.677747401428,
+            "y": 519.94651443880934
+          },
+          "nodeIndex": "Medidas visuais",
+          "nodeLineageTag": "f89e33a2-4509-5b5a-90fd-af5a54b8b442",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3075.677747401428,
+            "y": 617.94651443880934
+          },
+          "nodeIndex": "Partido A",
+          "nodeLineageTag": "27be7da9-7e9b-5921-9cce-1d1a803366cc",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3359.677747401428,
+            "y": 617.94651443880934
+          },
+          "nodeIndex": "Partido B",
+          "nodeLineageTag": "52f51a51-e749-5699-abba-e2fae6218f9a",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 853.67774740142784,
+            "y": 508.76583290246936
+          },
+          "nodeIndex": "vw_auditoria_ceap_deputados",
+          "nodeLineageTag": "6b63c210-7640-509f-89e0-db1961b6452f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3643.677747401428,
+            "y": 545.94651443880934
+          },
+          "nodeIndex": "vw_coesao_partido",
+          "nodeLineageTag": "9b78102a-bd13-58aa-ae6d-252baa5513a1",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 800.32899220728234,
+            "y": 862.22957429760493
+          },
+          "nodeIndex": "vw_deputados_atividade",
+          "nodeLineageTag": "9c967bc3-6446-5d65-a9d3-3421ba430754",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 685.72293571969908
+          },
+          "nodeIndex": "vw_fidelidade_deputado",
+          "nodeLineageTag": "1cb3d7b8-2f29-5908-908f-44ad9b60e273",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3927.677747401428,
+            "y": 569.94651443880934
+          },
+          "nodeIndex": "vw_mapa_partidos",
+          "nodeLineageTag": "84e10025-f574-53e3-b403-ede76eff9e57",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4211.677747401428,
+            "y": 557.94651443880934
+          },
+          "nodeIndex": "vw_ranking_partidos_votacoes",
+          "nodeLineageTag": "23bcfa7b-4671-5473-a354-ed5775f8d9ec",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4495.677747401428,
+            "y": 533.94651443880934
+          },
+          "nodeIndex": "vw_volume_semanal_tema",
+          "nodeLineageTag": "d348e74a-5f8d-524c-a315-58e85cff9fda",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1137.677747401428,
+            "y": 507.94651443880934
+          },
+          "nodeIndex": "vw_votos_partido",
+          "nodeLineageTag": "ac11603b-a351-5758-ab10-298e91b8d694",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4729.677747401428,
+            "y": 533.94651443880923
+          },
+          "nodeIndex": "Medidas HTML",
+          "nodeLineageTag": "39987d98-fe54-56d0-8e94-c00876c3bf16",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,138 @@
+table 'Medidas painel'
+	lineageTag: 50a27fb0-cc5a-5251-8a14-fe68675f77f8
+
+	measure 'Qtd demais' = [Total proposicoes] - [Proposicoes ALTO]
+		formatString: #,0
+		lineageTag: 2b4d204c-0527-55be-b578-d8429e972c42
+
+	measure 'Pct ALTO nota' = FORMAT ( DIVIDE ( [Proposicoes ALTO], [Total proposicoes] ), "0.0%", "pt-BR" ) & " do total"
+		lineageTag: 129cad19-9d2c-53ee-8c2a-8db2d53c9457
+
+	measure 'Alertas nota' = "de " & FORMAT ( [Total proposicoes], "#,0", "pt-BR" ) & " proposições"
+		lineageTag: 15e8214a-50a7-5789-a070-bc8c4914a515
+
+	measure 'Periodo dos dados' = "Proposições de " & FORMAT ( MIN ( fact_proposicoes[dia_apresentacao] ), "dd/MM", "pt-BR" ) & " a " & FORMAT ( MAX ( fact_proposicoes[dia_apresentacao] ), "dd/MM/yyyy", "pt-BR" )
+		lineageTag: f7cd8a98-b393-54fa-a64b-d0b0d1371fe7
+
+	measure 'Partidos cadastrados' = COUNTROWS ( dim_partidos )
+		formatString: #,0
+		lineageTag: 3bc56fad-d947-5e7c-8ac8-8784e3196466
+
+	measure 'Votos nominais (partidos)' = SUM ( vw_ranking_partidos_votacoes[total_votos] )
+		formatString: #,0
+		lineageTag: 9f3ea3c5-594b-5aef-9f53-1dd29fd517cb
+
+	measure 'Proposicoes do partido' = CALCULATE ( [Total proposicoes], TREATAS ( VALUES ( vw_ranking_partidos_votacoes[sigla_partido] ), fact_proposicoes[sigla_partido_autor] ) )
+		formatString: #,0
+		lineageTag: 23637acd-a188-5773-a779-034a80b43744
+
+	measure 'Proposicoes (8 maiores)' = IF ( RANKX ( ALL ( vw_ranking_partidos_votacoes[sigla_partido] ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[proposicoes_apresentadas] ) ) ) <= 8, [Proposicoes do partido] )
+		formatString: #,0
+		lineageTag: 8da23ddf-07f3-5d4b-a38f-e3a3fde78348
+
+	measure 'Votos (8 maiores)' = IF ( RANKX ( ALL ( vw_ranking_partidos_votacoes[sigla_partido] ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[proposicoes_apresentadas] ) ) ) <= 8, [Votos nominais (partidos)] )
+		formatString: #,0
+		lineageTag: 2fa1b586-a894-5bd9-8436-32a5c40410a2
+
+	measure 'Partido que mais propoe' = CONCATENATEX ( TOPN ( 1, ALL ( vw_ranking_partidos_votacoes[sigla_partido] ), [Proposicoes do partido] ), vw_ranking_partidos_votacoes[sigla_partido], ", " )
+		lineageTag: c534d7c6-bf64-5a44-8156-78c32f29f630
+
+	measure 'Nota partido que mais propoe' = FORMAT ( MAXX ( TOPN ( 1, ALL ( vw_ranking_partidos_votacoes[sigla_partido] ), [Proposicoes do partido] ), [Proposicoes do partido] ), "#,0", "pt-BR" ) & " proposições"
+		lineageTag: f28f8f7f-cc82-500f-bd68-c2c3082993f7
+
+	measure Autoria = SUM ( vw_deputados_atividade[proposicoes_autoria] )
+		formatString: #,0
+		lineageTag: 81367e76-a231-5090-a8e4-0e9494a2976a
+
+	measure 'Votos do deputado' = SUM ( vw_deputados_atividade[votos_nominais] )
+		formatString: #,0
+		lineageTag: 406e9563-e0b6-5943-b865-3574ab30db80
+
+	measure 'Documentos nota' = FORMAT ( [Documentos CEAP], "#,0", "pt-BR" ) & " documentos"
+		lineageTag: 97a23cbf-220c-5b43-91a3-87592cd3aeb6
+
+	measure 'Deputados com despesas' = DISTINCTCOUNT ( fact_despesas[id_deputado] )
+		formatString: #,0
+		lineageTag: 18081408-6547-58c6-b8b2-64d0d779cf31
+
+	measure 'Pct em atencao' = FORMAT ( DIVIDE ( [Deputados em atencao], COUNTROWS ( vw_auditoria_ceap_deputados ) ), "0.0%", "pt-BR" ) & " dos deputados"
+		lineageTag: aaf0242d-cf94-5fc5-bc42-53c0dac25d55
+
+	measure 'Gasto CEAP (6 maiores tipos)' = IF ( RANKX ( ALL ( fact_despesas[tipo_curto] ), CALCULATE ( [Gasto CEAP], ALL ( fact_despesas[tipo_despesa] ) ) ) <= 6, [Gasto CEAP] )
+		formatString: "R$" #,0
+		lineageTag: 449aac71-c6b1-542b-b6e1-e1bb439a9b59
+
+	measure Atencao = IF ( SELECTEDVALUE ( vw_auditoria_ceap_deputados[flag_atencao] ) = TRUE (), "sim" )
+		lineageTag: ec340cec-3843-55dd-8fd2-beb51589c49d
+
+	measure 'Fundo atencao' = IF ( SELECTEDVALUE ( vw_auditoria_ceap_deputados[flag_atencao] ) = TRUE (), "#FEF0C7", "#FFFFFF" )
+		lineageTag: be210940-51f4-5563-bad6-af491535329a
+
+	measure 'Texto atencao' = "#93370D"
+		lineageTag: d55baa9d-2b26-526b-b98f-b3518d58f7a9
+
+	measure 'Ficha nome' = SELECTEDVALUE ( dim_deputados[nome], "Todos os parlamentares" )
+		lineageTag: 00dabc63-9a5e-50cd-a41b-71820e87a239
+
+	measure 'Ficha linha' = IF ( HASONEVALUE ( dim_deputados[nome] ), "Deputado federal · " & SELECTEDVALUE ( dim_deputados[sigla_partido] ) & " · " & SELECTEDVALUE ( dim_deputados[sigla_uf] ), "escolha um parlamentar na caixa ao lado" )
+		lineageTag: 2bdd5918-4530-50ca-ac05-03cc9207c0f8
+
+	measure 'Concentracao do deputado' = IF ( HASONEVALUE ( dim_deputados[nome] ), FORMAT ( MAX ( vw_auditoria_ceap_deputados[pct_concentracao_fornecedor] ) / 100, "0.0%", "pt-BR" ), "-" )
+		lineageTag: bf3ae571-3169-556e-b819-f2ca32b2ffe2
+
+	measure 'Gasto vs media' = IF ( HASONEVALUE ( dim_deputados[nome] ), FORMAT ( MAX ( vw_auditoria_ceap_deputados[razao_vs_media] ), "0.00", "pt-BR" ) & "x", "-" )
+		lineageTag: 0b882c7a-9dd7-58ec-ad60-84838ed14083
+
+	measure 'Lado A' = VAR p = SELECTEDVALUE ( 'Partido A'[Partido A] ) RETURN SWITCH ( SELECTEDVALUE ( 'Linhas comparador'[Ordem] ), 1, FORMAT ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ) + 0, "#,0", "pt-BR" ), 2, FORMAT ( DIVIDE ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ) + 0, [A deputados] ), "0.00", "pt-BR" ), 3, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_sim] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 4, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_nao] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 5, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_outros] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 6, "R$ " & FORMAT ( CALCULATE ( SUM ( vw_auditoria_ceap_deputados[total_liquido] ), vw_auditoria_ceap_deputados[sigla_partido] = p ), "#,0", "pt-BR" ), 7, "R$ " & FORMAT ( [A gasto medio CEAP], "#,0", "pt-BR" ), 8, FORMAT ( CALCULATE ( [Proposicoes ALTO], fact_proposicoes[sigla_partido_autor] = p ) + 0, "#,0", "pt-BR" ), 9, FORMAT ( [A governismo] / 100, "0.0%", "pt-BR" ), 10, FORMAT ( [A fidelidade media] / 100, "0.0%", "pt-BR" ), 11, FORMAT ( [A coesao], "0.00", "pt-BR" ), 12, FORMAT ( [A deputados], "#,0", "pt-BR" ) )
+		lineageTag: 25cd3e31-d2bd-52fb-9f77-fd4ffc2366c9
+
+	measure 'A pct tema' = VAR p = SELECTEDVALUE ( 'Partido A'[Partido A] ) RETURN DIVIDE ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ), CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p, ALL ( dim_temas_oficiais ) ) )
+		formatString: 0%
+		lineageTag: fe500dae-c197-575e-bcaa-dd00c55ded3d
+
+	measure 'Lado B' = VAR p = SELECTEDVALUE ( 'Partido B'[Partido B] ) RETURN SWITCH ( SELECTEDVALUE ( 'Linhas comparador'[Ordem] ), 1, FORMAT ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ) + 0, "#,0", "pt-BR" ), 2, FORMAT ( DIVIDE ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ) + 0, [B deputados] ), "0.00", "pt-BR" ), 3, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_sim] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 4, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_nao] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 5, FORMAT ( DIVIDE ( CALCULATE ( SUM ( vw_ranking_partidos_votacoes[votos_outros] ), vw_ranking_partidos_votacoes[sigla_partido] = p ), CALCULATE ( SUM ( vw_ranking_partidos_votacoes[total_votos] ), vw_ranking_partidos_votacoes[sigla_partido] = p ) ), "0.0%", "pt-BR" ), 6, "R$ " & FORMAT ( CALCULATE ( SUM ( vw_auditoria_ceap_deputados[total_liquido] ), vw_auditoria_ceap_deputados[sigla_partido] = p ), "#,0", "pt-BR" ), 7, "R$ " & FORMAT ( [B gasto medio CEAP], "#,0", "pt-BR" ), 8, FORMAT ( CALCULATE ( [Proposicoes ALTO], fact_proposicoes[sigla_partido_autor] = p ) + 0, "#,0", "pt-BR" ), 9, FORMAT ( [B governismo] / 100, "0.0%", "pt-BR" ), 10, FORMAT ( [B fidelidade media] / 100, "0.0%", "pt-BR" ), 11, FORMAT ( [B coesao], "0.00", "pt-BR" ), 12, FORMAT ( [B deputados], "#,0", "pt-BR" ) )
+		lineageTag: b21afb77-02c9-512a-aa2a-c36b53508f96
+
+	measure 'B pct tema' = VAR p = SELECTEDVALUE ( 'Partido B'[Partido B] ) RETURN DIVIDE ( CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p ), CALCULATE ( [Total proposicoes], fact_proposicoes[sigla_partido_autor] = p, ALL ( dim_temas_oficiais ) ) )
+		formatString: 0%
+		lineageTag: c8c84746-26a2-5f5a-a3f0-9586fbc43934
+
+	measure 'ALTO (tabela)' = [Proposicoes ALTO] + 0
+		formatString: #,0
+		lineageTag: b076707e-ca61-59da-a507-afde63e4f179
+
+	measure 'Urgencia (tabela)' = [Em urgencia] + 0
+		formatString: #,0
+		lineageTag: 3373b575-c7da-5801-976e-669718585edb
+
+	measure 'Mapa deputados' = SUM ( vw_mapa_partidos[deputados] )
+		formatString: #,0
+		lineageTag: b96b5900-ab1f-5433-9c55-a34485e8d856
+
+	measure 'Mapa coesao' = CALCULATE ( AVERAGE ( vw_coesao_partido[indice_rice] ), TREATAS ( VALUES ( vw_mapa_partidos[sigla_partido] ), vw_coesao_partido[sigla_partido] ) )
+		formatString: 0.00
+		lineageTag: 7b821c86-e1c6-5352-84bf-6965ee3ea1f1
+
+	measure 'Mapa governismo' = CALCULATE ( AVERAGE ( vw_coesao_partido[pct_governismo] ), TREATAS ( VALUES ( vw_mapa_partidos[sigla_partido] ), vw_coesao_partido[sigla_partido] ) ) / 100
+		formatString: 0.0%
+		lineageTag: 980006d0-9d0a-5da9-9a43-22ff906fe7b2
+
+	measure 'Mapa fidelidade' = CALCULATE ( [Fidelidade ao partido], TREATAS ( VALUES ( vw_mapa_partidos[sigla_partido] ), vw_fidelidade_deputado[sigla_partido] ) ) / 100
+		formatString: 0.0%
+		lineageTag: 761d9cd9-18da-5b37-962d-11c901c985b8
+
+	measure 'Mapa proposicoes' = CALCULATE ( [Total proposicoes], TREATAS ( VALUES ( vw_mapa_partidos[sigla_partido] ), fact_proposicoes[sigla_partido_autor] ) ) + 0
+		formatString: #,0
+		lineageTag: 1df85a3e-4c59-5469-9f82-01e7138acec6
+
+	column Id
+		dataType: int64
+		isHidden
+		lineageTag: 69206398-e8b7-533a-972e-8512779f6f3c
+		summarizeBy: none
+		sourceColumn: [Id]
+
+	partition 'Medidas painel' = calculated
+		mode: import
+		source = ROW ( "Id", 1 )
+

@@ -1,0 +1,56 @@
+table vw_deputados_atividade
+	lineageTag: 9c967bc3-6446-5d65-a9d3-3421ba430754
+
+	column id_deputado
+		dataType: int64
+		isHidden
+		lineageTag: 3d1f6261-21f4-5dfc-8c9e-8bdad8feffbb
+		summarizeBy: none
+		sourceColumn: id_deputado
+
+	column nome
+		dataType: string
+		lineageTag: 130e0da8-02bb-57b5-bb29-4186936c2713
+		summarizeBy: none
+		sourceColumn: nome
+
+	column sigla_partido
+		dataType: string
+		lineageTag: e00b92b2-5b5c-5a8b-bd25-f9a18f28353b
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column sigla_uf
+		dataType: string
+		lineageTag: ff7ffe2c-cb0f-50d6-bc9a-9203e2f51525
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+	column votos_nominais
+		dataType: int64
+		lineageTag: 6e6bede0-a50b-5a80-8485-2f9976e0809b
+		summarizeBy: none
+		sourceColumn: votos_nominais
+
+	column votacoes_participadas
+		dataType: int64
+		lineageTag: 58365371-86ad-5449-aa2d-b40fb08c9d89
+		summarizeBy: none
+		sourceColumn: votacoes_participadas
+
+	column proposicoes_autoria
+		dataType: int64
+		lineageTag: 82d2c234-b8db-5b4c-9117-0857437389b5
+		summarizeBy: none
+		sourceColumn: proposicoes_autoria
+
+	partition vw_deputados_atividade = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_deputados_atividade"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "sigla_uf", "votos_nominais", "votacoes_participadas", "proposicoes_autoria"})
+				in
+				    Sel
+

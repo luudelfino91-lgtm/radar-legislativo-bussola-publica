@@ -1,0 +1,49 @@
+table vw_ranking_partidos_votacoes
+	lineageTag: 23bcfa7b-4671-5473-a354-ed5775f8d9ec
+
+	column sigla_partido
+		dataType: string
+		lineageTag: 1fdd6ccf-7d10-53e2-9f08-c3e8acb096e6
+		summarizeBy: none
+		sourceColumn: sigla_partido
+
+	column total_votos
+		dataType: int64
+		lineageTag: a3d97a03-f574-54d6-b088-94a948a6c882
+		summarizeBy: none
+		sourceColumn: total_votos
+
+	column votos_sim
+		dataType: int64
+		lineageTag: 37710fba-d2c9-5ea7-be96-3f36c8c8410f
+		summarizeBy: none
+		sourceColumn: votos_sim
+
+	column votos_nao
+		dataType: int64
+		lineageTag: b244bfd6-571a-5471-89c3-15afdb1cd23a
+		summarizeBy: none
+		sourceColumn: votos_nao
+
+	column votos_outros
+		dataType: int64
+		lineageTag: 4150844f-5c51-5fb9-8fc4-10afaa6d81ed
+		summarizeBy: none
+		sourceColumn: votos_outros
+
+	column proposicoes_apresentadas
+		dataType: int64
+		lineageTag: 40a85e69-fbba-50f6-8c8d-61c10bcad3ed
+		summarizeBy: none
+		sourceColumn: proposicoes_apresentadas
+
+	partition vw_ranking_partidos_votacoes = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Tab = Fonte{[Schema="public", Item="vw_ranking_partidos_votacoes"]}[Data],
+				    Sel = Table.SelectColumns(Tab, {"sigla_partido", "total_votos", "votos_sim", "votos_nao", "votos_outros", "proposicoes_apresentadas"})
+				in
+				    Sel
+

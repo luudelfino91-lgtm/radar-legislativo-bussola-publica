@@ -1,0 +1,21 @@
+table 'Linhas comparador'
+	lineageTag: 085cfb13-fecf-58fd-bf4d-0bfbafb15edf
+
+	column Indicador
+		dataType: string
+		lineageTag: 2532cfc2-5c8e-59a7-a01a-eae32ebad05e
+		summarizeBy: none
+		sourceColumn: Indicador
+		sortByColumn: Ordem
+
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: 4b9e8fd7-6e42-5af5-b7c2-7491adb3f275
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	partition 'Linhas comparador' = m
+		mode: import
+		source = #table(type table [Indicador = text, Ordem = Int64.Type], {{"Proposições apresentadas", 1}, {"Proposições por deputado", 2}, {"Votos Sim", 3}, {"Votos Não", 4}, {"Votos sem registro e outros", 5}, {"Gasto CEAP total", 6}, {"CEAP por deputado", 7}, {"Proposições de criticidade ALTO", 8}, {"Alinhamento ao Governo", 9}, {"Fidelidade à orientação", 10}, {"Coesão interna (índice de Rice)", 11}, {"Deputados com votos no mapa", 12}})
+

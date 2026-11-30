@@ -38,3 +38,7 @@ relationship 272c5872-69a5-591b-8f86-a237d1addc41
 	fromColumn: vw_auditoria_ceap_deputados.id_deputado
 	toColumn: dim_deputados.id_deputado
 
+relationship 74ee105f-8d54-574c-b857-73d731c2b45e
+	fromColumn: vw_deputados_atividade.id_deputado
+	toColumn: dim_deputados.id_deputado
+

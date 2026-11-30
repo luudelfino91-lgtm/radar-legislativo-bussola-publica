@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "1bd9e77b41cc61fdc707",
   "position": {
-    "x": 916,
-    "y": 546,
-    "z": 9,
-    "height": 154,
-    "width": 340,
-    "tabOrder": 9
+    "x": 956,
+    "y": 598,
+    "z": 10,
+    "height": 110,
+    "width": 300,
+    "tabOrder": 10
   },
   "visual": {
     "visualType": "textbox",
@@ -20,27 +20,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Como ler\n",
+                    "value": "Como ler: bolhas próximas votaram de forma parecida. Mede semelhança de voto, não ideologia; a posição nos eixos não indica esquerda ou direita.",
                     "textStyle": {
                       "fontFamily": "Poppins",
-                      "fontSize": "12pt",
-                      "color": "#0F0F1A",
-                      "fontWeight": "bold"
-                    }
-                  },
-                  {
-                    "value": "Mede semelhança de voto, não ideologia. A posição dos eixos não indica esquerda ou direita.\n",
-                    "textStyle": {
-                      "fontFamily": "Poppins",
-                      "fontSize": "10pt",
-                      "color": "#374151"
-                    }
-                  },
-                  {
-                    "value": "Só entram parlamentares presentes em pelo menos 30% das votações nominais.\n",
-                    "textStyle": {
-                      "fontFamily": "Poppins",
-                      "fontSize": "10pt",
+                      "fontSize": "9pt",
                       "color": "#374151"
                     }
                   }
@@ -90,7 +73,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E5E7EB'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
                 }
               }
             }

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "e826ee06405f3b95194d",
   "position": {
     "x": 24,
-    "y": 200,
-    "z": 6,
-    "height": 500,
-    "width": 520,
-    "tabOrder": 6
+    "y": 118,
+    "z": 7,
+    "height": 590,
+    "width": 560,
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "scatterChart",
@@ -42,11 +42,11 @@
                       "Entity": "vw_mapa_partidos"
                     }
                   },
-                  "Property": "grupo"
+                  "Property": "sigla_partido"
                 }
               },
-              "queryRef": "vw_mapa_partidos.grupo",
-              "nativeQueryRef": "grupo"
+              "queryRef": "vw_mapa_partidos.sigla_partido",
+              "nativeQueryRef": "sigla_partido"
             }
           ]
         },
@@ -54,22 +54,82 @@
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Measure": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_mapa_partidos"
-                        }
-                      },
-                      "Property": "deputados"
+                    "SourceRef": {
+                      "Entity": "Medidas painel"
                     }
                   },
-                  "Function": 0
+                  "Property": "Mapa deputados"
                 }
               },
-              "queryRef": "vw_mapa_partidos.deputados",
-              "nativeQueryRef": "deputados"
+              "queryRef": "Medidas painel.Mapa deputados",
+              "nativeQueryRef": "Mapa deputados",
+              "displayName": "Deputados"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas painel"
+                    }
+                  },
+                  "Property": "Mapa coesao"
+                }
+              },
+              "queryRef": "Medidas painel.Mapa coesao",
+              "nativeQueryRef": "Mapa coesao",
+              "displayName": "Coesão (Rice)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas painel"
+                    }
+                  },
+                  "Property": "Mapa governismo"
+                }
+              },
+              "queryRef": "Medidas painel.Mapa governismo",
+              "nativeQueryRef": "Mapa governismo",
+              "displayName": "Alinhamento ao Governo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas painel"
+                    }
+                  },
+                  "Property": "Mapa fidelidade"
+                }
+              },
+              "queryRef": "Medidas painel.Mapa fidelidade",
+              "nativeQueryRef": "Mapa fidelidade",
+              "displayName": "Fidelidade à orientação"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas painel"
+                    }
+                  },
+                  "Property": "Mapa proposicoes"
+                }
+              },
+              "queryRef": "Medidas painel.Mapa proposicoes",
+              "nativeQueryRef": "Mapa proposicoes",
+              "displayName": "Proposições no período"
             }
           ]
         },
@@ -88,12 +148,13 @@
                       "Property": "x"
                     }
                   },
-                  "Function": 1
+                  "Function": 0
                 }
               },
               "queryRef": "vw_mapa_partidos.x",
               "nativeQueryRef": "x",
-              "active": true
+              "active": true,
+              "displayName": "Eixo 1"
             }
           ]
         },
@@ -112,11 +173,12 @@
                       "Property": "y"
                     }
                   },
-                  "Function": 1
+                  "Function": 0
                 }
               },
               "queryRef": "vw_mapa_partidos.y",
-              "nativeQueryRef": "y"
+              "nativeQueryRef": "y",
+              "displayName": "Eixo 2"
             }
           ]
         }
@@ -129,62 +191,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "showTitle": {
-              "expr": {
-                "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Poppins'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryLabels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Poppins'"
                 }
               }
             }
@@ -245,6 +252,33 @@
           }
         }
       ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Poppins'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "bubbles": [
         {
           "properties": {
@@ -266,7 +300,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#4a3aa7'"
+                      "Value": "'#4E79A7'"
                     }
                   }
                 }
@@ -286,12 +320,12 @@
                             "Entity": "vw_mapa_partidos"
                           }
                         },
-                        "Property": "grupo"
+                        "Property": "sigla_partido"
                       }
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Perto do PL'"
+                        "Value": "'AVANTE'"
                       }
                     }
                   }
@@ -307,7 +341,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1baf7a'"
+                      "Value": "'#9C755F'"
                     }
                   }
                 }
@@ -327,12 +361,12 @@
                             "Entity": "vw_mapa_partidos"
                           }
                         },
-                        "Property": "grupo"
+                        "Property": "sigla_partido"
                       }
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Centro do mapa'"
+                        "Value": "'CIDADANIA'"
                       }
                     }
                   }
@@ -348,7 +382,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#eb6834'"
+                      "Value": "'#F28E2B'"
                     }
                   }
                 }
@@ -368,12 +402,996 @@
                             "Entity": "vw_mapa_partidos"
                           }
                         },
-                        "Property": "grupo"
+                        "Property": "sigla_partido"
                       }
                     },
                     "Right": {
                       "Literal": {
-                        "Value": "'Perto do PT'"
+                        "Value": "'MDB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#BAB0AC'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'MISSÃO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#59A14F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'NOVO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8CD17D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PATRIOTA'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#B07AA1'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PCdoB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#76B7B2'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PDT'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#B6992D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PL'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D37295'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PODE'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#499894'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PP'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A0CBE8'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PRD'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E15759'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PSB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#7C3AED'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PSD'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFBE7D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PSDB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#86BCB6'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PSOL'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F6FB2'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PT'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C44E8A'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PV'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8C6D31'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'REPUBLICANOS'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#6B6ECF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'SOLIDARIEDADE'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D4A6C8'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'UNIÃO'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#79706E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PSC'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FF9D9A'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PROS'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A5A5A5'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PTB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2CA58D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'REDE'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C7B42C'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'PMB'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#CBD5E1'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "vw_mapa_partidos"
+                          }
+                        },
+                        "Property": "sigla_partido"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'SEM PARTIDO'"
                       }
                     }
                   }
@@ -402,17 +1420,24 @@
                 }
               }
             },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
             "fontFamily": {
               "expr": {
                 "Literal": {
                   "Value": "'Poppins'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },
@@ -421,7 +1446,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B6472'"
+                      "Value": "'#1F2937'"
                     }
                   }
                 }
@@ -443,14 +1468,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'bolha = partido (tamanho = deputados); cor = com quem vota parecido'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
+                  "Value": "'quanto mais perto, mais parecido o voto · bolha = nº de deputados'"
                 }
               }
             },
@@ -458,6 +1476,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Poppins'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
                 }
               }
             },
@@ -469,6 +1494,102 @@
                       "Value": "'#5B6472'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
                 }
               }
             }

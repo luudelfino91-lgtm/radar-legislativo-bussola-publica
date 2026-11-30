@@ -12,7 +12,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","vw_votos_partido","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Indicadores","vw_mapa_partidos","Partido B","Partido A","dim_mapa_deputados","vw_coesao_partido","vw_fidelidade_deputado","Servidor","Banco"]
+annotation PBI_QueryOrder = ["dim_partidos","dim_deputados","dim_temas_oficiais","dim_calendario","fact_proposicoes","fact_votacoes","vw_votos_partido","fact_despesas","vw_auditoria_ceap_deputados","vw_volume_semanal_tema","Indicadores","vw_mapa_partidos","Partido B","Partido A","dim_mapa_deputados","vw_coesao_partido","vw_fidelidade_deputado","Servidor","Banco","vw_ranking_partidos_votacoes","vw_deputados_atividade","Linhas comparador"]
 
 ref table dim_partidos
 ref table dim_deputados
@@ -33,6 +33,11 @@ ref table vw_votos_partido
 ref table 'Medidas visuais'
 ref table vw_mapa_partidos
 ref table Indicadores
+ref table 'Medidas painel'
+ref table 'Linhas comparador'
+ref table vw_deputados_atividade
+ref table vw_ranking_partidos_votacoes
+ref table 'Medidas HTML'
 
 ref cultureInfo en-US
 

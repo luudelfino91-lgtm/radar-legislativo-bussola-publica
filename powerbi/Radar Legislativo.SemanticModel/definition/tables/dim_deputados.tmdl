@@ -44,13 +44,20 @@ table dim_deputados
 		summarizeBy: none
 		sourceColumn: id_legislatura
 
+	column url_foto
+		dataType: string
+		lineageTag: 26a92685-e20c-5045-baa7-56b541e22f01
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: url_foto
+
 	partition dim_deputados = m
 		mode: import
 		source =
 				let
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
 				    Tab = Fonte{[Schema="public", Item="dim_deputados"]}[Data],
-				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "id_partido", "sigla_uf", "id_legislatura"})
+				    Sel = Table.SelectColumns(Tab, {"id_deputado", "nome", "sigla_partido", "id_partido", "sigla_uf", "id_legislatura", "url_foto"})
 				in
 				    Sel
 

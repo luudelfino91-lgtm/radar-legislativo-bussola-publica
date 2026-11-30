@@ -23,18 +23,22 @@ table vw_coesao_partido
 		sourceColumn: votacoes
 
 	column indice_rice
-		dataType: decimal
+		dataType: double
 		formatString: 0.000
 		lineageTag: 5ee34275-788b-52ff-95e5-d34edb9c973b
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: indice_rice
 
+		annotation SummarizationSetBy = Automatic
+
 	column pct_governismo
-		dataType: decimal
+		dataType: double
 		formatString: 0.0
 		lineageTag: 155ab435-a3fc-56a6-b167-eb7c7a0d54fd
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: pct_governismo
+
+		annotation SummarizationSetBy = Automatic
 
 	column votos_base_governismo
 		dataType: int64

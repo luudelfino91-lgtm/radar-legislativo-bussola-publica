@@ -40,6 +40,23 @@ table dim_calendario
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column semana_rotulo = FORMAT ( dim_calendario[semana_inicio], "dd/MM" )
+		dataType: string
+		lineageTag: 4132c621-6883-589f-837c-fa15df4b567f
+		summarizeBy: none
+		sortByColumn: semana_inicio
+
+	column semana_com_dados = VAR _s = dim_calendario[semana_inicio] RETURN IF ( COUNTROWS ( FILTER ( ALL ( fact_proposicoes[dia_apresentacao] ), fact_proposicoes[dia_apresentacao] >= _s && fact_proposicoes[dia_apresentacao] < _s + 7 ) ) > 0, "sim", "nao" )
+		dataType: string
+		lineageTag: 8817cc35-48a8-52ae-9829-d0ccca2a1723
+		summarizeBy: none
+
+	column semana_periodo = FORMAT ( dim_calendario[semana_inicio], "dd/MM" ) & " a " & FORMAT ( dim_calendario[semana_inicio] + 6, "dd/MM" )
+		dataType: string
+		lineageTag: d9281eaa-3814-57da-b6cd-54ca5e56efb2
+		summarizeBy: none
+		sortByColumn: semana_inicio
+
 	partition dim_calendario = m
 		mode: import
 		source =

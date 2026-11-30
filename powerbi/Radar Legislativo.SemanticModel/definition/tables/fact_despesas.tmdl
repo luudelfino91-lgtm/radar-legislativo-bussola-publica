@@ -93,6 +93,11 @@ table fact_despesas
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column tipo_curto = SWITCH ( TRUE (), CONTAINSSTRING ( fact_despesas[tipo_despesa], "DIVULGA" ), "Divulgação do mandato", CONTAINSSTRING ( fact_despesas[tipo_despesa], "AERONAVES" ), "Aluguel de aeronaves", CONTAINSSTRING ( fact_despesas[tipo_despesa], "VEÍCULOS" ), "Aluguel de veículos", CONTAINSSTRING ( fact_despesas[tipo_despesa], "MANUTENÇÃO DE ESCRITÓRIO" ), "Escritório de apoio", CONTAINSSTRING ( fact_despesas[tipo_despesa], "COMBUSTÍVEIS" ), "Combustíveis", CONTAINSSTRING ( fact_despesas[tipo_despesa], "SIGEPA" ), "Passagem aérea (SIGEPA)", CONTAINSSTRING ( fact_despesas[tipo_despesa], "PASSAGEM AÉREA - REEMBOLSO" ), "Passagem (reembolso)", CONTAINSSTRING ( fact_despesas[tipo_despesa], "HOSPEDAGEM" ), "Hospedagem", CONTAINSSTRING ( fact_despesas[tipo_despesa], "TELEFONIA" ), "Telefonia", CONTAINSSTRING ( fact_despesas[tipo_despesa], "SEGURANÇA" ), "Segurança privada", CONTAINSSTRING ( fact_despesas[tipo_despesa], "TÁXI" ), "Táxi e estacionamento", CONTAINSSTRING ( fact_despesas[tipo_despesa], "MORADIA" ), "Auxílio-moradia", fact_despesas[tipo_despesa] )
+		dataType: string
+		lineageTag: 205bd733-274a-5d56-8d01-6d6c1daf2bde
+		summarizeBy: none
+
 	partition fact_despesas = m
 		mode: import
 		source =

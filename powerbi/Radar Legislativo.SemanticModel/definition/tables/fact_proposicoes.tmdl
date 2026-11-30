@@ -173,6 +173,21 @@ table fact_proposicoes
 		summarizeBy: none
 		sourceColumn: alertado_em
 
+	column tema_grupo = VAR n = CALCULATE ( COUNTROWS ( fact_proposicoes ), ALLEXCEPT ( fact_proposicoes, fact_proposicoes[tema_ia] ) ) VAR acima = COUNTROWS ( FILTER ( ADDCOLUMNS ( ALL ( fact_proposicoes[tema_ia] ), "@n", CALCULATE ( COUNTROWS ( fact_proposicoes ), ALLEXCEPT ( fact_proposicoes, fact_proposicoes[tema_ia] ) ) ), [@n] > n ) ) RETURN IF ( acima < 4, fact_proposicoes[tema_ia], "Outros" )
+		dataType: string
+		lineageTag: 6c07c2ef-5e65-5145-9735-8961cc3cfb90
+		summarizeBy: none
+
+	column resumo_curto = IF ( LEN ( fact_proposicoes[resumo_executivo_ia] ) > 100, LEFT ( fact_proposicoes[resumo_executivo_ia], 97 ) & "...", fact_proposicoes[resumo_executivo_ia] )
+		dataType: string
+		lineageTag: 99dc1503-5d44-5b2f-8167-ba7c990523bb
+		summarizeBy: none
+
+	column todas = "Todas"
+		dataType: string
+		lineageTag: 44ba3895-8495-5e63-a157-cd26b49b2081
+		summarizeBy: none
+
 	partition fact_proposicoes = m
 		mode: import
 		source =
