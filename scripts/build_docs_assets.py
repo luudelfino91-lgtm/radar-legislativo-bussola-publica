@@ -82,20 +82,20 @@ slide("3. Arquitetura", [
 ], images=[(DOCS / "architecture_diagram.png", 1.77, 3.9, 9.8)])
 PR = DOCS / "prints_evidencias"
 slide("4. Demonstração com resultados reais", [
-    "Dados reais no Supabase: 291 proposições (30 dias), 644 deputados, 8.563 votações e 455.297 votos nominais da legislatura, 14.819 despesas CEAP e 11.870 orientações de bancada.",
-    "IA ligada ao negócio: tema, score e resumo em cada proposição; alerta real no Telegram (PL 5855/2026, criticidade ALTO, Tributário e Fiscal).",
+    "Dados reais no Supabase (30/11/2026): 385 proposições (16/10 a 27/11), 644 deputados, 8.597 votações e 460.821 votos nominais, 14.819 despesas CEAP e 12.050 orientações de bancada.",
+    "IA ligada ao negócio: tema e criticidade decidem o alerta; card com foto do autor para ALTO ou urgência e resumo por tema para as demais (o print é do formato anterior).",
     "Automação: n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado; ingestão diária no GitHub Actions; reexecução não duplica.",
 ], notes="Prints reais em docs/prints_evidencias/: consultas ao banco, execução verde no n8n e card recebido no Telegram.",
     images=[(PR / "banco_supabase.png", 0.4, 4.45, 6.1), (PR / "n8n_execucao_ok.jpg", 6.85, 4.45, 3.7), (PR / "card_telegram_n8n_real.jpg", 10.65, 4.45, 2.35)])
 slide("5. ROI (premissas declaradas, sem números inventados)", [
     "Premissa A (dada pelo CEO): 2 analistas dedicados ao relatório semanal manual. O custo deles não foi informado: preencher com o valor real.",
     "Premissa B (medida): custo de IA de US$ 0,036 para classificar e resumir 291 proposições, cerca de US$ 0,13 por 1.000. Reexecutar sem novidades custa zero.",
-    "Alerta: ingestão às 05h30 e card no Telegram às 06h00, em vez de leitura manual semanal.",
+    "Alerta: ingestão diária automática e envio ao Telegram às 06h00, em vez de leitura manual semanal.",
     "Escala: mais clientes e temas custam processamento, não horas de analista. ROI = (horas manuais x custo/hora - custo de infra e IA) / (custo de infra e IA).",
 ])
 slide("6. Painel no Power BI e próximos passos", [
     "Painel de 8 páginas sobre o Supabase: radar executivo, evolução, partidos, CEAP, ficha do parlamentar, comparador e mapa de votos. Mapa e coesão medem semelhança de voto, não ideologia.",
-    "Falta: publicação (login Microsoft do responsável), amostra rotulada à mão para calibrar tema e criticidade, n8n em servidor e Senado.",
+    "Publicado na web (link no README). Próximos: amostra rotulada à mão para calibrar tema e criticidade, n8n em servidor permanente e Senado.",
 ], notes="Prints reais do Power BI Desktop em docs/prints_evidencias/powerbi_*.jpg.",
     images=[(PR / "powerbi_1_radar.jpg", 1.6, 4.3, 4.6), (PR / "powerbi_7_mapa.jpg", 7.1, 4.3, 4.6)])
 prs.save(DOCS / "pitch_bussola_publica.pptx")
