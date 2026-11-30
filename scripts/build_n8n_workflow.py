@@ -11,7 +11,7 @@ FROM vw_radar_executivo r
 JOIN fact_proposicoes f ON f.id_proposicao = r.id_proposicao
 LEFT JOIN dim_deputados d ON d.id_deputado = f.id_deputado_autor
 WHERE r.alertado_em IS NULL
-  AND r.data_apresentacao >= now() - interval '7 days'
+  AND (r.data_apresentacao >= now() - interval '7 days' OR r.sinal_detectado_em >= now() - interval '7 days')
   AND EXISTS (SELECT 1 FROM pipeline_runs WHERE status = 'OK' AND finalizado_em > now() - interval '24 hours')
   AND (r.em_urgencia OR r.pauta_comissao OR r.nivel_criticidade = 'ALTO' OR (r.tema_critico AND r.nivel_criticidade <> 'BAIXO'))
 ORDER BY CASE WHEN r.nivel_criticidade = 'ALTO' THEN 1 WHEN r.em_urgencia THEN 2 ELSE 3 END, r.data_apresentacao DESC

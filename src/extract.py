@@ -2,6 +2,7 @@
 import argparse
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -122,7 +123,21 @@ def fetch_plenario(session, ini: date, fim: date, raw_dir=None):
     return vots, votos, orient
 
 
-def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None, votos_days: int | None = None):
+WORKERS = 4  # chamadas simultaneas a API (CEAP e reconsulta de status)
+
+
+def meses_despesas(ini: date, fim: date, meses: int | None = None):
+    """(ano, mes) a consultar na CEAP. Sem `meses`: os meses da janela + o anterior (ADR-007).
+    Com `meses`=N: o mes atual e os N-1 anteriores (a publicacao atrasa mais de um mes)."""
+    if not meses:
+        prev = ini.replace(day=1) - timedelta(days=1)
+        return sorted({(prev.year, prev.month), (ini.year, ini.month), (fim.year, fim.month)})
+    base = fim.year * 12 + fim.month - 1
+    return sorted((m // 12, m % 12 + 1) for m in range(base - meses + 1, base + 1))
+
+
+def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None, votos_days: int | None = None,
+        despesas_meses: int | None = None):
     today = today or date.today()
     ini, fim = today - timedelta(days=days), today
     tag = f"{fim.isoformat()}_d{days}"
@@ -157,17 +172,20 @@ def run(days: int, despesas_n: int = 50, today: date | None = None, raw_dir=None
     out["votos"] = votos
     out["orientacoes"] = orient
 
-    desp = []
-    # CEAP e publicada com defasagem: inclui tambem o mes anterior ao inicio da janela (ADR-007)
-    prev = ini.replace(day=1) - timedelta(days=1)
-    anos_meses = sorted({(prev.year, prev.month), (ini.year, ini.month), (fim.year, fim.month)})
-    for dep in deps[:despesas_n]:
-        for ano, mes in anos_meses:
-            rows = fetch_paginated(s, "despesas", f"/deputados/{dep['id']}/despesas",
-                                   {"ano": ano, "mes": mes, "itens": config.PAGE_SIZE},
-                                   f"{dep['id']}_{ano}-{mes:02d}", raw_dir)
-            desp.extend({**r, "idDeputado": dep["id"]} for r in rows)
-    out["despesas"] = desp
+    # CEAP e publicada com defasagem e o mes ja publicado ainda recebe notas: a data da execucao entra no
+    # nome do arquivo bruto, para que o cache nao congele os valores (no mesmo dia, nao refaz a chamada)
+    anos_meses = meses_despesas(ini, fim, despesas_meses)
+
+    def despesas_de(pedido):
+        id_dep, ano, mes = pedido
+        rows = fetch_paginated(s, "despesas", f"/deputados/{id_dep}/despesas",
+                               {"ano": ano, "mes": mes, "itens": config.PAGE_SIZE},
+                               f"{id_dep}_{ano}-{mes:02d}_{fim.isoformat()}", raw_dir)
+        return [{**r, "idDeputado": id_dep} for r in rows]
+
+    pedidos = [(d["id"], ano, mes) for d in deps[:despesas_n] for ano, mes in anos_meses]
+    with ThreadPoolExecutor(WORKERS) as pool:
+        out["despesas"] = [r for rows in pool.map(despesas_de, pedidos) for r in rows]
     log.info("extraido: %s", {k: len(v) for k, v in out.items() if isinstance(v, list)})
     return out
 

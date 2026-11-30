@@ -104,6 +104,9 @@ DDL completo em [`sql/ddl_schema.sql`](sql/ddl_schema.sql) (PKs, FKs, CHECKs, í
 | 015 | **Orientação de bancada** (`/votacoes/{id}/orientacoes`) entra em `fact_orientacoes`: tipo `P` (partido) e `B` (bloco/federação/Governo/Maioria/Oposição/Minoria). Fidelidade ao partido usa a orientação do partido ou da **federação**; blocos com rótulo truncado só entram depois de mapeados e validados. | Sem isso, só ~40% dos votos teriam orientação; 7 partidos grandes ficariam sem fidelidade medida. |
 | 013 | Criticidade final = LLM + **piso determinístico**: urgência/pauta nunca ficam BAIXO; urgência + tema crítico ⇒ ALTO. Temas críticos: Tributário & Fiscal, Tecnologia & IA, Trabalhista, Energia. | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
 
+| 016 | **Status reconsultado a cada execução** (`src/refresh.py`, proposições dos últimos 180 dias, `--status-days`). Se uma já gravada ganha urgência ou pauta, o gatilho do banco marca `sinal_detectado_em`, o piso de criticidade é reaplicado e o alerta vale por 7 dias a partir daí. | O regime costuma ser aprovado depois da apresentação (caso real: PLP 299/2026). Exige reimportar o workflow do n8n. |
+| 017 | **CEAP na rotina diária**: 513 deputados em exercício, mês atual e 3 anteriores (`--despesas-meses 4`); o nome do arquivo bruto inclui a data da execução. | A carga estava parada desde a primeira e a publicação atrasa mais de um mês. Quem já deixou o mandato não é reconsultado, e nota removida na fonte não é apagada. |
+
 ## 5. Prompts da IA (`src/ai_enrichment.py`)
 Modelo de chat: `gpt-4o-mini`, `temperature=0.1`, **saída JSON estruturada** (`json_schema` estrito) e validação local com `jsonschema` (retry até 2×; se falhar, a proposição fica pendente para a próxima execução).
 

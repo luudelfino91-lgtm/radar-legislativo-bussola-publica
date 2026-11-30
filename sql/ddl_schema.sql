@@ -64,6 +64,19 @@ CREATE TABLE IF NOT EXISTS fact_proposicoes (
     carregado_em          timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT ck_tipo CHECK (sigla_tipo IN ('PL','PLP','PEC','MPV'))
 );
+-- Quando uma proposicao ja gravada ganhou urgencia ou entrou em pauta (reabre a janela do alerta)
+ALTER TABLE fact_proposicoes ADD COLUMN IF NOT EXISTS sinal_detectado_em timestamptz;
+CREATE OR REPLACE FUNCTION fn_sinal_detectado() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.sinal_detectado_em IS NULL AND ((NEW.em_urgencia AND NOT OLD.em_urgencia)
+                                        OR (NEW.pauta_comissao AND NOT OLD.pauta_comissao)) THEN
+        NEW.sinal_detectado_em := now();
+    END IF;
+    RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS tg_sinal_detectado ON fact_proposicoes;
+CREATE TRIGGER tg_sinal_detectado BEFORE UPDATE ON fact_proposicoes
+    FOR EACH ROW EXECUTE FUNCTION fn_sinal_detectado();
 CREATE INDEX IF NOT EXISTS ix_prop_data      ON fact_proposicoes(data_apresentacao DESC);
 CREATE INDEX IF NOT EXISTS ix_prop_tema      ON fact_proposicoes(id_tema);
 CREATE INDEX IF NOT EXISTS ix_prop_crit      ON fact_proposicoes(nivel_criticidade);
