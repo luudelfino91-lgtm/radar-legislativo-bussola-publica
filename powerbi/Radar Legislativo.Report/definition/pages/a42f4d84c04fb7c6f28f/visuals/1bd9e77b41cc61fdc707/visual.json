@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "1bd9e77b41cc61fdc707",
   "position": {
     "x": 956,
@@ -11,7 +11,6 @@
   },
   "visual": {
     "visualType": "textbox",
-    "drillFilterOtherVisuals": true,
     "objects": {
       "general": [
         {
@@ -20,15 +19,14 @@
               {
                 "textRuns": [
                   {
-                    "value": "Como ler: bolhas próximas votaram de forma parecida. Mede semelhança de voto, não ideologia; a posição nos eixos não indica esquerda ou direita.",
+                    "value": " Como ler: bolhas próximas votaram de forma parecida. Mede semelhança de voto, não ideologia; a posição nos eixos não indica esquerda ou direita.",
                     "textStyle": {
                       "fontFamily": "Poppins",
                       "fontSize": "9pt",
                       "color": "#374151"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               }
             ]
           }
@@ -111,6 +109,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

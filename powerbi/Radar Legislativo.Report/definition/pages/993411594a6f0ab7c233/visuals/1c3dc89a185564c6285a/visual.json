@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "1c3dc89a185564c6285a",
   "position": {
-    "x": 28,
-    "y": 74,
+    "x": 28.0601727598728,
+    "y": 82.101986964072253,
     "z": 6,
-    "height": 30,
-    "width": 56,
+    "height": 30.138704075418932,
+    "width": 56.1203455197456,
     "tabOrder": 6
   },
   "visual": {
     "visualType": "textbox",
-    "drillFilterOtherVisuals": true,
     "objects": {
       "general": [
         {
@@ -24,11 +23,10 @@
                     "textStyle": {
                       "fontFamily": "Poppins",
                       "fontSize": "9pt",
-                      "color": "#5B6472"
+                      "color": "#5b6472"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               }
             ]
           }
@@ -75,6 +73,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

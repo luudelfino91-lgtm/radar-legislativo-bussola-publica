@@ -155,8 +155,7 @@ def sem_vazio(entity, prop):
 
 
 def chip(page, nome, x, rotulo, w_rotulo, w, extra=None, **kw):
-    page.add(nome + "_cx", x, 70, w, 36, textbox(" ", 8, ESCURO, "#FFFFFF", "#D0D5DD"))
-    page.add(nome + "_rt", x + 4, 74, w_rotulo, 30, textbox(rotulo))
+    page.add(nome + "_rt", x + 4, 82, w_rotulo, 30, textbox(rotulo))  # sem caixa externa; rotulo na linha do valor
     page.add(nome, x + w_rotulo, 72, w - w_rotulo - 4, 32, slicer(**kw), extra)
 
 

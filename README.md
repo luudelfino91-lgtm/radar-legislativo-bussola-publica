@@ -157,7 +157,7 @@ Ambiente: Python 3.12, API real da Câmara em 2026-11-15. Executado primeiro em 
 | fact_proposicoes | **291** (261 em 15/11 + 30 da ingestão incremental de 20/11) | 71 |
 | fact_votacoes | 1.595 | idem (janela de votos 80d) |
 | fact_votos_nominais | 2.545 | idem |
-| fact_despesas | 997 com 40 deputados; **14.819 com os 513 deputados** (`--despesas-n 513`, 90 em quarentena de 14.911) | 472 |
+| fact_despesas | 997 com 40 deputados; **14.819 com os 513 deputados** (`--despesas-n 513`, 90 em quarentena de 14.911). Em 30/11, com a CEAP na rotina diária (ADR-017): **33.787**, de ago a nov | 472 |
 | dim_temas_oficiais | 10 (com vetor) | 10 |
 
 - ✅ **Idempotência:** 3 execuções seguidas (30d, 30d, 7d) deixaram as contagens idênticas.
@@ -202,7 +202,7 @@ Dados da legislatura (30/11/2026): 8.597 votações, 460.821 votos nominais e 12
 |---|---|
 | Proposições (PL/PLP/PEC/MPV) | 30 dias (e 7 dias na validação) |
 | Votações e votos nominais | legislatura inteira em janelas de 89 dias (`--votos-days 1400`); antes 80 dias |
-| Despesas CEAP | meses `ano/mes` da janela + mês anterior (publicação com defasagem), 513 deputados |
+| Despesas CEAP | rotina diária: mês atual e 3 anteriores (publicação com defasagem), 513 deputados em exercício; ago a nov/2026 em 30/11 |
 
 ### 8.2 Validação da regra de `valorLiquido` (dados brutos reais, 14.911 despesas únicas)
 Detalhe e amostras em [`docs/prints_evidencias/validacao_despesas.txt`](docs/prints_evidencias/validacao_despesas.txt) (`scripts/validate_despesas.py`).

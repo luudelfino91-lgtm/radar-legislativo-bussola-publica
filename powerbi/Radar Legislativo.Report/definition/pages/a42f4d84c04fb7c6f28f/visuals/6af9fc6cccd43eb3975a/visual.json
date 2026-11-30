@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "6af9fc6cccd43eb3975a",
   "position": {
     "x": 24,
@@ -11,7 +11,6 @@
   },
   "visual": {
     "visualType": "textbox",
-    "drillFilterOtherVisuals": true,
     "objects": {
       "general": [
         {
@@ -20,16 +19,15 @@
               {
                 "textRuns": [
                   {
-                    "value": "Semelhança de voto nas votações nominais da legislatura.",
+                    "value": "  Semelhança de voto nas votações nominais da legislatura.",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontFamily": "Poppins",
                       "fontSize": "9pt",
-                      "color": "#0E7490",
-                      "fontWeight": "bold"
+                      "color": "#0e7490"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               }
             ]
           }
@@ -112,6 +110,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }
