@@ -95,12 +95,20 @@ GROUP BY 1, 2;
 CREATE OR REPLACE VIEW vw_votos_orientados AS
 WITH tokens(token, sigla) AS (VALUES ('Uni','UNIÃO'),('Pp','PP'),('Psd','PSD'),('Mdb','MDB'),('Rep','REPUBLICANOS'),
     ('Pode','PODE'),('Psc','PSC'),('Avan','AVANTE'),('Solid','SOLIDARIEDADE'),('Prd','PRD'),('Psdb','PSDB'),('Cid','CIDADANIA'),('Pl','PL')),
-blocos AS (  -- bloco "Bl ..." -> partidos cujo nome abreviado aparece no rotulo (a parte truncada fica de fora, nunca se infere)
+-- Partidos escondidos pelo truncamento. Fonte: API da Camara, /blocos/589/partidos (consulta em 30/11/2026), o bloco
+-- "UNIAO, PP, PSD, REPUBLICANOS, MDB, Federacao PSDB CIDADANIA, PODE". So entra rotulo com composicao publicada.
+truncados(rotulo, sigla) AS (VALUES ('Bl UniPpPsd...','REPUBLICANOS'),('Bl UniPpPsd...','MDB'),('Bl UniPpPsd...','PODE'),
+    ('Bl UniPpPsd...','PSDB'),('Bl UniPpPsd...','CIDADANIA')),
+blocos AS (  -- bloco "Bl ..." -> partidos visiveis no rotulo + os de composicao publicada; nada se infere pelo comportamento
     SELECT DISTINCT o.id_votacao, o.sigla_partido_bloco AS bloco, t.sigla, o.orientacao
     FROM fact_orientacoes o
     CROSS JOIN LATERAL regexp_matches(substr(o.sigla_partido_bloco, 4), '[A-Z][a-z]*', 'g') AS m(tok)
     JOIN tokens t ON t.token = m.tok[1]
     WHERE o.tipo_lideranca = 'B' AND o.sigla_partido_bloco LIKE 'Bl %' AND o.sigla_partido_bloco !~ 'P[tT]'
+    UNION
+    SELECT o.id_votacao, o.sigla_partido_bloco, h.sigla, o.orientacao
+    FROM fact_orientacoes o JOIN truncados h ON h.rotulo = o.sigla_partido_bloco
+    WHERE o.tipo_lideranca = 'B'
 )
 SELECT v.id_votacao, v.id_deputado, v.sigla_partido, v.tipo_voto,
        COALESCE(NULLIF(op.orientacao, ''), NULLIF(ofd.orientacao, ''), NULLIF(ob.orientacao, '')) AS orientacao_partido,

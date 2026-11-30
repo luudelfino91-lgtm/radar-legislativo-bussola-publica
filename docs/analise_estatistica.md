@@ -37,6 +37,8 @@ A rotina diária roda com `--despesas-n 0`; a contagem não muda desde a primeir
 Total, gasto vs. média, concentração e sinal de atenção são provisórios. A soma da API é uma aproximação da regra do pipeline (documentos positivos, sinal corrigido).
 
 ### 3. Fidelidade partidária tem um semestre inteiro vazio
+**Correção em 30/11/2026:** os partidos escondidos no rótulo `Bl UniPpPsd...` (Republicanos, MDB, Podemos, PSDB, Cidadania) passaram a vir da composição publicada pela API. Cobertura total: Republicanos 40% para 57%, MDB 42% para 59%, Podemos 37% para 59%, PSDB 43% para 63%, Cidadania 50% para 64%. O 1º semestre de 2025 continua vazio por falta de dado na fonte. Os números abaixo são os de antes.
+
 Cobertura de votos Sim/Não com orientação do partido:
 - **1º semestre de 2025: 0%** para os 9 partidos medidos (PL, PT, União, PP, PSD, MDB, Republicanos, PSB, PDT).
 - **MDB e Republicanos: 0% desde 2025.**
