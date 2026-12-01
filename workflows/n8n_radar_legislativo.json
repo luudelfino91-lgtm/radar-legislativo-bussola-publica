@@ -288,7 +288,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        400
+        650
       ]
     },
     {
@@ -303,7 +303,7 @@
       "typeVersion": 2.5,
       "position": [
         240,
-        400
+        650
       ],
       "credentials": {
         "postgres": {
@@ -326,7 +326,7 @@
       "typeVersion": 2.5,
       "position": [
         480,
-        400
+        650
       ],
       "credentials": {
         "postgres": {
@@ -349,7 +349,7 @@
       "typeVersion": 2.5,
       "position": [
         720,
-        400
+        650
       ],
       "credentials": {
         "postgres": {
@@ -370,7 +370,7 @@
       "typeVersion": 2,
       "position": [
         960,
-        400
+        650
       ]
     },
     {
@@ -388,7 +388,7 @@
       "typeVersion": 2.1,
       "position": [
         1200,
-        400
+        650
       ],
       "credentials": {
         "smtp": {
@@ -396,6 +396,214 @@
           "name": "SMTP (Radar)"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "## 1. Gatilho\nTodo dia às **06h00** inicia o alerta.",
+        "height": 780,
+        "width": 220,
+        "color": 4
+      },
+      "id": "nota-1",
+      "name": "Etapa 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Consulta\nBusca proposições **não alertadas** e relevantes. Exige ingestão OK nas últimas 24 h.",
+        "height": 780,
+        "width": 220,
+        "color": 5
+      },
+      "id": "nota-2",
+      "name": "Etapa 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Transformação\nMonta o **card** (alta criticidade ou urgência) e o **resumo** por tema.",
+        "height": 780,
+        "width": 220,
+        "color": 6
+      },
+      "id": "nota-3",
+      "name": "Etapa 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Decisão\n**Card individual?** separa card de resumo.\n**Tem foto?** usa a foto do autor.",
+        "height": 780,
+        "width": 440,
+        "color": 1
+      },
+      "id": "nota-4",
+      "name": "Etapa 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Notificação\nEnvia no **Telegram**: card com foto, card em texto (também se a foto falhar) ou resumo.",
+        "height": 780,
+        "width": 480,
+        "color": 2
+      },
+      "id": "nota-5",
+      "name": "Etapa 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Gravação\nMarca `alertado_em` para **não reenviar**.",
+        "height": 780,
+        "width": 220,
+        "color": 3
+      },
+      "id": "nota-6",
+      "name": "Etapa 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## A. Gatilho\nToda **sexta às 17h00** inicia o relatório.",
+        "height": 460,
+        "width": 220,
+        "color": 4
+      },
+      "id": "nota-a",
+      "name": "Etapa A",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -62,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## B. Consulta\n**Volume por tema** nos últimos 7 dias e quantas são de criticidade alta.",
+        "height": 460,
+        "width": 220,
+        "color": 5
+      },
+      "id": "nota-b",
+      "name": "Etapa B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        178,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## C. Consulta\nAs **5 proposições mais críticas** da semana, com resumo da IA.",
+        "height": 460,
+        "width": 220,
+        "color": 5
+      },
+      "id": "nota-c",
+      "name": "Etapa C",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        418,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## D. Consulta\n**Partido com mais proposições** na semana.",
+        "height": 460,
+        "width": 220,
+        "color": 5
+      },
+      "id": "nota-d",
+      "name": "Etapa D",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        658,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## E. Transformação\nJunta os resultados no **e-mail em HTML** e define o assunto.",
+        "height": 460,
+        "width": 220,
+        "color": 6
+      },
+      "id": "nota-e",
+      "name": "Etapa E",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        898,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## F. Notificação\nEnvia o relatório por **e-mail** (SMTP).",
+        "height": 460,
+        "width": 220,
+        "color": 2
+      },
+      "id": "nota-f",
+      "name": "Etapa F",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1138,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Legenda das cores\n🟩 Gatilho   🟦 Consulta ao banco   🟪 Transformação\n\n🟧 Decisão   🟫 Notificação   🟥 Gravação no banco",
+        "height": 190,
+        "width": 900,
+        "color": 7
+      },
+      "id": "nota-l",
+      "name": "Etapa L",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -62,
+        850
+      ]
     }
   ],
   "connections": {

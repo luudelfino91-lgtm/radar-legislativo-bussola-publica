@@ -207,19 +207,55 @@ nodes = [
     pg("Marcar como alertada", [1920, 0], Q_MARCAR, once=False, replacement="={{ $('Montar card').item.json.ids }}", node_id="f1-mark"),
     # ---------- Fluxo 2: digest semanal sexta 17h00 ----------
     {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 17 * * 5"}]}},
-     "id": "f2-trigger", "name": "Sexta 17h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 400]},
-    pg("Volume por tema", [240, 400], Q_VOLUME, node_id="f2-q1"),
-    pg("Top 5 criticas", [480, 400], Q_TOP5, node_id="f2-q2"),
-    pg("Partido mais ativo", [720, 400], Q_PARTIDO, node_id="f2-q3"),
-    {"parameters": {"jsCode": JS_DIGEST}, "id": "f2-html", "name": "Montar HTML", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [960, 400]},
+     "id": "f2-trigger", "name": "Sexta 17h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 650]},
+    pg("Volume por tema", [240, 650], Q_VOLUME, node_id="f2-q1"),
+    pg("Top 5 criticas", [480, 650], Q_TOP5, node_id="f2-q2"),
+    pg("Partido mais ativo", [720, 650], Q_PARTIDO, node_id="f2-q3"),
+    {"parameters": {"jsCode": JS_DIGEST}, "id": "f2-html", "name": "Montar HTML", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [960, 650]},
     {"parameters": {"fromEmail": "radar@seu-dominio.com.br", "toEmail": "diretoria@seu-dominio.com.br", "subject": "={{ $json.assunto }}",
                     "emailFormat": "html", "html": "={{ $json.html }}", "options": {}},
-     "id": "f2-email", "name": "Enviar e-mail executivo", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [1200, 400],
+     "id": "f2-email", "name": "Enviar e-mail executivo", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [1200, 650],
      "credentials": {"smtp": {"id": "REPLACE_IN_N8N_UI", "name": "SMTP (Radar)"}}},
 ]
 for n in nodes:
     if n["type"] == "n8n-nodes-base.postgres" and n["name"] in ("Volume por tema", "Top 5 criticas", "Partido mais ativo"):
         n["alwaysOutputData"] = True
+
+
+# ---------- Notas no canvas: cada nota envolve o(s) seu(s) no(s) e a cor indica o tipo de funcao ----------
+VERDE, AZUL, ROXO, LARANJA, MARROM, VERMELHO, CINZA = 4, 5, 6, 1, 2, 3, 7
+
+
+def nota(etapa, x, y, largura, altura, cor, texto):
+    return {"parameters": {"content": texto, "height": altura, "width": largura, "color": cor},
+            "id": f"nota-{etapa.lower()}", "name": f"Etapa {etapa}", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [x, y]}
+
+
+def alerta(etapa, x, largura, cor, titulo, texto):
+    return nota(etapa, x, -460, largura, 780, cor, f"## {etapa}. {titulo}\n{texto}")
+
+
+def digest(etapa, x, cor, titulo, texto):
+    return nota(etapa, x, 360, 220, 460, cor, f"## {etapa}. {titulo}\n{texto}")
+
+
+nodes += [
+    alerta("1", -60, 220, VERDE, "Gatilho", "Todo dia às **06h00** inicia o alerta."),
+    alerta("2", 420, 220, AZUL, "Consulta", "Busca proposições **não alertadas** e relevantes. Exige ingestão OK nas últimas 24 h."),
+    alerta("3", 660, 220, ROXO, "Transformação", "Monta o **card** (alta criticidade ou urgência) e o **resumo** por tema."),
+    alerta("4", 900, 440, LARANJA, "Decisão", "**Card individual?** separa card de resumo.\n**Tem foto?** usa a foto do autor."),
+    alerta("5", 1360, 480, MARROM, "Notificação",
+           "Envia no **Telegram**: card com foto, card em texto (também se a foto falhar) ou resumo."),
+    alerta("6", 1860, 220, VERMELHO, "Gravação", "Marca `alertado_em` para **não reenviar**."),
+    digest("A", -62, VERDE, "Gatilho", "Toda **sexta às 17h00** inicia o relatório."),
+    digest("B", 178, AZUL, "Consulta", "**Volume por tema** nos últimos 7 dias e quantas são de criticidade alta."),
+    digest("C", 418, AZUL, "Consulta", "As **5 proposições mais críticas** da semana, com resumo da IA."),
+    digest("D", 658, AZUL, "Consulta", "**Partido com mais proposições** na semana."),
+    digest("E", 898, ROXO, "Transformação", "Junta os resultados no **e-mail em HTML** e define o assunto."),
+    digest("F", 1138, MARROM, "Notificação", "Envia o relatório por **e-mail** (SMTP)."),
+    nota("L", -62, 850, 900, 190, CINZA, "## Legenda das cores\n🟩 Gatilho   🟦 Consulta ao banco   🟪 Transformação\n\n"
+         "🟧 Decisão   🟫 Notificação   🟥 Gravação no banco"),
+]
 
 
 def link(a, b):
