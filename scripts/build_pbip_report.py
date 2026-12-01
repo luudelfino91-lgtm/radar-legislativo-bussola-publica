@@ -316,11 +316,9 @@ def filtros_proposicoes(p, criticidade=True, partido=False):
 TOTAL_DICA = [(F, "Total proposicoes", "Proposições"), (F, "Proposicoes ALTO", "Criticidade ALTO"), (F, "Em urgencia", "Em urgência")]
 
 
-def temas_total(titulo, sub):
-    visual = barras("barChart", (TEMA, "nome"), [(F, "Total proposicoes", "Proposições", ROXO)], titulo, sub,
-                    dicas=TOTAL_DICA[1:], margem=42)
-    visual["objects"]["labels"][0]["properties"]["labelPosition"] = lit("OutsideEnd")
-    return visual
+def temas_empilhado(titulo, sub):
+    return barras("barChart", (TEMA, "nome"), [(MP, "Qtd demais", "Demais", ROXO), (MV, "Qtd ALTO", "Criticidade ALTO", VERM)], titulo, sub,
+                  dicas=TOTAL_DICA, ordem=(meas(F, "Total proposicoes"), "Descending"), margem=42, cor_rotulo="#FFFFFF")
 
 
 def pagina_radar():
@@ -328,7 +326,7 @@ def pagina_radar():
     filtros_proposicoes(p, partido=True)
     nota_direita(p, 954, "Filtros valem para a página inteira")
     painel(p, "kpis", 24, 118, 1232, 88, "HTML Radar KPIs")
-    p.add("temas", 24, 220, 470, 488, temas_total("Proposições por tema", "total por tema · passe o mouse para ver a criticidade ALTO"))
+    p.add("temas", 24, 220, 470, 488, temas_empilhado("Proposições por tema", "número: demais proposições · em vermelho, criticidade ALTO"))
     painel(p, "criticas", 510, 220, 746, 316, "HTML Radar Criticas")
     distribuicao = barras("hundredPercentStackedBarChart", (F, "todas"),
           [(MV, "Qtd ALTO", "ALTO", VERM), (MV, "Qtd MEDIO", "MÉDIO", AMBAR), (MV, "Qtd BAIXO", "BAIXO", "#C4C9D4")],

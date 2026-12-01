@@ -1,4 +1,4 @@
-# Checklist do desafio × entrega (conferido em 30/11/2026)
+# Checklist do desafio × entrega (conferido em 01/12/2026)
 
 Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciado do Projeto Integrador (Fase 1) e o DataCast (transcrição local, fora do git).
 
@@ -7,17 +7,17 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 |---|---|---|---|
 | 1 Exploração | Navegar endpoints, hipóteses, campos mantidos × descartados | ✅ | `notebooks/01_exploracao_api.ipynb` (executado com chamadas reais) |
 | 2 Extração | requests, paginação (while), try/except, JSON bruto salvo antes de transformar | ✅ | `src/extract.py`; testes de paginação e cache; começou com 7 dias, depois 30 |
-| 3 Transformação/carga | json_normalize, validações (nulos, datas, valores > 0, dedup), modelo fato/dimensão, SQLAlchemy | ✅ | `src/transform.py`, `src/load.py`, `sql/ddl_schema.sql`. No Supabase em 30/11: 385 proposições, 644 deputados, 8.597 votações, 460.821 votos nominais, 14.819 despesas, 12.050 orientações; upsert idempotente verificado |
+| 3 Transformação/carga | json_normalize, validações (nulos, datas, valores > 0, dedup), modelo fato/dimensão, SQLAlchemy | ✅ | `src/transform.py`, `src/load.py`, `sql/ddl_schema.sql`. No Supabase em 01/12: 401 proposições, 644 deputados, 8.597 votações, 460.821 votos nominais, 33.787 despesas, 12.050 orientações; upsert idempotente verificado |
 | 4 IA | Embeddings + cosseno (A) e resumo executivo (B); custo medido com 10 antes de escalar | ✅ | `src/ai_enrichment.py`; dry-run de 10 = US$ 0,0011; lote de 261 = US$ 0,032 |
-| 5 n8n + Git | Workflow exportado e funcionando; commits frequentes; .gitignore; requirements | ✅ | JSON importado em n8n real, alerta no Telegram e digest por e-mail enviados, workflow publicado |
+| 5 n8n + Git | Workflow exportado e funcionando; commits frequentes; .gitignore; requirements | ✅ | JSON importado em n8n real, alerta no Telegram e digest por e-mail enviados, workflow publicado no n8n Cloud em 01/12 |
 
 ## Entregáveis
 | Entregável | Situação | Observação |
 |---|---|---|
-| Repositório GitHub com pipeline, README, instruções | ⚠️ | Completo, mas **privado**: tornar público ou convidar o avaliador |
-| Banco populado com ≥ 30 dias | ✅ | Supabase (92 MB); proposições de 16/10 a 27/11 |
-| Link do banco em modo leitura no README | ⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada). Falta entregar a senha ao avaliador por canal privado |
-| Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_execucao_ok.jpg` (fluxo anterior ao novo formato do alerta) |
+| Repositório GitHub com pipeline, README, instruções | ✅ | Público desde 01/12 |
+| Banco populado com ≥ 30 dias | ✅ | Supabase (110 MB); proposições de 16/10 a 30/11 |
+| Link do banco em modo leitura no README | ⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada); dados de conexão no README. Falta entregar a senha ao avaliador por canal privado |
+| Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_execucao_ok.jpg` (instância local, fluxo anterior ao novo formato do alerta; trocar pelo print de uma execução no Cloud) |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
 | README com prints do resultado | ✅ | Banco, n8n, alerta no Telegram (formato atual) e 8 páginas do Power BI |
@@ -28,8 +28,8 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 |---|---|
 | Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 30 testes passando |
 | Modelagem | ✅ estrela com PKs/FKs/índices e views analíticas |
-| IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (265 de 385) e o limiar de relevância é permissivo |
-| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. ⚠️ n8n roda no PC (sem PC e Docker ligados, nada é enviado); o cron do GitHub atrasa horas; o disparo do digest de sexta pelo agendamento não foi confirmado |
+| IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (272 de 401) e o limiar de relevância é permissivo |
+| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud, com aviso de falhas no Telegram. ⚠️ disparos automáticos no Cloud ainda não confirmados; teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
 | Comunicação | ✅ README com prints, limitações e evidências; pitch com prints |
 
 ## Indicadores que o enunciado cita
@@ -47,7 +47,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 - O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n consulta/notifica e a ingestão roda fora (a imagem do n8n não tem Python). O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregue: alerta Telegram + digest.
 
 ## Pendências para entregar
-1. Convidar o avaliador (o repositório continua privado, por decisão do responsável).
-2. Entregar a senha do usuário de leitura por canal privado.
+1. Entregar a senha do usuário de leitura ao avaliador por canal privado.
+2. Confirmar o primeiro disparo automático no n8n Cloud e trocar o print da execução.
 
-Opcionais: n8n em servidor permanente; amostra rotulada à mão para calibrar tema e criticidade.
+Opcionais: plano pago ou servidor próprio para o n8n depois do teste gratuito; amostra rotulada à mão para calibrar tema e criticidade.
