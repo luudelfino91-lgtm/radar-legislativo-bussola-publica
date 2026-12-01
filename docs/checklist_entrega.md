@@ -14,7 +14,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 ## Entregáveis
 | Entregável | Situação | Observação |
 |---|---|---|
-| Repositório GitHub com pipeline, README, instruções | ✅ | Público desde 01/12 |
+| Repositório GitHub com pipeline, README, instruções | ⚠️ | Completo; **privado**, com acesso por convite. Falta convidar o avaliador |
 | Banco populado com ≥ 30 dias | ✅ | Supabase (110 MB); proposições de 16/10 a 30/11 |
 | Link do banco em modo leitura no README | ⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada); dados de conexão no README. Falta entregar a senha ao avaliador por canal privado |
 | Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_execucao_ok.jpg` (instância local, fluxo anterior ao novo formato do alerta; trocar pelo print de uma execução no Cloud) |
@@ -47,7 +47,8 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 - O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n consulta/notifica e a ingestão roda fora (a imagem do n8n não tem Python). O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregue: alerta Telegram + digest.
 
 ## Pendências para entregar
-1. Entregar a senha do usuário de leitura ao avaliador por canal privado.
-2. Confirmar o primeiro disparo automático no n8n Cloud e trocar o print da execução.
+1. Convidar o avaliador como colaborador do repositório (Settings → Collaborators).
+2. Entregar a senha do usuário de leitura ao avaliador por canal privado.
+3. Confirmar o primeiro disparo automático no n8n Cloud e trocar o print da execução.
 
 Opcionais: plano pago ou servidor próprio para o n8n depois do teste gratuito; amostra rotulada à mão para calibrar tema e criticidade.

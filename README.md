@@ -249,7 +249,7 @@ O print do n8n e o exemplo de card citado na seção 9 são do **formato anterio
 | Varredura de segredos | ✅ ver seção 11 |
 
 ## 10. Limitações conhecidas e próximos passos
-**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** entrega da senha do usuário de leitura ao avaliador (canal privado), confirmação do primeiro disparo automático no n8n Cloud e plano para depois do teste gratuito (14 dias a partir de 01/12/2026, até 1.000 execuções; sem plano pago os alertas param). O painel do Power BI já está publicado na web (link em 8.0.2).
+**Critérios de aceite do desafio:** ver [`docs/checklist_entrega.md`](docs/checklist_entrega.md). **O que ainda falta:** convite ao avaliador (o repositório é privado, com acesso por convite), entrega da senha do usuário de leitura ao avaliador (canal privado), confirmação do primeiro disparo automático no n8n Cloud e plano para depois do teste gratuito (14 dias a partir de 01/12/2026, até 1.000 execuções; sem plano pago os alertas param). O painel do Power BI já está publicado na web (link em 8.0.2).
 
 **Qualidade da IA (decisões e limites)**
 - **Critérios de criticidade:** o prompt define ALTO = muda custos/tributos/obrigações de forma ampla e/ou tramitação acelerada; MEDIO = nicho ou fase inicial; BAIXO = simbólico. Regra determinística por cima: urgência/pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO. Resultado em 01/12/2026: ALTO 6 · MEDIO 272 · BAIXO 123 em 401; o LLM é conservador. **Calibrar exige decisão do negócio.**
