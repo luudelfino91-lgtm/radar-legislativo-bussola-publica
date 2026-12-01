@@ -185,7 +185,7 @@ def medida_proj(m):
     return pj
 
 
-def barras(tipo, categoria, series, titulo, sub, dicas=(), ordem=None, legenda=False, margem=40, totais=False, unidade=None, cor_rotulo="#1F2937"):
+def barras(tipo, categoria, series, titulo, sub, dicas=(), ordem=None, legenda=False, margem=40, unidade=None, cor_rotulo="#1F2937"):
     """series: [(entidade, medida, rotulo, cor)]; dicas: [(entidade, medida, rotulo)]; ordem: (campo, direcao)."""
     q = {"queryState": {"Y": {"projections": [medida_proj(s) for s in series]}}}
     if categoria:
@@ -205,8 +205,6 @@ def barras(tipo, categoria, series, titulo, sub, dicas=(), ordem=None, legenda=F
             "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
             "categoryAxis": [{"properties": {"fontFamily": lit(FONTE), "fontSize": lit(9), "showAxisTitle": lit(False), "gridlineShow": lit(False),
                                              "maxMarginFactor": lit(margem), "labelColor": color("#374151")}}]}
-    if totais:
-        objs["totalLabels"] = [{"properties": {"show": lit(True), "fontFamily": lit(FONTE), "fontSize": lit(10)}}]
     return {"visualType": tipo, "query": q, "objects": objs, "visualContainerObjects": moldura(titulo, sub), "drillFilterOtherVisuals": True}
 
 
@@ -318,10 +316,10 @@ def filtros_proposicoes(p, criticidade=True, partido=False):
 TOTAL_DICA = [(F, "Total proposicoes", "Proposições"), (F, "Proposicoes ALTO", "Criticidade ALTO"), (F, "Em urgencia", "Em urgência")]
 
 
-def temas_empilhado(titulo, sub):
-    visual = barras("barChart", (TEMA, "nome"), [(MP, "Qtd demais", "Demais", ROXO), (MV, "Qtd ALTO", "Criticidade ALTO", VERM)], titulo, sub,
-                    dicas=TOTAL_DICA, ordem=(meas(F, "Total proposicoes"), "Descending"), margem=42, totais=True)
-    visual["objects"]["labels"] = [{"properties": {"show": lit(False)}}]  # so o total: o rotulo do segmento parecia o total do tema
+def temas_total(titulo, sub):
+    visual = barras("barChart", (TEMA, "nome"), [(F, "Total proposicoes", "Proposições", ROXO)], titulo, sub,
+                    dicas=TOTAL_DICA[1:], margem=42)
+    visual["objects"]["labels"][0]["properties"]["labelPosition"] = lit("OutsideEnd")
     return visual
 
 
@@ -330,7 +328,7 @@ def pagina_radar():
     filtros_proposicoes(p, partido=True)
     nota_direita(p, 954, "Filtros valem para a página inteira")
     painel(p, "kpis", 24, 118, 1232, 88, "HTML Radar KPIs")
-    p.add("temas", 24, 220, 470, 488, temas_empilhado("Proposições por tema", "total por tema · em vermelho, criticidade ALTO"))
+    p.add("temas", 24, 220, 470, 488, temas_total("Proposições por tema", "total por tema · passe o mouse para ver a criticidade ALTO"))
     painel(p, "criticas", 510, 220, 746, 316, "HTML Radar Criticas")
     distribuicao = barras("hundredPercentStackedBarChart", (F, "todas"),
           [(MV, "Qtd ALTO", "ALTO", VERM), (MV, "Qtd MEDIO", "MÉDIO", AMBAR), (MV, "Qtd BAIXO", "BAIXO", "#C4C9D4")],
