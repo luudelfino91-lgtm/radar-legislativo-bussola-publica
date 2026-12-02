@@ -1,0 +1,176 @@
+"""Gera docs/pitch_bussola_publica.pptx (6 slides) na identidade visual da Xperiun.
+
+Paleta e fontes lidas do site https://xperiun.com/pos/postech/ (fundo #00000A, destaques #9696FF/#6464FF,
+texto claro #F5F5FF/#C8C8FF; titulos em Syne, texto em Poppins). Sem logotipo: so texto.
+Rode: python scripts/build_pitch.py
+"""
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+RAIZ = Path(__file__).resolve().parent.parent
+DOCS, PR = RAIZ / "docs", RAIZ / "docs" / "prints_evidencias"
+
+FUNDO, CARTAO = RGBColor(0x00, 0x00, 0x0A), RGBColor(0x12, 0x12, 0x2E)
+ROXO, ROXO_FORTE = RGBColor(0x96, 0x96, 0xFF), RGBColor(0x64, 0x64, 0xFF)
+LILAS, CLARO, BRANCO = RGBColor(0xC8, 0xC8, 0xFF), RGBColor(0xF5, 0xF5, 0xFF), RGBColor(0xFF, 0xFF, 0xFF)
+TITULO, CORPO = "Syne", "Poppins"
+
+TIME = "SQUAD 22001"
+CURSO = "Pós Tech em Engenharia de Dados & IA · Xperiun"
+INTEGRANTES = "Filomena Bendje · Lucas Eduardo Prado Delfino"
+PROFESSOR = "Prof. Iago Braz"
+TOTAL = 6
+
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(13.33), Inches(7.5)
+L, A = prs.slide_width, prs.slide_height
+
+
+def retangulo(s, x, y, w, h, cor, forma=MSO_SHAPE.RECTANGLE):
+    r = s.shapes.add_shape(forma, x, y, w, h)
+    r.fill.solid(); r.fill.fore_color.rgb = cor; r.line.fill.background(); r.shadow.inherit = False
+    return r
+
+
+def texto(s, x, y, w, h, linhas, tam=16, cor=CLARO, fonte=CORPO, negrito=False, alinh=PP_ALIGN.LEFT,
+          ancora=MSO_ANCHOR.TOP, espaco=6):
+    caixa = s.shapes.add_textbox(x, y, w, h)
+    tf = caixa.text_frame; tf.word_wrap = True; tf.vertical_anchor = ancora
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    if isinstance(linhas, str):
+        linhas = [linhas]
+    for i, t in enumerate(linhas):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = alinh; p.space_after = Pt(espaco)
+        r = p.add_run(); r.text = t
+        r.font.size = Pt(tam); r.font.bold = negrito; r.font.name = fonte; r.font.color.rgb = cor
+    return caixa
+
+
+def base(num, titulo, notas=None):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    s.background.fill.solid(); s.background.fill.fore_color.rgb = FUNDO
+    retangulo(s, 0, 0, Inches(0.18), A, ROXO)
+    if titulo:
+        texto(s, Inches(0.7), Inches(0.45), Inches(11.9), Inches(0.9), titulo, tam=32, cor=BRANCO, fonte=TITULO, negrito=True)
+        retangulo(s, Inches(0.7), Inches(1.28), Inches(1.1), Inches(0.06), ROXO)
+    retangulo(s, Inches(0.7), Inches(6.98), L - Inches(1.4), Inches(0.01), RGBColor(0x2A, 0x2A, 0x55))
+    texto(s, Inches(0.7), Inches(7.07), Inches(10.5), Inches(0.3), f"{TIME} · {CURSO}", tam=10.5, cor=LILAS)
+    texto(s, L - Inches(2.1), Inches(7.07), Inches(1.4), Inches(0.3), f"{num} / {TOTAL}", tam=10.5, cor=ROXO,
+          negrito=True, alinh=PP_ALIGN.RIGHT)
+    if notas:
+        s.notes_slide.notes_text_frame.text = notas
+    return s
+
+
+def topicos(s, x, y, w, itens, tam=17, espaco=12):
+    caixa = s.shapes.add_textbox(x, y, w, Inches(4.8))
+    tf = caixa.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, (destaque, resto) in enumerate(itens):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(espaco)
+        a = p.add_run(); a.text = destaque + " "
+        a.font.size = Pt(tam); a.font.bold = True; a.font.name = CORPO; a.font.color.rgb = ROXO
+        b = p.add_run(); b.text = resto
+        b.font.size = Pt(tam); b.font.name = CORPO; b.font.color.rgb = CLARO
+
+
+def numero(s, x, y, w, valor, rotulo, tam=30):
+    retangulo(s, x, y, w, Inches(1.25), CARTAO, MSO_SHAPE.ROUNDED_RECTANGLE).adjustments[0] = 0.12
+    texto(s, x, y + Inches(0.14), w, Inches(0.6), valor, tam=tam, cor=ROXO, fonte=TITULO, negrito=True, alinh=PP_ALIGN.CENTER)
+    texto(s, x + Inches(0.1), y + Inches(0.78), w - Inches(0.2), Inches(0.4), rotulo, tam=11.5, cor=LILAS, alinh=PP_ALIGN.CENTER)
+
+
+def imagem(s, caminho, x, y, largura):
+    pic = s.shapes.add_picture(str(caminho), x, y, width=largura)
+    pic.line.color.rgb = RGBColor(0x2A, 0x2A, 0x55); pic.line.width = Pt(1)
+    return pic
+
+
+# 1. Capa ---------------------------------------------------------------
+s = base(1, None, "Capa. Projeto Integrador da Fase 1: pipeline de ETL com IA sobre os dados abertos da Câmara dos Deputados.")
+texto(s, Inches(0.9), Inches(1.0), Inches(8), Inches(0.4), "PROJETO INTEGRADOR · FASE 1", tam=13, cor=ROXO, negrito=True)
+texto(s, Inches(0.9), Inches(1.6), Inches(11.5), Inches(1.5), "Radar Legislativo", tam=60, cor=BRANCO, fonte=TITULO, negrito=True)
+texto(s, Inches(0.9), Inches(2.85), Inches(11.5), Inches(0.9), "Bússola Pública", tam=34, cor=ROXO, fonte=TITULO, negrito=True)
+texto(s, Inches(0.9), Inches(3.85), Inches(10.8), Inches(1.0),
+      "Do dado público ao alerta no Telegram às 06h: pipeline de ETL com IA sobre a API de Dados Abertos da Câmara dos Deputados",
+      tam=19, cor=CLARO)
+retangulo(s, Inches(0.9), Inches(5.0), Inches(1.1), Inches(0.06), ROXO)
+texto(s, Inches(0.9), Inches(5.25), Inches(11.5), Inches(1.6),
+      [TIME, INTEGRANTES, f"{CURSO}  ·  {PROFESSOR}", "Dezembro de 2026"], tam=15, cor=LILAS, espaco=4)
+
+# 2. Problema -----------------------------------------------------------
+s = base(2, "O problema da Bússola Pública",
+         "Cenário do guia: relatório semanal vendido a R$ 15 mil por mês por cliente, feito à mão por 2 analistas.")
+numero(s, Inches(0.7), Inches(1.75), Inches(3.8), "R$ 15 mil", "por mês, por cliente")
+numero(s, Inches(4.75), Inches(1.75), Inches(3.8), "2 analistas", "leem o site da Câmara à mão")
+numero(s, Inches(8.8), Inches(1.75), Inches(3.8), "zero", "histórico ou indicador medido")
+topicos(s, Inches(0.7), Inches(3.4), Inches(11.9), [
+    ("Sem base de dados:", "tudo vive em planilhas pessoais; o que foi consultado se perde."),
+    ("Classificação inconsistente:", "cada analista chama o tema do jeito que quer."),
+    ("Alertas dependem da memória:", "se o analista esquece, o cliente é pego desprevenido."),
+    ("Não escala:", "mais clientes significam mais horas de leitura manual."),
+], tam=18, espaco=14)
+
+# 3. Solução e arquitetura ---------------------------------------------
+s = base(3, "Como o pipeline resolve",
+         "Cinco etapas: exploração da API, extração com JSON bruto, transformação e carga, IA e automação.")
+topicos(s, Inches(0.7), Inches(1.7), Inches(5.0), [
+    ("Captura:", "API oficial da Câmara, com paginação e JSON bruto salvo antes de transformar."),
+    ("Banco:", "PostgreSQL no Supabase, em estrela; reexecutar não duplica."),
+    ("IA com função:", "embeddings dão o tema e o LLM resume e define a criticidade, que decidem o alerta."),
+    ("Automação:", "ingestão diária no GitHub Actions; n8n alerta às 06h e envia o e-mail executivo na sexta."),
+], tam=15, espaco=12)
+fundo_img = retangulo(s, Inches(6.0), Inches(2.0), Inches(6.7), Inches(3.7), RGBColor(0xF5, 0xF5, 0xFF), MSO_SHAPE.ROUNDED_RECTANGLE)
+fundo_img.adjustments[0] = 0.03
+imagem(s, DOCS / "architecture_diagram.png", Inches(6.15), Inches(2.5), Inches(6.4))
+
+# 4. Demonstração -------------------------------------------------------
+s = base(4, "Demonstração com dados reais",
+         "Dados do Supabase em 02/12/2026. Prints em docs/prints_evidencias/: banco, execução no n8n Cloud e card no Telegram.")
+larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
+for i, (v, r) in enumerate([("426", "proposições"), ("644", "deputados"), ("8.597", "votações"),
+                            ("460.821", "votos nominais"), ("35.010", "despesas CEAP")]):
+    numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
+topicos(s, Inches(0.7), Inches(3.05), Inches(9.9), [
+    ("IA no negócio:", "tema e criticidade decidem quem recebe card individual com foto e quem entra no resumo."),
+    ("Automação:", "n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado."),
+], tam=14, espaco=6)
+imagem(s, PR / "banco_supabase.png", Inches(0.7), Inches(4.2), Inches(4.9))
+imagem(s, PR / "n8n_cloud_execucao_ok.jpg", Inches(5.85), Inches(4.2), Inches(4.4))
+imagem(s, PR / "card_telegram_novo_formato.jpg", Inches(10.85), Inches(3.05), Inches(1.75))
+
+# 5. ROI ----------------------------------------------------------------
+s = base(5, "Retorno: premissas declaradas",
+         "O custo dos analistas não foi informado no guia; por isso o ROI aparece como fórmula, sem número inventado.")
+numero(s, Inches(0.7), Inches(1.75), Inches(3.8), "US$ 0,13", "de IA por 1.000 proposições")
+numero(s, Inches(4.75), Inches(1.75), Inches(3.8), "US$ 0", "para reexecutar sem novidades")
+numero(s, Inches(8.8), Inches(1.75), Inches(3.8), "06h00", "alerta diário, sem leitura manual")
+topicos(s, Inches(0.7), Inches(3.4), Inches(11.9), [
+    ("Medido:", "US$ 0,036 para classificar e resumir 291 proposições (carga de 20/11)."),
+    ("Premissa do CEO:", "2 analistas no relatório semanal manual, com custo não informado."),
+    ("Escala:", "mais clientes e temas custam processamento, não horas de analista."),
+    ("Fórmula:", "ROI = (horas manuais × custo/hora − custo de infra e IA) ÷ (custo de infra e IA)."),
+], tam=17, espaco=12)
+
+# 6. Painel e próximos passos ------------------------------------------
+s = base(6, "Painel no Power BI e próximos passos",
+         "Painel de 8 páginas publicado na web. A atualização é manual: o Power BI Service recusa o certificado SSL do Supabase sem gateway.")
+topicos(s, Inches(0.7), Inches(1.7), Inches(5.3), [
+    ("Painel de 8 páginas:", "radar executivo, evolução, partidos, CEAP, ficha, comparador e mapa de votos."),
+    ("Limite honesto:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual."),
+    ("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel, plano permanente do n8n e o Senado."),
+], tam=15, espaco=12)
+imagem(s, PR / "powerbi_1_radar.jpg", Inches(6.3), Inches(1.65), Inches(5.6))
+imagem(s, PR / "powerbi_7_mapa.jpg", Inches(6.3), Inches(5.0), Inches(2.9))
+texto(s, Inches(9.5), Inches(5.1), Inches(3.2), Inches(1.7),
+      ["Obrigado!", f"{TIME}", INTEGRANTES], tam=13, cor=LILAS, espaco=4)
+
+prs.save(DOCS / "pitch_bussola_publica.pptx")
+print("ok: pitch_bussola_publica.pptx")

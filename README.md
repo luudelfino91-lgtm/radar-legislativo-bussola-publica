@@ -2,6 +2,8 @@
 
 Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgvector) → IA (tema, resumo, criticidade) → alertas e digest via n8n.
 
+**SQUAD 22001** · Filomena Bendje e Lucas Eduardo Prado Delfino · Pós Tech em Engenharia de Dados & IA · Xperiun · Prof. Iago Braz · Projeto Integrador da Fase 1.
+
 **Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
 
 > **Status honesto (01/12/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker e, desde 01/12, n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#10-limitações-conhecidas-e-próximos-passos). Nenhum número deste documento foi inventado; o resumo de checagem contra o enunciado está em [`docs/checklist_entrega.md`](docs/checklist_entrega.md) e o plano de fechamento em [`docs/plano_fechamento.md`](docs/plano_fechamento.md).
