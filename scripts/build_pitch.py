@@ -87,8 +87,8 @@ def numero(s, x, y, w, valor, rotulo, tam=30):
     texto(s, x + Inches(0.1), y + Inches(0.78), w - Inches(0.2), Inches(0.4), rotulo, tam=11.5, cor=LILAS, alinh=PP_ALIGN.CENTER)
 
 
-def imagem(s, caminho, x, y, largura):
-    pic = s.shapes.add_picture(str(caminho), x, y, width=largura)
+def imagem(s, caminho, x, y, largura=None, height=None):
+    pic = s.shapes.add_picture(str(caminho), x, y, width=largura, height=height)
     pic.line.color.rgb = RGBColor(0x2A, 0x2A, 0x55); pic.line.width = Pt(1)
     return pic
 
@@ -133,18 +133,22 @@ imagem(s, DOCS / "architecture_diagram.png", Inches(6.15), Inches(2.5), Inches(6
 
 # 4. Demonstração -------------------------------------------------------
 s = base(4, "Demonstração com dados reais",
-         "Dados do Supabase em 02/12/2026. Prints em docs/prints_evidencias/: banco, execução no n8n Cloud e card no Telegram.")
+         "Dados do Supabase em 02/12/2026. Fluxo do n8n redesenhado a partir do workflow exportado; a execução automática de 02/12 às 06h20 "
+         "(sucesso) está em docs/prints_evidencias/n8n_cloud_execucao_ok.jpg. Card real recebido no Telegram.")
 larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
 for i, (v, r) in enumerate([("426", "proposições"), ("644", "deputados"), ("8.597", "votações"),
                             ("460.821", "votos nominais"), ("35.010", "despesas CEAP")]):
     numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
-topicos(s, Inches(0.7), Inches(3.05), Inches(9.9), [
-    ("IA no negócio:", "tema e criticidade decidem quem recebe card individual com foto e quem entra no resumo."),
-    ("Automação:", "n8n consulta o banco, monta o card, envia ao Telegram e marca como alertado."),
-], tam=14, espaco=6)
-imagem(s, PR / "banco_supabase.png", Inches(0.7), Inches(4.2), Inches(4.9))
-imagem(s, PR / "n8n_cloud_execucao_ok.jpg", Inches(5.85), Inches(4.2), Inches(4.4))
-imagem(s, PR / "card_telegram_novo_formato.jpg", Inches(10.85), Inches(3.05), Inches(1.75))
+ALT = Inches(3.2)
+fluxo = imagem(s, DOCS / "fluxo_n8n.png", Inches(0.7), Inches(3.05), height=ALT)
+tg = imagem(s, PR / "card_telegram_novo_formato.jpg", Inches(0.7) + fluxo.width + Inches(0.35), Inches(3.05), height=ALT)
+texto(s, Inches(0.7), Inches(6.35), fluxo.width, Inches(0.3), "Fluxo no n8n Cloud: alerta diário às 06h e e-mail semanal", tam=11, cor=LILAS)
+texto(s, tg.left, Inches(6.35), tg.width + Inches(0.3), Inches(0.3), "Card no Telegram", tam=11, cor=LILAS)
+xt = tg.left + tg.width + Inches(0.35)
+topicos(s, xt, Inches(3.05), L - xt - Inches(0.7), [
+    ("IA no negócio:", "tema e criticidade decidem quem recebe card com foto e quem entra no resumo."),
+    ("Automação:", "o n8n consulta, envia e marca como alertado."),
+], tam=13, espaco=10)
 
 # 5. ROI ----------------------------------------------------------------
 s = base(5, "Retorno: premissas declaradas",
@@ -162,15 +166,21 @@ topicos(s, Inches(0.7), Inches(3.4), Inches(11.9), [
 # 6. Painel e próximos passos ------------------------------------------
 s = base(6, "Painel no Power BI e próximos passos",
          "Painel de 8 páginas publicado na web. A atualização é manual: o Power BI Service recusa o certificado SSL do Supabase sem gateway.")
-topicos(s, Inches(0.7), Inches(1.7), Inches(5.3), [
-    ("Painel de 8 páginas:", "radar executivo, evolução, partidos, CEAP, ficha, comparador e mapa de votos."),
-    ("Limite honesto:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual."),
-    ("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel, plano permanente do n8n e o Senado."),
-], tam=15, espaco=12)
-imagem(s, PR / "powerbi_1_radar.jpg", Inches(6.3), Inches(1.65), Inches(5.6))
-imagem(s, PR / "powerbi_7_mapa.jpg", Inches(6.3), Inches(5.0), Inches(2.9))
-texto(s, Inches(9.5), Inches(5.1), Inches(3.2), Inches(1.7),
-      ["Obrigado!", f"{TIME}", INTEGRANTES], tam=13, cor=LILAS, espaco=4)
+colw = Inches(3.9)
+for k, itens in enumerate([
+        [("Painel de 8 páginas:", "radar executivo, evolução, partidos, CEAP, ficha, comparador e mapa de votos.")],
+        [("Limite honesto:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual.")],
+        [("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel, plano permanente do n8n e o Senado.")]]):
+    topicos(s, Inches(0.7) + k * (colw + Inches(0.2)), Inches(1.65), colw, itens, tam=13.5)
+LARG = Inches(3.9)
+for k, (arq, legenda) in enumerate([("powerbi_1_radar.jpg", "Radar executivo"), ("powerbi_6_comparar.jpg", "Comparador"),
+                                    ("powerbi_7_mapa.jpg", "Mapa de votos")]):
+    x = Inches(0.7) + k * (LARG + Inches(0.2))
+    imagem(s, PR / arq, x, Inches(3.25), largura=LARG)
+    texto(s, x, Inches(5.58), LARG, Inches(0.3), legenda, tam=11, cor=LILAS)
+texto(s, Inches(0.7), Inches(6.3), Inches(11.9), Inches(0.3), f"Obrigado!  ·  {TIME}  ·  {INTEGRANTES}", tam=12, cor=ROXO, negrito=True)
 
-prs.save(DOCS / "pitch_bussola_publica.pptx")
-print("ok: pitch_bussola_publica.pptx")
+import sys
+saida = Path(sys.argv[1]) if len(sys.argv) > 1 else DOCS / "pitch_bussola_publica.pptx"
+prs.save(saida)
+print("ok:", saida)
