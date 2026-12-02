@@ -50,4 +50,4 @@ Link clicável: na coluna `url_inteiro_teor`, em Ferramentas de coluna → **Cat
 ## 4. Publicar
 - **Salvar o `.pbix`** no repositório só se não tiver credenciais embutidas (o `.pbix` guarda o servidor, não a senha; confira antes de commitar).
 - **Publicar no serviço** (powerbi.com): botão *Publicar* no Desktop; exige login Microsoft. Compartilhar com outras pessoas exige licença Pro/Fabric. Para o portfólio, o mais seguro é **prints do painel** no README e nos slides (e o `.pbix` opcional).
-- Atualização agendada exige o *gateway* de dados ou a conexão direta do serviço ao Supabase com as credenciais do usuário de leitura.
+- Atualização agendada: **testada em 02/12/2026 e não funcionou sem gateway.** O Service recusa o certificado SSL do Supabase ("The remote certificate is invalid according to the validation procedure") ao salvar a credencial, e a janela não oferece a opção de conexão criptografada. A atualização é manual (Refresh no Desktop e republicar). Alternativas: gateway com o certificado do Supabase instalado (a máquina precisa ficar ligada) ou uma fonte de dados que o Service leia sem gateway.
