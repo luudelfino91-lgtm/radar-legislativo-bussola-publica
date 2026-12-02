@@ -221,6 +221,8 @@ Os 90 registros em quarentena = 83 estornos + 7 fora da fórmula. A fato só rec
 ### 8.3 Acesso de leitura ao banco
 Usuário somente leitura `radar_leitura.<ref-do-projeto>` no Supabase (`scripts/setup_readonly.py`; privilégios em [`sql/readonly_role.sql`](sql/readonly_role.sql)). Provado: `SELECT` nas tabelas e views funciona; `INSERT`, `DELETE` e `DROP` são negados ([`validacao_acesso_leitura.txt`](docs/prints_evidencias/validacao_acesso_leitura.txt)). A **senha não está no repositório**: é entregue ao avaliador por canal privado (host: pooler do projeto, porta 5432, banco `postgres`, SSL).
 
+**API REST do Supabase fechada (02/12/2026):** por padrão o Supabase concede ao papel público `anon` todos os privilégios do schema `public`, e as tabelas não têm RLS; qualquer pessoa com a chave pública poderia ler e alterar os dados pela API REST. O projeto não usa essa API, então os privilégios de `anon` e `authenticated` foram revogados ([`sql/seguranca_revogar_anon.sql`](sql/seguranca_revogar_anon.sql)), inclusive para tabelas futuras. Conferido depois: zero privilégios restantes, `radar_leitura` continua lendo e sem escrita, e a ingestão (`postgres`) segue normal.
+
 ### 8.4 Indicadores do desafio (consultas reais no Supabase)
 Views `vw_volume_semanal_tema` (proposições por tema por semana), `vw_ranking_partidos_votacoes` (em 01/12/2026, partido que mais propôs: PT 89 proposições, PL 75) e `vw_deputados_atividade` (deputado mais ativo: Rubens Pereira Júnior, PT, 40 proposições de autoria e 1.019 votos nominais).
 
