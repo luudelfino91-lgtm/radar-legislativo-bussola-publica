@@ -6,6 +6,9 @@ Rode: python scripts/build_pitch.py
 """
 from pathlib import Path
 
+import io
+
+from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -88,7 +91,7 @@ def numero(s, x, y, w, valor, rotulo, tam=30):
 
 
 def imagem(s, caminho, x, y, largura=None, height=None):
-    pic = s.shapes.add_picture(str(caminho), x, y, width=largura, height=height)
+    pic = s.shapes.add_picture(caminho if isinstance(caminho, io.BytesIO) else str(caminho), x, y, width=largura, height=height)
     pic.line.color.rgb = RGBColor(0x2A, 0x2A, 0x55); pic.line.width = Pt(1)
     return pic
 
@@ -140,9 +143,12 @@ for i, (v, r) in enumerate([("426", "proposições"), ("644", "deputados"), ("8.
                             ("460.821", "votos nominais"), ("35.010", "despesas CEAP")]):
     numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
 ALT = Inches(3.2)
-fluxo = imagem(s, DOCS / "fluxo_n8n.png", Inches(0.7), Inches(3.05), height=ALT)
+# print original do canvas do n8n (os dois fluxos), sem o botao "Execute" que aparece na base da captura
+_orig = Image.open(PR / "fluxo_n8n_original.png").convert("RGB")
+_buf = io.BytesIO(); _orig.crop((0, 0, _orig.width, 515)).save(_buf, "PNG"); _buf.seek(0)
+fluxo = imagem(s, _buf, Inches(0.7), Inches(3.05), height=ALT)
 tg = imagem(s, PR / "card_telegram_novo_formato.jpg", Inches(0.7) + fluxo.width + Inches(0.35), Inches(3.05), height=ALT)
-texto(s, Inches(0.7), Inches(6.35), fluxo.width, Inches(0.3), "Fluxo no n8n Cloud: alerta diário às 06h e e-mail semanal", tam=11, cor=LILAS)
+texto(s, Inches(0.7), Inches(6.35), fluxo.width, Inches(0.3), "Fluxo no n8n Cloud: alerta diário às 06h (acima) e relatório semanal (abaixo)", tam=11, cor=LILAS)
 texto(s, tg.left, Inches(6.35), tg.width + Inches(0.3), Inches(0.3), "Card no Telegram", tam=11, cor=LILAS)
 xt = tg.left + tg.width + Inches(0.35)
 topicos(s, xt, Inches(3.05), L - xt - Inches(0.7), [
