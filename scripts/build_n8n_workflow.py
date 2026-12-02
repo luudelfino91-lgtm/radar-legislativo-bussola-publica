@@ -181,6 +181,8 @@ def telegram(name, pos, node_id, botoes=False, foto=False):
          "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}}
     if foto:  # se o Telegram recusar a foto, o item segue pela saida de erro e vai como card de texto
         n["onError"] = "continueErrorOutput"
+    # falha de rede pontual (ex.: ECONNRESET em 02/12/2026) nao deve derrubar o alerta: ate 3 tentativas, 3 s entre elas
+    n.update(retryOnFail=True, maxTries=3, waitBetweenTries=3000)
     return n
 
 

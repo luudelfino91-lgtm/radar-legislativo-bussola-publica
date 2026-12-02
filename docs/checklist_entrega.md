@@ -17,7 +17,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Repositório GitHub com pipeline, README, instruções | ⚠️ | Completo; **privado**, com acesso por convite. Falta convidar o avaliador |
 | Banco populado com ≥ 30 dias | ✅ | Supabase (110 MB); proposições de 16/10 a 30/11 |
 | Link do banco em modo leitura no README | ⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada); dados de conexão no README. Falta entregar a senha ao avaliador por canal privado |
-| Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_execucao_ok.jpg` (instância local, fluxo anterior ao novo formato do alerta; trocar pelo print de uma execução no Cloud) |
+| Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`; print em `docs/prints_evidencias/n8n_cloud_execucao_ok.jpg` (n8n Cloud, execução automática de 02/12 às 06h20; o print antigo, da instância local, segue em `n8n_execucao_ok.jpg`) |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
 | README com prints do resultado | ✅ | Banco, n8n, alerta no Telegram (formato atual) e 8 páginas do Power BI |
@@ -29,7 +29,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 30 testes passando |
 | Modelagem | ✅ estrela com PKs/FKs/índices e views analíticas |
 | IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (272 de 401) e o limiar de relevância é permissivo |
-| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud, com aviso de falhas no Telegram. ⚠️ disparos automáticos no Cloud ainda não confirmados; teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
+| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud, com aviso de falhas no Telegram. ✅ disparo automático confirmado em 02/12 (06h20; o das 06h00 falhou por rede e o retry foi ligado). ⚠️ teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
 | Comunicação | ✅ README com prints, limitações e evidências; pitch com prints |
 
 ## Indicadores que o enunciado cita
@@ -49,6 +49,6 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 ## Pendências para entregar
 1. Convidar o avaliador como colaborador do repositório (Settings → Collaborators).
 2. Entregar a senha do usuário de leitura ao avaliador por canal privado.
-3. Confirmar o primeiro disparo automático no n8n Cloud e trocar o print da execução.
+3. Decidir o plano do n8n Cloud antes do fim do teste gratuito (por volta de 15/12).
 
 Opcionais: plano pago ou servidor próprio para o n8n depois do teste gratuito; amostra rotulada à mão para calibrar tema e criticidade.

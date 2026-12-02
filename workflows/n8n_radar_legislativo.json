@@ -172,7 +172,10 @@
           "name": "Telegram Bot (Radar)"
         }
       },
-      "onError": "continueErrorOutput"
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
@@ -220,7 +223,10 @@
           "id": "REPLACE_IN_N8N_UI",
           "name": "Telegram Bot (Radar)"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
@@ -245,7 +251,10 @@
           "id": "REPLACE_IN_N8N_UI",
           "name": "Telegram Bot (Radar)"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {

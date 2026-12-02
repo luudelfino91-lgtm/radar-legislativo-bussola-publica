@@ -19,3 +19,6 @@ certs/
 # Power BI: cache local de dados e configuracoes do usuario
 powerbi/**/.pbi/
 powerbi/**/*.abf
+
+# Documentacao e exigencias do projeto (material do curso, so local)
+documentacao_do_projeto/
