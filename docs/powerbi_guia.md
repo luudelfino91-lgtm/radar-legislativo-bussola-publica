@@ -1,6 +1,6 @@
 # Painel no Power BI (Desktop + Serviço)
 
-Objetivo: o "dashboard se tiver" do desafio, lendo as views do Supabase. **Status: ainda não construído** (guia + consultas prontas).
+Guia para montar um painel do zero lendo o Supabase. **O painel do projeto já está construído e publicado:** veja [`powerbi.md`](powerbi.md). O que segue é o roteiro inicial, mais simples (4 páginas).
 
 ## 0. Estrutura recomendada (modelo)
 **Modo:** *Importar* (dados pequenos, mais rápido, funciona sem o banco aberto). **Não importe a coluna `embedding`** (vetor de 1.536 números; pesa e não serve ao painel): na seleção da tabela `fact_proposicoes`, desmarque `embedding`.

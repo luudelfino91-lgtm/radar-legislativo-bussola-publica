@@ -1,5 +1,7 @@
 # Análise estatística da base: o que não está no HTML e tem impacto
 
+> **Retrato de 30/11/2026**, mantido como registro. Compara a base com uma proposta de painel em HTML anterior ao Power BI, que não está neste repositório. Os números não são os atuais ([README](../README.md#3-resultados)), e os problemas marcados como corrigidos descrevem a situação anterior à correção.
+
 Base copiada do Supabase em 30/11/2026 com o usuário somente leitura. Comparação com a proposta de painel em HTML (números de 20/11). Nada foi alterado no banco.
 
 ## O HTML está desatualizado

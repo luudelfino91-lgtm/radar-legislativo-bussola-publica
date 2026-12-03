@@ -139,8 +139,8 @@ s = base(4, "Demonstração com dados reais",
          "Dados do Supabase em 02/12/2026. Fluxo do n8n redesenhado a partir do workflow exportado; a execução automática de 02/12 às 06h20 "
          "(sucesso) está em docs/prints_evidencias/n8n_cloud_execucao_ok.jpg. Card real recebido no Telegram.")
 larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
-for i, (v, r) in enumerate([("426", "proposições"), ("644", "deputados"), ("8.597", "votações"),
-                            ("460.821", "votos nominais"), ("35.010", "despesas CEAP")]):
+for i, (v, r) in enumerate([("452", "proposições"), ("644", "deputados"), ("8.716", "votações"),
+                            ("462.903", "votos nominais"), ("35.612", "despesas CEAP")]):
     numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
 ALT = Inches(3.2)
 # print original do canvas do n8n (os dois fluxos), sem o botao "Execute" que aparece na base da captura

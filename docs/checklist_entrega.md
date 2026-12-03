@@ -1,6 +1,6 @@
 # Checklist do desafio × entrega (conferido em 01/12/2026)
 
-Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciado do Projeto Integrador (Fase 1) e o DataCast (transcrição local, fora do git).
+Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciado do Projeto Integrador (Fase 1) e o DataCast (cópias locais, fora do git). Os números são os da data da conferência; os atuais estão no [README](../README.md#3-resultados).
 
 ## Etapas
 | Etapa | Pedido | Situação | Evidência |
