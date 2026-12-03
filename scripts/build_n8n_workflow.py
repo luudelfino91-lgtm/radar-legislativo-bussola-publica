@@ -1,4 +1,4 @@
-"""Gera workflows/n8n_radar_legislativo.json (dois fluxos). Credenciais so por referencia (nome), nunca valores."""
+"""Gera workflows/n8n_radar_legislativo.json (um workflow: disparo da ingestao, alerta, digest e aviso de erro). Credenciais so por referencia (nome), nunca valores."""
 import json
 from pathlib import Path
 
@@ -150,6 +150,18 @@ const html = `<div style="font-family:Arial,sans-serif;max-width:680px"><h2>Rada
   `<p style="color:#888;font-size:12px">Bússola Pública · gerado automaticamente a partir do Supabase.</p></div>`;
 return [{ json: { html, assunto: `Radar Legislativo — semana com ${total} proposições` } }];"""
 
+# conferencia das 05h45: a ingestao disparada as 05h00 terminou com sucesso?
+Q_ATRASO = """SELECT coalesce(to_char(max(finalizado_em) FILTER (WHERE status = 'OK') AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI'), 'nunca') AS ultima_ok,
+       count(*) FILTER (WHERE status = 'OK' AND finalizado_em > now() - interval '60 minutes') = 0 AS atrasada
+FROM pipeline_runs;"""
+
+URL_DISPARO = "https://api.github.com/repos/luudelfino91-lgtm/radar-legislativo-bussola-publica/actions/workflows/ingestao.yml/dispatches"
+
+TXT_ATRASO = ("=Radar Legislativo: a ingestão desta manhã NÃO terminou até as 05h45. "
+              "Última execução com sucesso: {{ $json.ultima_ok }}. Confira o GitHub Actions antes do alerta das 06h00.")
+
+TXT_ERRO = r"""={{ (() => { const esc = s => String(s ?? 'n/d').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); const ex = $json.execution || {}; const erro = ex.error || ($json.trigger || {}).error || {}; return '⚠️ <b>Falha no workflow</b>\n' + esc(($json.workflow || {}).name) + '\n<b>Nó:</b> ' + esc(ex.lastNodeExecuted || (erro.node || {}).name) + '\n<b>Erro:</b> ' + esc(String(erro.message || 'sem mensagem').slice(0, 500)) + (ex.url ? '\n<a href="' + esc(ex.url) + '">Abrir execução</a>' : ''); })() }}"""
+
 PG = {"postgres": {"id": "REPLACE_IN_N8N_UI", "name": "Supabase Postgres (Radar)"}}
 
 
@@ -260,6 +272,40 @@ nodes += [
 ]
 
 
+# ---------- Fluxo 3: disparo e conferencia da ingestao | Fluxo 4: aviso de erro ----------
+def aviso(name, pos, node_id, texto):
+    n = telegram(name, pos, node_id)
+    n["parameters"]["text"] = texto
+    return n
+
+
+nodes += [
+    {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 5 * * *"}]}},
+     "id": "f3-trigger", "name": "Diario 05h00", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, -900]},
+    {"parameters": {"method": "POST", "url": URL_DISPARO, "authentication": "predefinedCredentialType", "nodeCredentialType": "githubApi",
+                    "sendHeaders": True, "headerParameters": {"parameters": [{"name": "Accept", "value": "application/vnd.github+json"}]},
+                    "sendBody": True, "specifyBody": "json", "jsonBody": '{ "ref": "main", "inputs": { "days": "3" } }', "options": {}},
+     "id": "f3-http", "name": "Disparar ingestao no GitHub", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [480, -900],
+     "credentials": {"githubApi": {"id": "REPLACE_IN_N8N_UI", "name": "GitHub Actions (Radar)"}},
+     "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 5000},
+    {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "45 5 * * *"}]}},
+     "id": "f3-trigger-conf", "name": "Diario 05h45", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [720, -900]},
+    pg("Conferir ingestao", [960, -900], Q_ATRASO, node_id="f3-query"),
+    se("Ingestao atrasada?", [1200, -900], "f3-if", "={{ $json.atrasada }}", {"type": "boolean", "operation": "true", "singleValue": True}),
+    aviso("Avisar atraso Telegram", [1440, -900], "f3-telegram", TXT_ATRASO),
+    {"parameters": {}, "id": "f4-trigger", "name": "Quando um fluxo falhar", "type": "n8n-nodes-base.errorTrigger", "typeVersion": 1,
+     "position": [0, 1300]},
+    aviso("Avisar erro Telegram", [480, 1300], "f4-telegram", TXT_ERRO),
+    nota("G", -60, -1120, 220, 420, VERDE, "## G. Gatilho\nTodo dia às **05h00** inicia a ingestão."),
+    nota("H", 420, -1120, 220, 420, MARROM, "## H. Disparo\nChama o **GitHub Actions**. Token restrito ao repositório (Actions: leitura e escrita)."),
+    nota("I", 660, -1120, 220, 420, VERDE, "## I. Gatilho\nÀs **05h45** confere a ingestão."),
+    nota("J", 900, -1120, 440, 420, AZUL, "## J. Conferência\nHouve ingestão com sucesso nos **últimos 60 minutos**?"),
+    nota("K", 1380, -1120, 220, 420, MARROM, "## K. Notificação\nSó avisa no Telegram se estiver **atrasada**."),
+    nota("M", -62, 1080, 220, 420, VERDE, "## M. Gatilho de erro\nDispara quando uma **execução automática** deste workflow falha."),
+    nota("N", 420, 1080, 220, 420, MARROM, "## N. Notificação\nEnvia ao Telegram o nó que falhou e a mensagem de erro."),
+]
+
+
 def link(a, b):
     return {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
 
@@ -269,7 +315,10 @@ for a, b in [("Diario 06h00", "Proposicoes novas criticas"),
              ("Proposicoes novas criticas", "Montar card"), ("Montar card", "Card individual?"),
              ("Enviar card Telegram", "Marcar como alertada"), ("Enviar resumo Telegram", "Marcar como alertada"),
              ("Sexta 17h00", "Volume por tema"), ("Volume por tema", "Top 5 criticas"), ("Top 5 criticas", "Partido mais ativo"),
-             ("Partido mais ativo", "Montar HTML"), ("Montar HTML", "Enviar e-mail executivo")]:
+             ("Partido mais ativo", "Montar HTML"), ("Montar HTML", "Enviar e-mail executivo"),
+             ("Diario 05h00", "Disparar ingestao no GitHub"), ("Diario 05h45", "Conferir ingestao"),
+             ("Conferir ingestao", "Ingestao atrasada?"), ("Ingestao atrasada?", "Avisar atraso Telegram"),
+             ("Quando um fluxo falhar", "Avisar erro Telegram")]:
     connections.update(link(a, b))
 
 

@@ -22,13 +22,14 @@ for a, c in wf["connections"].items():
         for o in outs:
             assert o["node"] in nodes, f"destino inexistente {o['node']}"
 triggers = [n for n in wf["nodes"] if n["type"].endswith("scheduleTrigger")]
-assert [t["parameters"]["rule"]["interval"][0]["expression"] for t in triggers] == ["0 6 * * *", "0 17 * * 5"]
+assert sorted(t["parameters"]["rule"]["interval"][0]["expression"] for t in triggers) == ["0 17 * * 5", "0 5 * * *", "0 6 * * *", "45 5 * * *"]
+assert sum(n["type"].endswith("errorTrigger") for n in wf["nodes"]) == 1, "falta o gatilho de erro"
 blob = json.dumps(wf)
 assert not re.search(r"(sk-[A-Za-z0-9]{20,}|\d{8,10}:[A-Za-z0-9_-]{30,}|postgres(ql)?://[^\"]*:[^\"@]+@)", blob), "possivel segredo no JSON"
 for n in wf["nodes"]:
     for cred in n.get("credentials", {}).values():
         assert set(cred) == {"id", "name"}, "credencial deve ter so id/nome"
-print(f"estrutura OK: {len(nodes)} nos, {sum(len(o) for c in wf['connections'].values() for o in c['main'])} conexoes, 2 triggers cron, sem segredos")
+print(f"estrutura OK: {len(nodes)} nos, {sum(len(o) for c in wf['connections'].values() for o in c['main'])} conexoes, 4 triggers cron e 1 de erro, sem segredos")
 
 eng = load.get_engine()
 results = {}
