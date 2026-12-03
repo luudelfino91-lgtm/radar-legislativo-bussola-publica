@@ -29,7 +29,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 30 testes passando |
 | Modelagem | ✅ estrela com PKs/FKs/índices e views analíticas |
 | IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (272 de 401) e o limiar de relevância é permissivo |
-| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud, com aviso de falhas no Telegram. ✅ disparo automático confirmado em 02/12 (06h20; o das 06h00 falhou por rede e o retry foi ligado). ⚠️ teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
+| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud (um workflow unificado desde 03/12), com aviso de falhas no Telegram. ✅ disparo automático confirmado em 02/12 (06h20; o das 06h00 falhou por rede e o retry foi ligado). ⚠️ teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
 | Comunicação | ✅ README com prints, limitações e evidências; pitch com prints |
 
 ## Indicadores que o enunciado cita

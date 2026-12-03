@@ -31,12 +31,14 @@ Por padrão o Supabase concede ao papel público `anon` todos os privilégios do
 
 Em 03/12 a base foi atualizada por disparo manual (`--days 3`, cerca de 7 min, 26 itens na IA por US$ 0,003, [execução](https://github.com/luudelfino91-lgtm/radar-legislativo-bussola-publica/actions/runs/47074386135)).
 
-### Disparo pelo n8n (ainda não ativo)
+### Disparo pelo n8n (ativo desde 03/12/2026)
 
 O workflow do n8n tem um ramo próprio para isso:
 
 - **05h00:** chama o `workflow_dispatch` da ingestão (`--days 3`). O cron do GitHub continua como reserva.
 - **05h45:** se nenhuma ingestão terminou com sucesso nos últimos 60 minutos, avisa no Telegram.
+
+Testado em 03/12 pelo próprio nó do n8n: o disparo criou a [execução 47100558297](https://github.com/luudelfino91-lgtm/radar-legislativo-bussola-publica/actions/runs/47100558297), concluída com sucesso em cerca de 6 minutos. O token *fine-grained* vale só para este repositório e **vence em 03/03/2027**; depois disso o disparo falha até ser renovado.
 
 ## n8n
 
@@ -52,7 +54,7 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 | sexta, 17h00 | envia o digest por e-mail |
 | erro em execução automática | avisa no Telegram o nó e a mensagem (*Error Trigger*) |
 
-> **Situação em 03/12/2026:** o n8n Cloud ainda roda a versão anterior, separada (alerta e digest em um workflow, aviso de falhas em outro). A versão unificada ainda não foi importada.
+> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). A primeira rodada automática dela ainda não aconteceu.
 
 ### n8n Cloud (em uso desde 01/12/2026)
 

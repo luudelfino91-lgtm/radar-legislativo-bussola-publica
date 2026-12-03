@@ -135,7 +135,7 @@ Flags úteis: `--despesas-n 513` (CEAP de todos os deputados), `--votos-days 140
 | Peça | O que faz | Como configurar |
 |---|---|---|
 | GitHub Actions | ingestão diária (cron às 05h30, que pode atrasar mais de um dia) | [ingestão](docs/operacao.md#ingestão-diária-github-actions) |
-| n8n Cloud ou Docker (um workflow) | disparo da ingestão 05h00, conferência 05h45, alerta 06h00, digest sexta 17h00 e aviso de erro. ⚠️ a versão unificada ainda não foi importada no n8n Cloud | [n8n](docs/operacao.md#n8n) |
+| n8n Cloud ou Docker (um workflow) | disparo da ingestão 05h00, conferência 05h45, alerta 06h00, digest sexta 17h00 e aviso de erro. ✅ publicado no n8n Cloud em 03/12 | [n8n](docs/operacao.md#n8n) |
 
 O alerta só dispara se houve ingestão com sucesso nas últimas 24 h.
 
@@ -358,7 +358,7 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 - Convidar o avaliador (o repositório é privado, com acesso por convite).
 - Entregar ao avaliador a senha do usuário de leitura, por canal privado.
-- ⚠️ Importar e publicar o [workflow unificado](docs/operacao.md#n8n) no n8n Cloud (exige o token do GitHub e o chat ID) e desativar os antigos.
+- ⚠️ Confirmar a primeira rodada automática do [workflow unificado](docs/operacao.md#n8n) (publicado em 03/12): disparo 05h00, conferência 05h45 e alerta 06h00 em 04/12, digest às 17h00.
 - ⚠️ Definir o plano do n8n: o teste gratuito do n8n Cloud vence por volta de **15/12/2026** e, sem plano pago, os alertas param.
 
 ### Limitações conhecidas
