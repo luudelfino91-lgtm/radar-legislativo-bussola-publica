@@ -1,0 +1,111 @@
+{
+  "name": "Radar Legislativo - Disparo da ingestao",
+  "nodes": [
+    {
+      "id": "4867b105-f078-4e2d-9585-154a885f92a0",
+      "name": "Diario 05h00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 5, "triggerAtMinute": 0 }] } }
+    },
+    {
+      "id": "b91ba029-c212-42df-9637-4cf23dbe25da",
+      "name": "Disparar ingestao no GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [260, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/luudelfino91-lgtm/radar-legislativo-bussola-publica/actions/workflows/ingestao.yml/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Accept", "value": "application/vnd.github+json" }] },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{ \"ref\": \"main\", \"inputs\": { \"days\": \"3\" } }"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "11210380-00ea-4881-a272-332b775f497b",
+      "name": "Diario 05h45",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 260],
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 5, "triggerAtMinute": 45 }] } }
+    },
+    {
+      "id": "fef7a8dd-d472-4b68-9bd9-3730635a937f",
+      "name": "Ingestao da manha ausente?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [260, 260],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(to_char(max(finalizado_em) FILTER (WHERE status = 'OK') AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI'), 'nunca') AS ultima_ok, count(*) FILTER (WHERE status = 'OK' AND finalizado_em > now() - interval '60 minutes') = 0 AS atrasada FROM pipeline_runs"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "af124f8d-94ef-4d9a-b7ff-06560f665590",
+      "name": "So se atrasada",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [520, 260],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [{ "leftValue": "={{ $json.atrasada }}", "rightValue": "", "operator": { "type": "boolean", "operation": "true", "singleValue": true } }],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "66944cc1-b160-4711-9284-942ba7beddc2",
+      "name": "Avisar no Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [780, 260],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "COLOQUE_O_CHAT_ID_DO_TELEGRAM",
+        "text": "=Radar Legislativo: a ingestao desta manha NAO terminou ate as 05h45. Ultima execucao com sucesso: {{ $json.ultima_ok }}. Confira o GitHub Actions antes do alerta das 06h00.",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "1040aef1-faea-4088-b748-52aa03063e5e",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [224, -96],
+      "parameters": { "content": "## 1. Disparo (05h00)\nChama o GitHub Actions (ingestao.yml). Credencial GitHub: token restrito a este repositorio, permissao Actions: leitura e escrita.", "color": 4, "width": 160, "height": 224 }
+    },
+    {
+      "id": "62ce4ee8-2068-4445-a0dd-b4e5dae1f82d",
+      "name": "Nota 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [224, 160],
+      "parameters": { "content": "## 2. Conferencia (05h45)\nSem ingestao com sucesso nos ultimos 60 minutos, avisa no Telegram. Sem aviso = tudo certo.", "color": 3, "width": 688, "height": 224 }
+    }
+  ],
+  "connections": {
+    "Diario 05h00": { "main": [[{ "node": "Disparar ingestao no GitHub", "type": "main", "index": 0 }]] },
+    "Diario 05h45": { "main": [[{ "node": "Ingestao da manha ausente?", "type": "main", "index": 0 }]] },
+    "Ingestao da manha ausente?": { "main": [[{ "node": "So se atrasada", "type": "main", "index": 0 }]] },
+    "So se atrasada": { "main": [[{ "node": "Avisar no Telegram", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "timezone": "America/Sao_Paulo", "executionOrder": "v1" }
+}

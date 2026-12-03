@@ -1,7 +1,13 @@
 name: Ingestao diaria (Radar Legislativo)
 
-# 05h30 em Brasilia (08h30 UTC). O n8n alerta as 06h00 e so envia se esta execucao terminou com sucesso
-# (consulta a tabela pipeline_runs). Tambem pode ser disparado manualmente.
+# O disparo principal vem do n8n as 05h00 de Brasilia (workflows/n8n_disparo_ingestao.json), por workflow_dispatch.
+# O cron (05h30 BRT) fica como reserva: o GitHub nao garante o horario. O n8n alerta as 06h00 e so envia se houve
+# ingestao com sucesso nas ultimas 24 h (tabela pipeline_runs). Tambem pode ser disparado manualmente.
+# Uma execucao por vez: o cron atrasado nao roda por cima do disparo do n8n.
+concurrency:
+  group: ingestao-diaria
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "30 8 * * *"
