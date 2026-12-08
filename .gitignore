@@ -22,3 +22,6 @@ powerbi/**/*.abf
 
 # Documentacao e exigencias do projeto (material do curso, so local)
 documentacao_do_projeto/
+
+# Pacote de entrega gerado (inclui notas internas)
+entrega/

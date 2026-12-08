@@ -54,7 +54,7 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 | sexta, 17h00 | envia o digest por e-mail |
 | erro em execução automática | avisa no Telegram o nó e a mensagem (*Error Trigger*) |
 
-> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 08/12/2026, o disparo das 05h00 estava confirmado pelas ingestões com sucesso de 04 a 08/12; o alerta e o digest dela ainda não foram conferidos.
+> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 08/12/2026, estavam confirmadas todas as execuções automáticas do workflow unificado com sucesso de 04 a 08/12, incluindo o digest de 04/12 às 17h00.
 
 ### n8n Cloud (em uso desde 01/12/2026)
 

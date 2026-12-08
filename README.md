@@ -86,9 +86,9 @@ Versão em imagem: [`docs/architecture_diagram.png`](docs/architecture_diagram.p
 
 ### Prints da execução real
 
-| Banco (consultas reais no Supabase) | Execução automática no n8n Cloud (02/12, 06h20) | Alerta no Telegram (formato atual) |
+| Banco (consultas reais no Supabase) | Execuções automáticas no n8n Cloud (04 a 08/12) | Alerta no Telegram (formato atual) |
 |---|---|---|
-| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_cloud_execucao_ok.jpg) | ![telegram](docs/prints_evidencias/card_telegram_novo_formato.jpg) |
+| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_cloud_unificado_execucoes.jpg) | ![telegram](docs/prints_evidencias/card_telegram_novo_formato.jpg) |
 
 ### Painel no Power BI
 
@@ -97,7 +97,7 @@ Oito páginas: Radar, Evolução, Partidos, CEAP, Ficha, Comparar, Mapa e Sobre.
 ![Radar](docs/prints_evidencias/powerbi_1_radar.jpg)
 
 <details>
-<summary>Ver as outras 7 páginas (30/11/2026)</summary>
+<summary>Ver as outras 7 páginas (01/12/2026)</summary>
 
 ![Evolução](docs/prints_evidencias/powerbi_2_evolucao.jpg)
 ![Partidos](docs/prints_evidencias/powerbi_3_partidos.jpg)
@@ -210,15 +210,15 @@ erDiagram
     text sigla_orgao
     bigint id_proposicao_objeto
     smallint aprovacao }
-  fact_votos_nominais { text id_votacao PK_FK
-    int id_deputado PK_FK
+  fact_votos_nominais { text id_votacao PK, FK
+    int id_deputado PK, FK
     text tipo_voto
     text sigla_partido }
-  fact_orientacoes { text id_votacao PK_FK
+  fact_orientacoes { text id_votacao PK, FK
     text sigla_partido_bloco PK
     text tipo_lideranca PK
     text orientacao }
-  fact_despesas { int id_deputado PK_FK
+  fact_despesas { int id_deputado PK, FK
     text cod_documento PK
     int parcela PK
     text num_ressarcimento PK
@@ -359,7 +359,6 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 - Convidar o avaliador (o repositório é privado, com acesso por convite).
 - Entregar ao avaliador a senha do usuário de leitura, por canal privado.
-- ⚠️ Conferir no n8n o alerta das 06h00 e o digest de sexta do [workflow unificado](docs/operacao.md#n8n). O disparo das 05h00 está confirmado: ingestão com sucesso todos os dias de 04 a 08/12.
 
 ### Limitações conhecidas
 
@@ -382,4 +381,4 @@ Amostra de 100 proposições rotulada por analista (precisão por tema e calibra
 - `.env` e `data/raw/` são ignorados pelo git; `.env.example` só tem nomes de variáveis; as chaves vivem no `.env` local e em *Secrets* do GitHub.
 - O usuário de leitura do banco só tem `SELECT`.
 - A API REST do Supabase foi fechada para os papéis públicos em 02/12/2026 ([detalhes](docs/operacao.md#api-rest-do-supabase-fechada-02122026)).
-- **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: sem achados nas execuções de 20/11 e 30/11/2026.
+- **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: sem achados nas execuções de 20/11, 30/11 e 08/12/2026.
