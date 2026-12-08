@@ -176,7 +176,7 @@ colw = Inches(3.9)
 for k, itens in enumerate([
         [("Painel de 8 páginas:", "radar executivo, evolução, partidos, CEAP, ficha, comparador e mapa de votos.")],
         [("Limite honesto:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual.")],
-        [("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel, plano permanente do n8n e o Senado.")]]):
+        [("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel e o Senado.")]]):
     topicos(s, Inches(0.7) + k * (colw + Inches(0.2)), Inches(1.65), colw, itens, tam=13.5)
 LARG = Inches(3.9)
 for k, (arq, legenda) in enumerate([("powerbi_1_radar.jpg", "Radar executivo"), ("powerbi_6_comparar.jpg", "Comparador"),

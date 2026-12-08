@@ -33,7 +33,8 @@ Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgv
 
 ```mermaid
 flowchart LR
-  GHA[GitHub Actions<br/>agendado 05h30] -.dispara.-> E
+  N8N -.05h00 dispara.-> GHA[GitHub Actions<br/>reserva: cron 05h30]
+  GHA -.executa.-> E
   API[API Dados Abertos<br/>Câmara] --> E[extract.py<br/>retry · cache]
   E --> RAW[(data/raw<br/>JSON bronze)]
   RAW --> T[transform.py<br/>limpeza · dedup · quarentena]
@@ -358,8 +359,7 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 - Convidar o avaliador (o repositório é privado, com acesso por convite).
 - Entregar ao avaliador a senha do usuário de leitura, por canal privado.
-- ⚠️ Confirmar a primeira rodada automática do [workflow unificado](docs/operacao.md#n8n) (publicado em 03/12): disparo 05h00, conferência 05h45 e alerta 06h00 em 04/12, digest às 17h00.
-- ⚠️ Definir o plano do n8n: o teste gratuito do n8n Cloud vence por volta de **15/12/2026** e, sem plano pago, os alertas param.
+- ⚠️ Conferir no n8n o alerta das 06h00 e o digest de sexta do [workflow unificado](docs/operacao.md#n8n). O disparo das 05h00 está confirmado: ingestão com sucesso todos os dias de 04 a 08/12.
 
 ### Limitações conhecidas
 
@@ -375,7 +375,7 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 ### Próximos passos
 
-Amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; plano permanente para o n8n; outbox de alertas e SCD2; relatores, tramitação histórica e Senado.
+Amostra de 100 proposições rotulada por analista (precisão por tema e calibração de criticidade); corte de baixa confiança na classificação; outbox de alertas e SCD2; relatores, tramitação histórica e Senado.
 
 ## 10. Segurança
 

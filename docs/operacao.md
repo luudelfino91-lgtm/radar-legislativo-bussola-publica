@@ -54,7 +54,7 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 | sexta, 17h00 | envia o digest por e-mail |
 | erro em execução automática | avisa no Telegram o nó e a mensagem (*Error Trigger*) |
 
-> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). A primeira rodada automática dela ainda não aconteceu.
+> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 08/12/2026, o disparo das 05h00 estava confirmado pelas ingestões com sucesso de 04 a 08/12; o alerta e o digest dela ainda não foram conferidos.
 
 ### n8n Cloud (em uso desde 01/12/2026)
 
@@ -66,7 +66,7 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 6. Teste o ramo das 05h00 e confira a execução no GitHub Actions (é uma ingestão de verdade).
 7. **Desative os workflows antigos** e só então clique em **Publish**, para não receber em dobro.
 
-O teste gratuito vale 14 dias a partir de 01/12/2026, até 1.000 execuções. Sem plano pago, os gatilhos param; o cron do GitHub continua.
+A conta está em plano mensal pago. Se a assinatura for encerrada, os gatilhos param; o cron do GitHub continua.
 
 ### n8n local (alternativa, Docker)
 

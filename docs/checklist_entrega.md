@@ -1,4 +1,4 @@
-# Checklist do desafio × entrega (conferido em 01/12/2026)
+# Checklist do desafio × entrega (conferido em 01/12/2026, automação revista em 08/12/2026)
 
 Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciado do Projeto Integrador (Fase 1) e o DataCast (cópias locais, fora do git). Os números são os da data da conferência; os atuais estão no [README](../README.md#3-resultados).
 
@@ -29,7 +29,7 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 | Funcionamento | ✅ pipeline roda do início ao fim (7 e 30 dias), 2 execuções seguidas não duplicam; 30 testes passando |
 | Modelagem | ✅ estrela com PKs/FKs/índices e views analíticas |
 | IA aplicada | ✅ tema e criticidade decidem o alerta e entram no digest. ⚠️ criticidade tende a MEDIO (272 de 401) e o limiar de relevância é permissivo |
-| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud (um workflow unificado desde 03/12), com aviso de falhas no Telegram. ✅ disparo automático confirmado em 02/12 (06h20; o das 06h00 falhou por rede e o retry foi ligado). ⚠️ teste gratuito de 14 dias a partir de 01/12; o cron do GitHub atrasa horas |
+| Automação | ✅ ingestão diária no GitHub Actions e alerta/digest testados. n8n publicado no n8n Cloud (um workflow unificado desde 03/12), com aviso de falhas no Telegram. ✅ disparo automático confirmado em 02/12 (06h20; o das 06h00 falhou por rede e o retry foi ligado). ✅ plano mensal do n8n Cloud assinado. ✅ disparo da ingestão pelo n8n com sucesso todos os dias de 04 a 08/12 (o cron do GitHub, de reserva, atrasa horas) |
 | Comunicação | ✅ README com prints, limitações e evidências; pitch com prints |
 
 ## Indicadores que o enunciado cita
@@ -44,11 +44,11 @@ Legenda: ✅ feito e verificado · ⚠️ parcial · ❌ falta. Fontes: enunciad
 - Testar IA com 10 antes de escalar → ✅ (custo medido). Evitar "teatro de IA" → ✅ (tema/criticidade decidem o alerta).
 - Nunca subir chave no GitHub → ✅ varredura de 30/11 sem achados (árvore e histórico).
 - README com prints e diagrama → ✅.
-- O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n consulta/notifica e a ingestão roda fora (a imagem do n8n não tem Python). O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregue: alerta Telegram + digest.
+- O DataCast sugere que o n8n dispare o script Python às 6h; aqui o n8n dispara a ingestão às 05h00 no GitHub Actions (a imagem do n8n não tem Python), alerta às 06h00 e envia o digest. O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal" — entregues os três.
 
 ## Pendências para entregar
 1. Convidar o avaliador como colaborador do repositório (Settings → Collaborators).
 2. Entregar a senha do usuário de leitura ao avaliador por canal privado.
-3. Decidir o plano do n8n Cloud antes do fim do teste gratuito (por volta de 15/12).
+3. Conferir no n8n o alerta das 06h00 e o digest de sexta do workflow unificado.
 
-Opcionais: plano pago ou servidor próprio para o n8n depois do teste gratuito; amostra rotulada à mão para calibrar tema e criticidade.
+Opcional: amostra rotulada à mão para calibrar tema e criticidade.
