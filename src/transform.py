@@ -12,6 +12,8 @@ from src import config
 
 log = logging.getLogger("transform")
 
+INICIO_LEGISLATURA = date(2023, 2, 1)  # 57a legislatura: nada na base pode ser anterior
+
 
 def clean_text(v):
     """Remove quebras/espacos sujos e caracteres de controle; vazio vira None."""
@@ -37,13 +39,30 @@ def _norm(rows):
     return pd.json_normalize(list(rows), sep="_") if len(rows) else pd.DataFrame()
 
 
+def exigir(df, colunas, tabela):
+    """Campos obrigatorios: descarta (e registra no log) a linha com qualquer um deles nulo ou vazio."""
+    ruim = df[colunas].isna().any(axis=1) | df[colunas].astype(str).apply(lambda c: c.str.strip()).eq("").any(axis=1)
+    if ruim.any():
+        log.warning("%s: %d linha(s) sem campo obrigatorio %s -> descartadas", tabela, ruim.sum(), colunas)
+    return df[~ruim].copy()
+
+
+def datas_no_intervalo(series, tabela):
+    """Data anterior a legislatura ou no futuro vira nula (o registro fica) e vai para o log."""
+    dt = pd.to_datetime(series, errors="coerce", utc=True)
+    fora = (dt < pd.Timestamp(INICIO_LEGISLATURA, tz="UTC")) | (dt > pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=2))
+    if fora.any():
+        log.warning("%s: %d data(s) fora do intervalo aceito -> gravadas como nulas", tabela, fora.sum())
+    return series.mask(fora)
+
+
 def dim_partidos(rows):
     df = _norm(rows)
     if df.empty:
         return pd.DataFrame(columns=["id_partido", "sigla", "nome", "uri"])
     df = df.rename(columns={"id": "id_partido"})[["id_partido", "sigla", "nome", "uri"]]
     df["nome"] = df["nome"].map(clean_text)
-    return df.drop_duplicates("id_partido")
+    return exigir(df, ["id_partido", "sigla"], "dim_partidos").drop_duplicates("id_partido")
 
 
 def dim_deputados(rows, votos_rows=()):
@@ -61,7 +80,8 @@ def dim_deputados(rows, votos_rows=()):
     df = df.rename(columns={"id": "id_deputado", "siglaPartido": "sigla_partido", "siglaUf": "sigla_uf",
                             "idLegislatura": "id_legislatura", "urlFoto": "url_foto"})
     df["nome"] = df["nome"].map(clean_text)
-    return df.reindex(columns=cols).drop_duplicates("id_deputado", keep="first").reset_index(drop=True)
+    df = exigir(df.reindex(columns=cols), ["id_deputado", "nome"], "dim_deputados")
+    return df.drop_duplicates("id_deputado", keep="first").reset_index(drop=True)
 
 
 def sinais_tramitacao(regime, descricao_tramitacao, orgao):
@@ -77,7 +97,7 @@ def fact_proposicoes(detalhes, autores, deps_df, window):
     df = _norm(detalhes)
     if df.empty:
         return df
-    df = df.drop_duplicates("id", keep="last")
+    df = exigir(df, ["id", "siglaTipo"], "fact_proposicoes").drop_duplicates("id", keep="last")
     df["data_apresentacao"] = to_utc(df["dataApresentacao"])
     ini = pd.Timestamp(window[0], tz="UTC") - pd.Timedelta(days=1)
     fim = pd.Timestamp(window[1], tz="UTC") + pd.Timedelta(days=2)
@@ -121,9 +141,9 @@ def fact_votacoes(rows):
     df = _norm(rows)
     if df.empty:
         return pd.DataFrame(columns=cols)
-    df = df.drop_duplicates("id", keep="last")
-    df["data_hora_registro"] = to_utc(df["dataHoraRegistro"])
-    df["data"] = pd.to_datetime(df["data"], errors="coerce").dt.date
+    df = exigir(df, ["id"], "fact_votacoes").drop_duplicates("id", keep="last")
+    df["data_hora_registro"] = datas_no_intervalo(to_utc(df["dataHoraRegistro"]), "fact_votacoes")
+    df["data"] = datas_no_intervalo(pd.to_datetime(df["data"], errors="coerce"), "fact_votacoes").dt.date
     df["descricao"] = df["descricao"].map(clean_text)
     df["id_proposicao_objeto"] = df["uriProposicaoObjeto"].map(_id_from_uri).astype("Int64")
     df["aprovacao"] = pd.to_numeric(df["aprovacao"], errors="coerce").astype("Int64")
@@ -140,7 +160,8 @@ def fact_votos(votos_rows):
     df = pd.DataFrame([{"id_votacao": v["idVotacao"], "id_deputado": v["deputado_"]["id"], "tipo_voto": clean_text(v["tipoVoto"]),
                         "data_registro_voto": v.get("dataRegistroVoto"), "sigla_partido": v["deputado_"].get("siglaPartido")}
                        for v in items])
-    df["data_registro_voto"] = to_utc(df["data_registro_voto"])
+    df["data_registro_voto"] = datas_no_intervalo(to_utc(df["data_registro_voto"]), "fact_votos_nominais")
+    df = exigir(df, ["id_votacao", "id_deputado"], "fact_votos_nominais")
     return df.drop_duplicates(["id_votacao", "id_deputado"], keep="last").reset_index(drop=True)
 
 
@@ -169,6 +190,7 @@ def fact_despesas(rows, quarantine_dir=None, tag=None):
                             "dataDocumento": "data_documento", "nomeFornecedor": "nome_fornecedor",
                             "cnpjCpfFornecedor": "cnpj_cpf_fornecedor", "numDocumento": "num_documento", "valorDocumento": "valor_documento",
                             "valorGlosa": "valor_glosa", "valorLiquido": "valor_liquido", "urlDocumento": "url_documento"})
+    df = exigir(df, ["id_deputado"], "fact_despesas")
     df["num_ressarcimento"] = df["num_ressarcimento"].fillna("").astype(str)
     # algumas despesas (ex.: auxilio-moradia) vem sem codDocumento/parcela/codLote: gera chave natural estavel por hash
     df["parcela"] = pd.to_numeric(df["parcela"], errors="coerce").fillna(0).astype(int)
@@ -180,7 +202,7 @@ def fact_despesas(rows, quarantine_dir=None, tag=None):
          + "|" + df["tipo_despesa"].astype(str) + "|" + df["cnpj_cpf_fornecedor"].astype(str) + "|" + df["valor_documento"].astype(str))
     df["cod_documento"] = df["cod_documento"].astype(str)
     df.loc[sem_doc, "cod_documento"] = "sd-" + h[sem_doc].map(lambda x: hashlib.md5(x.encode()).hexdigest()[:12])
-    df["data_documento"] = to_utc(df["data_documento"])
+    df["data_documento"] = datas_no_intervalo(to_utc(df["data_documento"]), "fact_despesas")
     for c in ["tipo_despesa", "nome_fornecedor", "tipo_documento"]:
         df[c] = df[c].map(clean_text)
     for c in ["valor_liquido", "valor_documento", "valor_glosa"]:

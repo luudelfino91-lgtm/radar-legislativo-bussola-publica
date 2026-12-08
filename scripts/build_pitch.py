@@ -136,25 +136,26 @@ imagem(s, DOCS / "architecture_diagram.png", Inches(6.15), Inches(2.5), Inches(6
 
 # 4. Demonstração -------------------------------------------------------
 s = base(4, "Demonstração com dados reais",
-         "Dados do Supabase em 02/12/2026. Fluxo do n8n redesenhado a partir do workflow exportado; a execução automática de 02/12 às 06h20 "
-         "(sucesso) está em docs/prints_evidencias/n8n_cloud_execucao_ok.jpg. Card real recebido no Telegram.")
+         "Dados do Supabase em 08/12/2026. A imagem do banco é a saída de consultas reais (scripts/render_banco_print.py). "
+         "O print do n8n Cloud mostra o workflow unificado e as execuções automáticas até 08/12. Card real recebido no Telegram.")
 larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
-for i, (v, r) in enumerate([("452", "proposições"), ("644", "deputados"), ("8.716", "votações"),
-                            ("462.903", "votos nominais"), ("35.612", "despesas CEAP")]):
+for i, (v, r) in enumerate([("527", "proposições"), ("644", "deputados"), ("8.751", "votações"),
+                            ("464.739", "votos nominais"), ("37.714", "despesas CEAP")]):
     numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
-ALT = Inches(3.2)
-# print original do canvas do n8n (os dois fluxos), sem o botao "Execute" que aparece na base da captura
-_orig = Image.open(PR / "fluxo_n8n_original.png").convert("RGB")
-_buf = io.BytesIO(); _orig.crop((0, 0, _orig.width, 515)).save(_buf, "PNG"); _buf.seek(0)
-fluxo = imagem(s, _buf, Inches(0.7), Inches(3.05), height=ALT)
-tg = imagem(s, PR / "card_telegram_novo_formato.jpg", Inches(0.7) + fluxo.width + Inches(0.35), Inches(3.05), height=ALT)
-texto(s, Inches(0.7), Inches(6.35), fluxo.width, Inches(0.3), "Fluxo no n8n Cloud: alerta diário às 06h (acima) e relatório semanal (abaixo)", tam=11, cor=LILAS)
+Y, ALT = Inches(3.05), Inches(2.1)
+banco = imagem(s, PR / "banco_supabase.png", Inches(0.7), Y, height=ALT)
+# print das execucoes do n8n sem a barra lateral e o rodape
+_orig = Image.open(PR / "n8n_cloud_unificado_execucoes.jpg").convert("RGB")
+_buf = io.BytesIO(); _orig.crop((42, 66, 1130, 710)).save(_buf, "PNG"); _buf.seek(0)
+n8n = imagem(s, _buf, banco.left + banco.width + Inches(0.2), Y, height=ALT)
+tg = imagem(s, PR / "card_telegram_novo_formato.jpg", n8n.left + n8n.width + Inches(0.2), Y, height=Inches(3.2))
+for img, legenda in [(banco, "Banco no Supabase: linhas, IA e execuções"), (n8n, "n8n Cloud: execuções automáticas com sucesso")]:
+    texto(s, img.left, Y + ALT + Inches(0.07), img.width, Inches(0.3), legenda, tam=11, cor=LILAS)
 texto(s, tg.left, Inches(6.35), tg.width + Inches(0.3), Inches(0.3), "Card no Telegram", tam=11, cor=LILAS)
-xt = tg.left + tg.width + Inches(0.35)
-topicos(s, xt, Inches(3.05), L - xt - Inches(0.7), [
+topicos(s, Inches(0.7), Inches(5.7), tg.left - Inches(0.95), [
     ("IA no negócio:", "tema e criticidade decidem quem recebe card com foto e quem entra no resumo."),
     ("Automação:", "o n8n consulta, envia e marca como alertado."),
-], tam=13, espaco=10)
+], tam=13, espaco=8)
 
 # 5. ROI ----------------------------------------------------------------
 s = base(5, "Retorno: premissas declaradas",

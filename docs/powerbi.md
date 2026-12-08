@@ -61,7 +61,7 @@ Verificado em 30/11: após a carga da tarde, um Refresh levou o Radar de 385 par
 
 **CEAP, sinal de atenção** (view `vw_auditoria_ceap_deputados`): gasto acima de 2x a média, ou mais de 70% com um só fornecedor e gasto de ao menos R$ 10 mil (50 de 513 deputados em 30/11, depois que a carga da tarde incluiu agosto).
 
-## Prints das 8 páginas (30/11/2026)
+## Prints das 8 páginas (08/12/2026, Power BI Desktop)
 
 ### Radar
 ![Radar](prints_evidencias/powerbi_1_radar.jpg)

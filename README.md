@@ -6,7 +6,7 @@ Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgv
 
 **Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
 
-> **Status honesto (03/12/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#9-limitações-e-pendências). Nenhum número deste documento foi inventado.
+> **Status honesto (08/12/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#9-limitações-e-pendências). Nenhum número deste documento foi inventado.
 
 ## Sumário
 
@@ -64,25 +64,25 @@ Versão em imagem: [`docs/architecture_diagram.png`](docs/architecture_diagram.p
 
 ## 3. Resultados
 
-### Números do banco (Supabase, 03/12/2026)
+### Números do banco (Supabase, 08/12/2026)
 
 | Item | Total |
 |---|---|
-| Proposições (PL/PLP/PEC/MPV), de 16/10 a 02/12 | 452 |
-| Criticidade: ALTO · MEDIO · BAIXO | 11 · 299 · 142 |
+| Proposições (PL/PLP/PEC/MPV), de 16/10 a 07/12 | 527 |
+| Criticidade: ALTO · MEDIO · BAIXO | 14 · 349 · 164 |
 | Deputados | 644 |
-| Votações | 8.716 |
-| Votos nominais | 462.903 |
-| Orientações de bancada | 12.125 |
-| Despesas CEAP (ago a dez/2026) | 35.612 |
+| Votações | 8.751 |
+| Votos nominais | 464.739 |
+| Orientações de bancada | 12.185 |
+| Despesas CEAP (ago a dez/2026) | 37.714 |
 
 ### Indicadores do desafio
 
-| Pergunta | View | Resposta em 03/12 |
+| Pergunta | View | Resposta em 08/12 |
 |---|---|---|
 | Quantas proposições por tema entram por semana? | `vw_volume_semanal_tema` | série semanal por tema |
-| Qual partido mais atua? | `vw_ranking_partidos_votacoes` | quem mais propôs: PT (93), depois PL (81) |
-| Qual deputado é mais ativo? | `vw_deputados_atividade` | Rubens Pereira Júnior (PT): 40 proposições de autoria e 1.023 votos nominais |
+| Qual partido mais atua? | `vw_ranking_partidos_votacoes` | quem mais propôs: PL (108), depois PT (103) |
+| Qual deputado é mais ativo? | `vw_deputados_atividade` | Rubens Pereira Júnior (PT): 46 proposições de autoria e 1.027 votos nominais |
 
 ### Prints da execução real
 
@@ -97,7 +97,7 @@ Oito páginas: Radar, Evolução, Partidos, CEAP, Ficha, Comparar, Mapa e Sobre.
 ![Radar](docs/prints_evidencias/powerbi_1_radar.jpg)
 
 <details>
-<summary>Ver as outras 7 páginas (01/12/2026)</summary>
+<summary>Ver as outras 7 páginas (08/12/2026)</summary>
 
 ![Evolução](docs/prints_evidencias/powerbi_2_evolucao.jpg)
 ![Partidos](docs/prints_evidencias/powerbi_3_partidos.jpg)
@@ -121,7 +121,7 @@ cd radar-legislativo-bussola-publica
 python -m venv .venv && .venv\Scripts\activate        # Windows (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
 cp .env.example .env                                   # preencha DATABASE_URL e OPENAI_API_KEY (nunca commite)
-pytest -q                                              # 30 testes, sem rede
+pytest -q                                              # 32 testes, sem rede
 python -m src.main --days 7 --no-ai                    # 1) janela de 7 dias, sem IA
 python -m src.main --days 7 --sample 10                # 2) dry-run de IA: tokens, custo, projeção
 python -m src.main --days 30                           # 3) produção (30 dias) com IA
@@ -314,7 +314,7 @@ Nesse lote de 261: tema Segurança Pública 73, Tributário & Fiscal 62, Meio Am
 
 ### Qualidade e limites
 
-- **O LLM é conservador:** em 03/12, MEDIO são 299 de 452. **Calibrar a criticidade exige decisão do negócio.**
+- **O LLM é conservador:** em 08/12, MEDIO são 349 de 527. **Calibrar a criticidade exige decisão do negócio.**
 - **Limiar 0,30 pouco seletivo:** 249 de 261 foram ao LLM (≈ 95%). Quase não filtra custo, mas o custo total é baixo.
 - **Precisão do tema:** revisão preliminar de 25 itens feita por IA (não por analista): 60% corretos, 20% discutíveis, 20% errados, com erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
 

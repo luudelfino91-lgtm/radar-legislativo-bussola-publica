@@ -24,7 +24,7 @@ Fotografia das primeiras cargas. Os números atuais estão no [README](../README
 - ✅ **Quarentena:** 2 despesas `<= 0` (lote de 30 dias) em `data/quarantine/`; 954 de 999 tiveram o sinal corrigido (ADR-008).
 - ✅ **Views** consultam sem erro. Amostra real: proposições por partido autor PT 60, PL 51, PDT 19; maior gasto CEAP no período (40 deputados): Ana Pimentel (PT), R$ 93.057,04 em 82 documentos.
 - ✅ **Sinal de urgência**, exemplo real: MPV 1400/2026 ("Auxílio Gás do Povo"), regime *Urgência (Art. 62, CF)*, `em_urgencia = true`.
-- ✅ **Testes:** `pytest` → 30 passed (paginação, idempotência do cache, dedup, quarentena, correção de sinal, upsert idempotente, parsing e validação do JSON da IA, retry, piso de criticidade, custo).
+- ✅ **Testes:** `pytest` → 32 passed (campos obrigatórios, intervalo de datas, paginação, idempotência do cache, dedup, quarentena, correção de sinal, upsert idempotente, parsing e validação do JSON da IA, retry, piso de criticidade, custo).
 - ✅ **IA e n8n com cliente SIMULADO** (`scripts/demo_mock_ai.py`, banco `radar_mock` separado): o `UPDATE` de enriquecimento, as 5 consultas SQL do n8n e o JS dos nós *Code* rodaram com sucesso; amostras em `prints_evidencias/SIMULADO_*`. **Esses temas, criticidades e resumos são fictícios (mock determinístico) e não representam o modelo real.**
 
 ## n8n, Telegram e e-mail

@@ -16,7 +16,7 @@ from src import load  # noqa: E402
 e = load.get_engine()
 with e.connect() as c:
     counts = pd.DataFrame([(t, n) for t, n in load.table_counts(e).items()], columns=["tabela", "linhas"])
-    periodo = c.execute(text("select min(data_apresentacao)::date, max(data_apresentacao)::date from fact_proposicoes")).fetchone()
+    periodo = c.execute(text("select min((data_apresentacao at time zone 'America/Sao_Paulo')::date), max((data_apresentacao at time zone 'America/Sao_Paulo')::date) from fact_proposicoes")).fetchone()
     amostra = pd.read_sql(text(
         "select proposicao, tema_ia as tema, round(score_similaridade::numeric,2) as score, nivel_criticidade as criticidade, "
         "left(resumo_executivo_ia, 62) as resumo from vw_radar_executivo where resumo_executivo_ia is not null limit 5"), c)

@@ -329,3 +329,20 @@ def test_refresh_marca_urgencia_posterior_e_sobe_criticidade(eng_props):
 def test_refresh_com_api_fora_do_ar_levanta(eng_props):
     with pytest.raises(RuntimeError):
         refresh.refresh_status(eng_props, 180, StatusSession(URGENTE, falha=True))
+
+
+def test_campo_obrigatorio_nulo_ou_vazio_e_descartado():
+    rows = [{"id": 1, "sigla": "AA", "nome": "A", "uri": "u"}, {"id": 2, "sigla": None, "nome": "B", "uri": "u"},
+            {"id": 3, "sigla": " ", "nome": "C", "uri": "u"}]
+    assert transform.dim_partidos(rows)["id_partido"].tolist() == [1]
+
+
+def test_data_de_votacao_fora_do_intervalo_vira_nula_sem_perder_a_linha():
+    base = {"siglaOrgao": "PLEN", "uriProposicaoObjeto": None, "descricao": "d", "aprovacao": 1}
+    rows = [dict(base, id="a", data="2025-03-10", dataHoraRegistro="2025-03-10T10:00:00"),
+            dict(base, id="b", data="1999-01-01", dataHoraRegistro="2099-01-01T10:00:00")]
+    df = transform.fact_votacoes(rows).set_index("id_votacao")
+    assert len(df) == 2
+    assert str(df.loc["a", "data"]) == "2025-03-10"
+    assert pd.isna(df.loc["b", "data"]) and pd.isna(df.loc["b", "data_hora_registro"])
+
