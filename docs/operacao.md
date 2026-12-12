@@ -53,6 +53,7 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 | 06h00 | envia o alerta e marca as proposições |
 | sexta, 17h00 | envia o digest por e-mail |
 | erro em execução automática | avisa no Telegram o nó e a mensagem (*Error Trigger*) |
+| alguém entra no grupo ou toca num botão | boas-vindas pelo nome e resumo do mês ou do último dia (*Telegram Trigger*) |
 
 > **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 08/12/2026, estavam confirmadas todas as execuções automáticas do workflow unificado com sucesso de 04 a 08/12, incluindo o digest de 04/12 às 17h00.
 
@@ -61,12 +62,44 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 1. No GitHub, crie um token *fine-grained* restrito a este repositório, com **Actions: Read and write**, e anote a validade.
 2. Importe o `.json` em um workflow novo (as notas no canvas explicam cada etapa).
 3. Crie ou selecione as credenciais: Postgres, Telegram, SMTP e *GitHub API* (com o token). No Postgres use SSL *Require* e cole em *CA Certificate* o certificado baixado no painel do Supabase (sem ele a conexão é recusada). No Gmail, use senha de app.
-4. Preencha o chat ID nos **cinco** nós do Telegram e os e-mails.
+4. Preencha o chat ID nos **cinco** nós do Telegram (o ID do grupo, ver [Destinatários](#destinatários)) e os e-mails.
 5. Em *Settings → Error Workflow*, não escolha outro workflow: o aviso de erro já está dentro deste.
 6. Teste o ramo das 05h00 e confira a execução no GitHub Actions (é uma ingestão de verdade).
 7. **Desative os workflows antigos** e só então clique em **Publish**, para não receber em dobro.
 
 A conta está em plano mensal pago. Se a assinatura for encerrada, os gatilhos param; o cron do GitHub continua.
+
+### Destinatários
+
+Desde 11/12/2026, o Telegram usa um **grupo**, "Radar Legislativo - Alertas", e não mais a conversa direta com o bot. Estão no grupo o responsável pelo projeto, uma segunda pessoa da equipe e o bot (@radar_legislativo_bp_bot). Os **cinco** nós do Telegram enviam só para o grupo: card com foto, card em texto, resumo, aviso de atraso e aviso de erro. Com isso, quem entra no grupo passa a receber tudo, sem mudar o workflow.
+
+- O chat ID de um grupo é **negativo**. Ele aparece no endereço do grupo em web.telegram.org/k, depois do `#`.
+- O bot precisa estar no grupo. Se for removido, os envios falham e o retry não resolve.
+- Para incluir ou tirar alguém, basta mexer nos membros do grupo. Não é preciso editar o n8n.
+- Em 11/12/2026, um envio de teste do bot para o grupo foi aceito pelo Telegram.
+
+O digest de sexta vai por e-mail para as mesmas duas pessoas. O campo "Para" do nó "Enviar e-mail executivo" aceita vários endereços separados por vírgula. Os endereços reais ficam só no n8n Cloud; no repositório ficam marcadores.
+
+### Boas-vindas e resumo sob demanda (desde 11/12/2026)
+
+Quando alguém entra no grupo, o bot cumprimenta **pelo nome**, explica o que chega ali e oferece dois botões: **Resumo do mês** e **Último dia**. Os botões continuam valendo depois: qualquer pessoa do grupo pode tocar de novo quando quiser.
+
+O resumo chega em até quatro mensagens:
+
+1. **Panorama:** período, total de proposições, quantas são de criticidade alta, em urgência ou em pauta de comissão, os 5 temas com mais movimento e uma lista recolhível "Também no radar" (até 8 itens com link). No fim aparece quem pediu.
+2. **Até 3 destaques** no mesmo formato do alerta das 06h00: foto do autor, resumo, quem é afetado, por que é destaque e os botões *Inteiro teor* e *Tramitação*.
+
+Detalhes:
+
+- "Último dia" é o dia mais recente com proposições na base. A Câmara publica com atraso, por isso nem sempre é hoje.
+- Sem foto do autor (MPV do Executivo, PEC de autoria coletiva), o card sai em texto, como no alerta. Os cards em texto chegam depois dos que têm foto.
+- O resumo usa o que já está no banco: **não chama a OpenAI** e **não marca** `alertado_em`. O alerta das 06h00 não muda.
+- Só responde no grupo e no chat do responsável com o bot (para prévia). Em qualquer outro chat, o evento é ignorado.
+- O gatilho do Telegram usa o *webhook* do bot. Outro sistema que use o mesmo bot com *webhook* ou *getUpdates* deixa de funcionar ou derruba este.
+
+**Custo:** nenhum custo extra. A API do Telegram é gratuita, o banco é o mesmo e não há chamada de IA. Cada entrada no grupo ou toque num botão conta como **uma execução** do n8n, dentro da cota do plano. Como o bot está com o modo de privacidade padrão, mensagens comuns do grupo não chegam a ele.
+
+Em 11/12/2026, o fluxo foi testado de ponta a ponta no chat do responsável: a prévia das boas-vindas chegou com os botões, e o toque em "Resumo do mês" gerou o panorama, um card com foto e dois cards em texto.
 
 ### n8n local (alternativa, Docker)
 

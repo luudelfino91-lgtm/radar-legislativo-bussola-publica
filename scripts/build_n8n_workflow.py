@@ -306,6 +306,166 @@ nodes += [
 ]
 
 
+# ---------- Fluxo 5: grupo do Telegram (boas-vindas com botoes e resumo sob demanda) ----------
+# Responde so nos chats de CHATS_PERMITIDOS (o grupo e, opcionalmente, o chat do responsavel para previa).
+# O resumo usa o que ja esta no banco (resumo da IA gravado na ingestao): nao chama a OpenAI e nao marca alertado_em.
+CHATS_PERMITIDOS = "COLOQUE_O_CHAT_ID_DO_TELEGRAM"  # separados por virgula; o de grupo e negativo
+PERMITIDO = "['" + "','".join(CHATS_PERMITIDOS.split(",")) + "'].includes(String({chat}))"
+
+Q_PERIODO = """SELECT r.id_proposicao, r.proposicao, r.data_apresentacao, r.ementa, r.tema_ia, r.score_similaridade, r.tema_critico,
+       r.nivel_criticidade, r.em_urgencia, r.pauta_comissao, r.regime, r.sigla_orgao_status, r.autor, r.sigla_partido_autor,
+       d.sigla_uf, d.url_foto, r.resumo_executivo_ia, r.impacto_setorial, r.url_inteiro_teor
+FROM vw_radar_executivo r
+JOIN fact_proposicoes f ON f.id_proposicao = r.id_proposicao
+LEFT JOIN dim_deputados d ON d.id_deputado = f.id_deputado_autor
+WHERE r.data_apresentacao >= CASE WHEN $1 = 'mes'
+        THEN date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
+        ELSE (SELECT date_trunc('day', max(data_apresentacao) AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
+              FROM vw_radar_executivo) END
+ORDER BY CASE WHEN r.nivel_criticidade = 'ALTO' THEN 1 WHEN r.em_urgencia THEN 2 WHEN r.pauta_comissao THEN 3
+              WHEN r.tema_critico AND r.nivel_criticidade <> 'BAIXO' THEN 4 ELSE 5 END,
+         r.score_similaridade DESC NULLS LAST, r.data_apresentacao DESC
+LIMIT 500;"""
+
+JS_BOAS_VINDAS = r"""const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const msg = $json.message;
+const nomes = (msg.new_chat_members || []).filter(m => !m.is_bot).map(m => esc(m.first_name || 'pessoa nova'));
+const quem = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+const texto = [
+  `<b>Boas-vindas, ${quem}!</b>`,
+  '',
+  'Aqui chega o <b>Radar Legislativo</b> da Bússola Pública: as proposições da Câmara que podem afetar o negócio, ' +
+  'lidas e classificadas por IA todos os dias.',
+  '',
+  '<b>O que chega neste grupo</b>',
+  '· <b>06h00</b>: alerta do dia. Card com foto para o que é urgente ou de criticidade alta, e um resumo por tema para o resto',
+  '· <b>Sexta, 17h00</b>: digest executivo por e-mail',
+  '· Aviso automático se a coleta atrasar ou algo falhar',
+  '',
+  'Para começar, quer um panorama?',
+].join('\n');
+return [{ json: { chat_id: msg.chat.id, texto } }];"""
+
+JS_PERIODO = JS_CARD.split("\nconst resumo = ")[0] + r"""
+
+const ev = $('Eventos do grupo').first().json.callback_query;
+const periodo = String(ev.data).endsWith(':mes') ? 'mes' : 'dia';
+const quem = esc(ev.from.first_name || 'alguém do grupo');
+const chat_id = ev.message.chat.id;
+const props = $input.all().map(i => i.json).filter(p => p.id_proposicao);
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const agora = new Date();
+const mesAtual = MESES[Number(agora.toLocaleDateString('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric' })) - 1];
+const plural = (n, um, varios) => n === 1 ? `1 ${um}` : `${n} ${varios}`;
+
+if (!props.length) {
+  const texto = periodo === 'mes'
+    ? `<b>Radar Legislativo · ${mesAtual}</b>\nAinda não há proposições apresentadas neste mês. O próximo alerta sai às 06h00.\n<i>Pedido por ${quem}</i>`
+    : `<b>Radar Legislativo · último dia</b>\nNenhuma proposição na base ainda.\n<i>Pedido por ${quem}</i>`;
+  return [{ json: { chat_id, texto, cards: [] } }];
+}
+
+const datas = props.map(p => new Date(p.data_apresentacao).getTime());
+const ini = new Date(Math.min(...datas)), fim = new Date(Math.max(...datas));
+const semana = fim.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long' });
+const titulo = periodo === 'mes' ? `Resumo de ${mesAtual}` : `Resumo do dia · ${semana}, ${dia(fim)}`;
+const faixa = periodo === 'mes' ? `${dia(ini)} a ${dia(fim)} · ` : '';
+
+const alto = props.filter(p => p.nivel_criticidade === 'ALTO').length;
+const urg = props.filter(p => p.em_urgencia).length;
+const pauta = props.filter(p => p.pauta_comissao).length;
+const numeros = [alto ? `<b>${alto}</b> de criticidade alta` : null, urg ? `<b>${urg}</b> em urgência` : null,
+                 pauta ? `<b>${pauta}</b> em pauta de comissão` : null].filter(Boolean).join(' · ') || 'Nenhuma de criticidade alta ou em urgência';
+
+const contagem = new Map();
+for (const p of props) contagem.set(tema(p), (contagem.get(tema(p)) || 0) + 1);
+const temas = [...contagem].sort((a, b) => b[1] - a[1]).slice(0, 5)
+  .map(([nome, n]) => `${esc(nome)} · <b>${n}</b>`).join('\n');
+
+// destaques: os 3 mais relevantes viram card (foto e botoes, igual ao alerta); os seguintes vao numa lista recolhivel
+const relevante = p => p.nivel_criticidade === 'ALTO' || p.em_urgencia || p.pauta_comissao || (p.tema_critico && p.nivel_criticidade !== 'BAIXO');
+const fila = props.filter(relevante);
+const destaques = fila.slice(0, 3);
+const outros = fila.slice(3, 11);
+
+const texto = [
+  `<b>Radar Legislativo · ${titulo}</b>`,
+  `${faixa}${plural(props.length, 'proposição apresentada', 'proposições apresentadas')} (PL, PLP, PEC e MPV)`,
+  '',
+  numeros,
+  '',
+  '<b>Temas com mais movimento</b>',
+  temas,
+  outros.length ? `\n<b>Também no radar</b> (${outros.length})\n<blockquote expandable>${outros.map(item).join('\n\n')}</blockquote>` : null,
+  destaques.length ? `\n${destaques.length === 1 ? 'A seguir, o destaque' : `A seguir, os ${destaques.length} destaques`} do período.` : null,
+  `<i>Pedido por ${quem}</i>`,
+].filter(l => l !== null).join('\n');
+
+const cards = destaques.map(card).map(c => ({ ...c, chat_id, texto: c.texto.replace('Motivo do alerta:', 'Por que é destaque:') }));
+return [{ json: { chat_id, texto, cards } }];"""
+
+DESTINO = "={{ $json.chat_id }}"
+
+
+def grupo(name, pos, node_id, foto=False, botoes=False):
+    n = telegram(name, pos, node_id, botoes=botoes, foto=foto)
+    n["parameters"]["chatId"] = DESTINO
+    return n
+
+
+boas_vindas = telegram("Enviar boas-vindas", [1200, 1700], "f5-boas-vindas")
+boas_vindas["parameters"].update(chatId=DESTINO, replyMarkup="inlineKeyboard", inlineKeyboard={"rows": [{"row": {"buttons": [
+    {"text": "Resumo do mês", "additionalFields": {"callback_data": "resumo:mes"}},
+    {"text": "Último dia", "additionalFields": {"callback_data": "resumo:dia"}}]}}]})
+
+
+def regra(chave, condicao):
+    return {"outputKey": chave, "renameOutput": True,
+            "conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2},
+                           "conditions": [{"id": f"f5-sw-{chave}", "leftValue": condicao, "rightValue": "",
+                                           "operator": {"type": "boolean", "operation": "true", "singleValue": True}}],
+                           "combinator": "and"}}
+
+
+nodes += [
+    {"parameters": {"updates": ["message", "callback_query"], "additionalFields": {}},
+     "id": "f5-trigger", "name": "Eventos do grupo", "type": "n8n-nodes-base.telegramTrigger", "typeVersion": 1.2, "position": [0, 1800],
+     "webhookId": "7d0c2f5e-4b1a-4f7e-9c3d-2a8e6b5f1c90", "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}},
+    {"parameters": {"rules": {"values": [
+        regra("Entrou no grupo", "={{ (($json.message || {}).new_chat_members || []).some(m => !m.is_bot) && "
+              + PERMITIDO.format(chat="(($json.message || {}).chat || {}).id") + " }}"),
+        regra("Pediu resumo", "={{ String(($json.callback_query || {}).data || '').startsWith('resumo:') && "
+              + PERMITIDO.format(chat="((($json.callback_query || {}).message || {}).chat || {}).id") + " }}"),
+    ]}, "options": {}},
+     "id": "f5-switch", "name": "Tipo de evento", "type": "n8n-nodes-base.switch", "typeVersion": 3.2, "position": [240, 1800]},
+    {"parameters": {"jsCode": JS_BOAS_VINDAS}, "id": "f5-montar-bv", "name": "Montar boas-vindas", "type": "n8n-nodes-base.code",
+     "typeVersion": 2, "position": [480, 1700]},
+    boas_vindas,
+    {"parameters": {"resource": "callback", "operation": "answerQuery", "queryId": "={{ $json.callback_query.id }}",
+                    "additionalFields": {"text": "={{ $json.callback_query.data.endsWith(':mes') ? 'Montando o resumo do mês…' : 'Montando o resumo do último dia…' }}"}},
+     "id": "f5-responder", "name": "Responder botao", "type": "n8n-nodes-base.telegram", "typeVersion": 1.2, "position": [480, 1980],
+     "webhookId": "3b9e4d21-8c6f-4a52-b7e0-5d1f2c9a8e64", "credentials": {"telegramApi": {"id": "REPLACE_IN_N8N_UI", "name": "Telegram Bot (Radar)"}}},
+    pg("Proposicoes do periodo", [720, 1980], Q_PERIODO, once=True,
+       replacement="={{ $('Eventos do grupo').first().json.callback_query.data.endsWith(':mes') ? 'mes' : 'dia' }}", node_id="f5-query")
+    | {"alwaysOutputData": True},  # periodo vazio ainda gera a mensagem "ainda nao ha proposicoes"
+    {"parameters": {"jsCode": JS_PERIODO}, "id": "f5-montar", "name": "Montar resumo do periodo", "type": "n8n-nodes-base.code",
+     "typeVersion": 2, "position": [960, 1980]},
+    grupo("Enviar panorama", [1200, 1980], "f5-panorama"),
+    {"parameters": {"jsCode": "return $('Montar resumo do periodo').first().json.cards.map(json => ({ json }));"},
+     "id": "f5-separar", "name": "Separar destaques", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1440, 1980]},
+    se("Destaque tem foto?", [1680, 1980], "f5-if-foto", "={{ $json.url_foto }}",
+       {"type": "string", "operation": "notEmpty", "singleValue": True}),
+    grupo("Enviar destaque com foto", [1920, 1980], "f5-foto", foto=True, botoes=True),
+    grupo("Enviar destaque em texto", [2160, 2120], "f5-texto", botoes=True),
+    nota("P", -62, 1580, 220, 680, VERDE, "## P. Gatilho\nMensagens do **grupo** no Telegram: alguém entrou ou tocou num botão."),
+    nota("Q", 178, 1580, 220, 680, LARANJA, "## Q. Decisão\nSó responde no **grupo** (e no chat do responsável, para prévia). O resto é ignorado."),
+    nota("R", 418, 1580, 1000, 260, MARROM, "## R. Boas-vindas\nSaúda **pelo nome** quem entrou e oferece dois botões: resumo do mês e do último dia."),
+    nota("S", 418, 1860, 2000, 400, AZUL,
+         "## S. Resumo sob demanda\nPanorama (números e temas) e depois os **3 destaques** no formato do alerta, com foto e botões. "
+         "Não chama a IA e não marca `alertado_em`."),
+]
+
+
 def link(a, b):
     return {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
 
@@ -318,7 +478,11 @@ for a, b in [("Diario 06h00", "Proposicoes novas criticas"),
              ("Partido mais ativo", "Montar HTML"), ("Montar HTML", "Enviar e-mail executivo"),
              ("Diario 05h00", "Disparar ingestao no GitHub"), ("Diario 05h45", "Conferir ingestao"),
              ("Conferir ingestao", "Ingestao atrasada?"), ("Ingestao atrasada?", "Avisar atraso Telegram"),
-             ("Quando um fluxo falhar", "Avisar erro Telegram")]:
+             ("Quando um fluxo falhar", "Avisar erro Telegram"),
+             ("Eventos do grupo", "Tipo de evento"), ("Montar boas-vindas", "Enviar boas-vindas"),
+             ("Responder botao", "Proposicoes do periodo"), ("Proposicoes do periodo", "Montar resumo do periodo"),
+             ("Montar resumo do periodo", "Enviar panorama"), ("Enviar panorama", "Separar destaques"),
+             ("Separar destaques", "Destaque tem foto?")]:
     connections.update(link(a, b))
 
 
@@ -329,6 +493,9 @@ def saidas(origem, *destinos):
 saidas("Card individual?", "Tem foto?", "Enviar resumo Telegram")  # verdadeiro, falso
 saidas("Tem foto?", "Enviar foto Telegram", "Enviar card Telegram")  # verdadeiro, falso
 saidas("Enviar foto Telegram", "Marcar como alertada", "Enviar card Telegram")  # sucesso, erro
+saidas("Tipo de evento", "Montar boas-vindas", "Responder botao")  # entrou no grupo, pediu resumo
+saidas("Destaque tem foto?", "Enviar destaque com foto", "Enviar destaque em texto")  # verdadeiro, falso
+connections["Enviar destaque com foto"] = {"main": [[], [{"node": "Enviar destaque em texto", "type": "main", "index": 0}]]}  # erro -> texto
 
 wf = {"name": "Radar Legislativo - Bussola Publica", "nodes": nodes, "connections": connections,
       "active": False, "settings": {"executionOrder": "v1", "timezone": "America/Sao_Paulo"}, "pinData": {}, "tags": []}

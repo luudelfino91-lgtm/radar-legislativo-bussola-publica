@@ -24,6 +24,7 @@ for a, c in wf["connections"].items():
 triggers = [n for n in wf["nodes"] if n["type"].endswith("scheduleTrigger")]
 assert sorted(t["parameters"]["rule"]["interval"][0]["expression"] for t in triggers) == ["0 17 * * 5", "0 5 * * *", "0 6 * * *", "45 5 * * *"]
 assert sum(n["type"].endswith("errorTrigger") for n in wf["nodes"]) == 1, "falta o gatilho de erro"
+assert sum(n["type"].endswith("telegramTrigger") for n in wf["nodes"]) == 1, "falta o gatilho do grupo"
 blob = json.dumps(wf)
 assert not re.search(r"(sk-[A-Za-z0-9]{20,}|\d{8,10}:[A-Za-z0-9_-]{30,}|postgres(ql)?://[^\"]*:[^\"@]+@)", blob), "possivel segredo no JSON"
 for n in wf["nodes"]:
@@ -38,11 +39,11 @@ for name, n in nodes.items():
         continue
     q = n["parameters"]["query"]
     with eng.connect() as c:
-        if "$1" in q:  # UPDATE de marcacao: testa em transacao com rollback
+        if "$1" in q:  # consulta com parametro (marcacao ou periodo): testa em transacao com rollback
             tx = c.begin()
             r = c.exec_driver_sql(q.replace("$1", "%s"), ("-1",))
             tx.rollback()
-            print(f"SQL OK  [{name}] (UPDATE testado com rollback, {r.rowcount} linhas)")
+            print(f"SQL OK  [{name}] (com parametro, em transacao com rollback, {r.rowcount} linhas)")
             continue
         rows = [dict(r._mapping) for r in c.execute(text(q))]
         results[name] = rows
