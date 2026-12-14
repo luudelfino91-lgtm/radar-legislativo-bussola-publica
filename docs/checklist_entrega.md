@@ -14,9 +14,9 @@ Legenda da coluna de situação: ✅ feito e verificado · ⚠️ parcial · ❌
 ## Entregáveis
 | Entregável | Situação | Observação |
 |---|---|---|
-| Repositório GitHub com pipeline, README, instruções | ⚠️ | Completo. É privado, com acesso por convite. Falta convidar o avaliador |
+| Repositório GitHub com pipeline, README, instruções | ✅ | Completo e público |
 | Banco populado com ≥ 30 dias | ✅ | Supabase (117 MB); proposições de 16/10 a 11/12 |
-| Link do banco em modo leitura no README | ⚠️ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada); dados de conexão no README. Falta entregar a senha ao avaliador por canal privado |
+| Link do banco em modo leitura no README | ✅ | Usuário `radar_leitura` criado e testado (SELECT ok, escrita negada); dados de conexão no README. A senha foi entregue ao avaliador por canal privado |
 | Workflow n8n `.json` + print de execução bem-sucedida | ✅ | JSON em `workflows/`. Prints em `docs/prints_evidencias/n8n_cloud_unificado_execucoes.jpg` e `n8n_cloud_unificado_digest.jpg`: no n8n Cloud, todas as execuções automáticas do workflow unificado tiveram sucesso de 04 a 14/12, incluindo os digests de 04/12 e 11/12 às 17h00. O print antigo, da instância local, segue em `n8n_execucao_ok.jpg` |
 | Documentação: diagrama, modelo, decisões, prompts | ✅ | README (Mermaid + PNG, ER, ADRs, prompts) |
 | Pitch de até 6 slides | ✅ | `docs/pitch_bussola_publica.pptx` |
@@ -47,8 +47,7 @@ Legenda da coluna de situação: ✅ feito e verificado · ⚠️ parcial · ❌
 - O DataCast sugere que o n8n dispare o script Python às 6h. Aqui, o n8n dispara a ingestão às 05h00 no GitHub Actions (a imagem do n8n não tem Python), alerta às 06h00 e envia o digest. O enunciado aceita "workflow diário **ou** alerta Telegram **ou** e-mail semanal", e entregamos os três.
 
 ## Pendências para entregar
-1. Convidar o avaliador como colaborador do repositório (Settings → Collaborators).
-2. Entregar a senha do usuário de leitura ao avaliador por canal privado.
+Nenhuma em 14/12/2026: o repositório é público e a senha do usuário de leitura foi entregue ao avaliador por canal privado.
 
 
 Opcional: amostra rotulada à mão para calibrar tema e criticidade.
