@@ -71,7 +71,7 @@ A conta está em plano mensal pago. Se a assinatura for encerrada, os gatilhos p
 
 ### Destinatários
 
-Desde 11/12/2026, o Telegram usa um grupo, "Radar Legislativo - Alertas", no lugar da conversa direta com o bot. Estão no grupo o responsável pelo projeto, uma segunda pessoa da equipe e o bot (@radar_legislativo_bp_bot). Os cinco nós do Telegram enviam só para o grupo: card com foto, card em texto, resumo, aviso de atraso e aviso de erro. Com isso, quem entra no grupo passa a receber tudo, sem mudar o workflow.
+Desde 11/12/2026, o Telegram usa um grupo, "Radar Legislativo - Alertas", no lugar da conversa direta com o bot. Estão no grupo o responsável pelo projeto, duas pessoas da equipe (uma delas o Bernardo Castro, que entrou em 14/12) e o bot (@radar_legislativo_bp_bot). Os cinco nós do Telegram enviam só para o grupo: card com foto, card em texto, resumo, aviso de atraso e aviso de erro. Com isso, quem entra no grupo passa a receber tudo, sem mudar o workflow.
 
 - O chat ID de um grupo é negativo. Ele aparece no endereço do grupo em web.telegram.org/k, depois do `#`.
 - O bot precisa estar no grupo. Se for removido, os envios falham e o retry não resolve.
