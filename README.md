@@ -6,7 +6,7 @@ Pipeline que coleta os dados abertos da Câmara dos Deputados, grava em PostgreS
 
 **Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
 
-> **Situação em 14/12/2026.** Os itens marcados com ✅ foram executados de fato, com API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. As limitações conhecidas estão em [Limitações e pendências](#9-limitações-e-pendências). Os números deste documento vêm das execuções reais.
+> **Situação em 14/12/2026.** Os itens marcados com ✅ foram executados com API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. As limitações conhecidas estão em [Limitações e pendências](#9-limitações-e-pendências). Os números deste documento vêm das execuções reais.
 
 ## Sumário
 
@@ -247,7 +247,7 @@ DDL completo em [`sql/ddl_schema.sql`](sql/ddl_schema.sql) (PKs, FKs, CHECKs, í
 1. **Tema por embeddings:** `text-embedding-3-small` das ementas; cosseno contra os 10 temas (vetor do tema = nome + descrição, pré-calculado em `dim_temas_oficiais`).
 2. **Relevância:** `score ≥ RELEVANCE_THRESHOLD` (padrão 0,30, ainda a calibrar) ou urgência ou pauta.
 3. **Resumo e criticidade por LLM**, só nas relevantes: `gpt-4o-mini`, `temperature=0.1`, saída JSON estruturada (`json_schema` estrito) e validação local com `jsonschema`. Se a validação falha, há retry até 2×. Se ainda assim falhar, a proposição fica pendente para a próxima execução.
-4. **Piso determinístico:** urgência ou pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO (ADR-013).
+4. **Piso determinístico:** urgência ou pauta nunca ficam em BAIXO; urgência + tema crítico vira ALTO (ADR-013).
 
 ### Prompts (`src/ai_enrichment.py`)
 
@@ -316,7 +316,7 @@ Nesse lote de 261: tema Segurança Pública 73, Tributário & Fiscal 62, Meio Am
 
 - **O LLM é conservador:** em 14/12, MEDIO são 409 de 626. Calibrar a criticidade exige decisão do negócio.
 - **Limiar 0,30 pouco seletivo:** 249 de 261 foram ao LLM (≈ 95%). Quase não filtra custo, mas o custo total é baixo.
-- **Precisão do tema:** fizemos uma revisão preliminar de 25 itens, feita por IA e não por analista. O resultado foi 60% corretos, 20% discutíveis e 20% errados, com os erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
+- **Precisão do tema:** fizemos uma revisão preliminar de 25 itens, feita com um LLM como avaliador, sem analista humano. O resultado foi 60% corretos, 20% discutíveis e 20% errados, com os erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
 
 ## 7. Decisões (ADRs)
 
@@ -334,7 +334,7 @@ Nesse lote de 261: tema Segurança Pública 73, Tributário & Fiscal 62, Meio Am
 | 010 | Votos só de votações do PLEN, com janela própria (`--votos-days`). | Votos nominais são esporádicos: na janela de 30 dias havia 0. |
 | 011 | Despesas sem `codDocumento`/`parcela` (ex.: auxílio-moradia) ganham chave estável `sd-<md5>`. | Evita violar a PK e duplicar na recarga. |
 | 012 | `pauta_comissao` usa só `descricaoTramitacao` em órgão ≠ MESA/PLEN/CN. | O despacho de MPVs traz "Sobrestar Pauta" (falso positivo). Heurística simples. |
-| 013 | Criticidade final = LLM + piso determinístico (urgência/pauta nunca BAIXO; urgência + tema crítico ⇒ ALTO). | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
+| 013 | Criticidade final = LLM + piso determinístico (urgência/pauta nunca BAIXO; urgência + tema crítico vira ALTO). | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
 | 014 | Votações em janelas de 3 meses: `/votacoes` recusa intervalos maiores (HTTP 400). A extração longa fatia em janelas de até 89 dias e só busca votos e orientações do plenário (`idOrgao=180`). | Permite carregar a legislatura inteira sem estourar a API; comissões quase não têm voto nominal. |
 | 015 | Orientação de bancada (`/votacoes/{id}/orientacoes`) em `fact_orientacoes`: tipo `P` (partido) e `B` (bloco, federação, Governo etc.). A fidelidade usa a orientação do partido ou da federação; blocos com rótulo truncado só entram depois de mapeados e validados. | Sem isso, só ~40% dos votos teriam orientação e 7 partidos grandes ficariam sem fidelidade medida. |
 | 016 | Status reconsultado a cada execução (`src/refresh.py`, últimos 180 dias, `--status-days`). Se uma proposição ganha urgência ou pauta, o banco marca `sinal_detectado_em`, o piso é reaplicado e o alerta vale por 7 dias. | O regime costuma ser aprovado depois da apresentação (caso real: PLP 299/2026). |

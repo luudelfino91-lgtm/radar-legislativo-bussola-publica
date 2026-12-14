@@ -94,12 +94,12 @@ Detalhes:
 - "Último dia" é o dia mais recente com proposições na base. A Câmara publica com atraso, por isso nem sempre é hoje.
 - Sem foto do autor (MPV do Executivo, PEC de autoria coletiva), o card sai em texto, como no alerta. Os cards em texto chegam depois dos que têm foto.
 - O resumo usa o que já está no banco: não chama a OpenAI e não marca `alertado_em`. O alerta das 06h00 não muda.
-- Só responde no grupo e no chat do responsável com o bot (para prévia). Em qualquer outro chat, o evento é ignorado.
+- Só responde no grupo e no chat privado de teste com o bot (para prévia). Em qualquer outro chat, o evento é ignorado.
 - O gatilho do Telegram usa o *webhook* do bot. Outro sistema que use o mesmo bot com *webhook* ou *getUpdates* deixa de funcionar ou derruba este.
 
 **Custo:** nenhum custo extra. A API do Telegram é gratuita, o banco é o mesmo e não há chamada de IA. Cada entrada no grupo ou toque num botão conta como uma execução do n8n, dentro da cota do plano. Como o bot está com o modo de privacidade padrão, mensagens comuns do grupo não chegam a ele.
 
-Em 11/12/2026, o fluxo foi testado de ponta a ponta no chat do responsável: a prévia das boas-vindas chegou com os botões, e o toque em "Resumo do mês" gerou o panorama, um card com foto e dois cards em texto.
+Em 11/12/2026, o fluxo foi testado de ponta a ponta no chat privado de teste: a prévia das boas-vindas chegou com os botões, e o toque em "Resumo do mês" gerou o panorama, um card com foto e dois cards em texto.
 
 ### n8n local (alternativa, Docker)
 
@@ -123,4 +123,4 @@ O formato foi enviado ao Telegram real em 29/11/2026 com uma amostra (um card co
 
 ## Entrega do alerta (*at-least-once*)
 
-O n8n envia ao Telegram e só depois grava `alertado_em`. Se o banco falhar entre os dois passos, o card pode ser reenviado. Ou seja, pode haver duplicidade, mas não perda. Não há outbox; foi uma decisão consciente para a Fase 1.
+O n8n envia ao Telegram e só depois grava `alertado_em`. Se o banco falhar entre os dois passos, o card pode ser reenviado. Ou seja, pode haver duplicidade, mas não perda. Não há outbox: ficou fora do escopo da Fase 1.
