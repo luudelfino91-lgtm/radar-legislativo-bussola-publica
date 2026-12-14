@@ -1,6 +1,6 @@
 # Painel no Power BI (Desktop + Serviço)
 
-Guia para montar um painel do zero lendo o Supabase. **O painel do projeto já está construído e publicado:** veja [`powerbi.md`](powerbi.md). O que segue é o roteiro inicial, mais simples (4 páginas).
+Guia para montar um painel do zero lendo o Supabase. O painel do projeto já está construído e publicado; veja [`powerbi.md`](powerbi.md). O que segue é o roteiro inicial, mais simples, com 4 páginas.
 
 ## 0. Estrutura recomendada (modelo)
 **Modo:** *Importar* (dados pequenos, mais rápido, funciona sem o banco aberto). **Não importe a coluna `embedding`** (vetor de 1.536 números; pesa e não serve ao painel): na seleção da tabela `fact_proposicoes`, desmarque `embedding`.
@@ -15,7 +15,7 @@ Guia para montar um painel do zero lendo o Supabase. **O painel do projeto já e
 | Dimensão | `dim_partidos`, `dim_temas_oficiais` | | |
 | Dimensão (nova) | `dim_calendario` | `data` | criada em DAX: `CALENDAR(DATE(2025,1,1), DATE(2026,12,31))` + semana, mês |
 
-Regras: relacionamentos **um-para-muitos**, filtro **em uma direção** (dimensão → fato); esconda chaves e colunas técnicas; pasta `_Medidas` para as medidas DAX da seção 3.
+Regras: relacionamentos um-para-muitos e filtro em uma direção, da dimensão para a fato. Esconda chaves e colunas técnicas e use a pasta `_Medidas` para as medidas DAX da seção 3.
 **Views no painel:** `vw_radar_executivo` (tabela de leitura dos cards: proposição, resumo, link), `vw_volume_semanal_tema` (gráfico semanal) e `vw_auditoria_ceap_deputados` (já traz concentração e `flag_atencao`). Elas dispensam recriar essa lógica em DAX.
 
 **Páginas (4):** 1 Radar executivo · 2 Evolução semanal por tema · 3 Partidos e deputados · 4 Auditoria CEAP. Segmentações (filtros) comuns: período, tema, criticidade, partido. Tema visual: fundo claro, cor de destaque só para criticidade ALTO e urgência.
@@ -49,5 +49,5 @@ Link clicável: na coluna `url_inteiro_teor`, em Ferramentas de coluna → **Cat
 
 ## 4. Publicar
 - **Salvar o `.pbix`** no repositório só se não tiver credenciais embutidas (o `.pbix` guarda o servidor, não a senha; confira antes de commitar).
-- **Publicar no serviço** (powerbi.com): botão *Publicar* no Desktop; exige login Microsoft. Compartilhar com outras pessoas exige licença Pro/Fabric. Para o portfólio, o mais seguro é **prints do painel** no README e nos slides (e o `.pbix` opcional).
-- Atualização agendada: **testada em 02/12/2026 e não funcionou sem gateway.** O Service recusa o certificado SSL do Supabase ("The remote certificate is invalid according to the validation procedure") ao salvar a credencial, e a janela não oferece a opção de conexão criptografada. A atualização é manual (Refresh no Desktop e republicar). Alternativas: gateway com o certificado do Supabase instalado (a máquina precisa ficar ligada) ou uma fonte de dados que o Service leia sem gateway.
+- **Publicar no serviço** (powerbi.com): botão *Publicar* no Desktop; exige login Microsoft. Compartilhar com outras pessoas exige licença Pro/Fabric. Para o portfólio, o mais seguro é usar prints do painel no README e nos slides, com o `.pbix` como opcional.
+- Atualização agendada: testada em 02/12/2026, não funcionou sem gateway. O Service recusa o certificado SSL do Supabase ("The remote certificate is invalid according to the validation procedure") ao salvar a credencial, e a janela não oferece a opção de conexão criptografada. A atualização é manual (Refresh no Desktop e republicar). Alternativas: gateway com o certificado do Supabase instalado (a máquina precisa ficar ligada) ou uma fonte de dados que o Service leia sem gateway.

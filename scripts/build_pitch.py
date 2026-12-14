@@ -25,7 +25,7 @@ TITULO, CORPO = "Syne", "Poppins"
 
 TIME = "SQUAD 22001"
 CURSO = "Pós Tech em Engenharia de Dados & IA · Xperiun"
-INTEGRANTES = "Filomena Bendje · Lucas Eduardo Prado Delfino"
+INTEGRANTES = "Bernardo Castro · Filomena Bendje · Lucas Eduardo Prado Delfino"
 PROFESSOR = "Prof. Iago Braz"
 TOTAL = 6
 
@@ -136,11 +136,11 @@ imagem(s, DOCS / "architecture_diagram.png", Inches(6.15), Inches(2.5), Inches(6
 
 # 4. Demonstração -------------------------------------------------------
 s = base(4, "Demonstração com dados reais",
-         "Dados do Supabase em 08/12/2026. A imagem do banco é a saída de consultas reais (scripts/render_banco_print.py). "
-         "O print do n8n Cloud mostra o workflow unificado e as execuções automáticas até 08/12. Card real recebido no Telegram.")
+         "Dados do Supabase em 14/12/2026. A imagem do banco é a saída de consultas reais (scripts/render_banco_print.py). "
+         "O print do n8n Cloud mostra o workflow unificado e as execuções automáticas até 14/12. Card real recebido no Telegram.")
 larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
-for i, (v, r) in enumerate([("527", "proposições"), ("644", "deputados"), ("8.751", "votações"),
-                            ("464.739", "votos nominais"), ("37.714", "despesas CEAP")]):
+for i, (v, r) in enumerate([("626", "proposições"), ("645", "deputados"), ("8.835", "votações"),
+                            ("471.175", "votos nominais"), ("40.146", "despesas CEAP")]):
     numero(s, x0 + i * (larg + gap), Inches(1.6), larg, v, r, tam=26)
 Y, ALT = Inches(3.05), Inches(2.1)
 banco = imagem(s, PR / "banco_supabase.png", Inches(0.7), Y, height=ALT)

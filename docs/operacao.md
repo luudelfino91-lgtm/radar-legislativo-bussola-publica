@@ -17,7 +17,7 @@ Crie o projeto e copie a connection string (URI) para `DATABASE_URL`. A extensã
 | SSL | obrigatório |
 | Senha | **não está no repositório**; é entregue ao avaliador por canal privado |
 
-O usuário é criado por `scripts/setup_readonly.py` (privilégios em [`sql/readonly_role.sql`](../sql/readonly_role.sql)). Provado: `SELECT` nas tabelas e views funciona; `INSERT`, `DELETE` e `DROP` são negados ([`validacao_acesso_leitura.txt`](prints_evidencias/validacao_acesso_leitura.txt)).
+O usuário é criado por `scripts/setup_readonly.py` (privilégios em [`sql/readonly_role.sql`](../sql/readonly_role.sql)). Testamos o acesso: `SELECT` nas tabelas e views funciona; `INSERT`, `DELETE` e `DROP` são negados ([`validacao_acesso_leitura.txt`](prints_evidencias/validacao_acesso_leitura.txt)).
 
 ### API REST do Supabase fechada (02/12/2026)
 
@@ -42,9 +42,9 @@ Testado em 03/12 pelo próprio nó do n8n: o disparo criou a [execução 4710055
 
 ## n8n
 
-O n8n **dispara, consulta e notifica**. A ingestão roda fora dele, porque a imagem do n8n não tem Python nem o repositório.
+O n8n dispara a ingestão, consulta o banco e envia as notificações. A ingestão em si roda fora dele, porque a imagem do n8n não tem Python nem o repositório.
 
-Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_radar_legislativo.json), gerado por `scripts/build_n8n_workflow.py`:
+Tudo está em um único workflow, [`n8n_radar_legislativo.json`](../workflows/n8n_radar_legislativo.json), gerado por `scripts/build_n8n_workflow.py`:
 
 | Gatilho | O que faz |
 |---|---|
@@ -55,14 +55,14 @@ Tudo está em **um workflow**, [`n8n_radar_legislativo.json`](../workflows/n8n_r
 | erro em execução automática | avisa no Telegram o nó e a mensagem (*Error Trigger*) |
 | alguém entra no grupo ou toca num botão | boas-vindas pelo nome e resumo do mês ou do último dia (*Telegram Trigger*) |
 
-> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 08/12/2026, estavam confirmadas todas as execuções automáticas do workflow unificado com sucesso de 04 a 08/12, incluindo o digest de 04/12 às 17h00.
+> **Situação em 03/12/2026:** esta versão unificada está publicada no n8n Cloud; os workflows separados anteriores foram desativados (não apagados). Em 14/12/2026, estavam confirmadas todas as execuções automáticas do workflow unificado com sucesso de 04 a 14/12, incluindo os digests de 04/12 e 11/12 às 17h00.
 
 ### n8n Cloud (em uso desde 01/12/2026)
 
 1. No GitHub, crie um token *fine-grained* restrito a este repositório, com **Actions: Read and write**, e anote a validade.
 2. Importe o `.json` em um workflow novo (as notas no canvas explicam cada etapa).
 3. Crie ou selecione as credenciais: Postgres, Telegram, SMTP e *GitHub API* (com o token). No Postgres use SSL *Require* e cole em *CA Certificate* o certificado baixado no painel do Supabase (sem ele a conexão é recusada). No Gmail, use senha de app.
-4. Preencha o chat ID nos **cinco** nós do Telegram (o ID do grupo, ver [Destinatários](#destinatários)) e os e-mails.
+4. Preencha o chat ID nos cinco nós do Telegram (o ID do grupo, ver [Destinatários](#destinatários)) e os e-mails.
 5. Em *Settings → Error Workflow*, não escolha outro workflow: o aviso de erro já está dentro deste.
 6. Teste o ramo das 05h00 e confira a execução no GitHub Actions (é uma ingestão de verdade).
 7. **Desative os workflows antigos** e só então clique em **Publish**, para não receber em dobro.
@@ -71,9 +71,9 @@ A conta está em plano mensal pago. Se a assinatura for encerrada, os gatilhos p
 
 ### Destinatários
 
-Desde 11/12/2026, o Telegram usa um **grupo**, "Radar Legislativo - Alertas", e não mais a conversa direta com o bot. Estão no grupo o responsável pelo projeto, uma segunda pessoa da equipe e o bot (@radar_legislativo_bp_bot). Os **cinco** nós do Telegram enviam só para o grupo: card com foto, card em texto, resumo, aviso de atraso e aviso de erro. Com isso, quem entra no grupo passa a receber tudo, sem mudar o workflow.
+Desde 11/12/2026, o Telegram usa um grupo, "Radar Legislativo - Alertas", no lugar da conversa direta com o bot. Estão no grupo o responsável pelo projeto, uma segunda pessoa da equipe e o bot (@radar_legislativo_bp_bot). Os cinco nós do Telegram enviam só para o grupo: card com foto, card em texto, resumo, aviso de atraso e aviso de erro. Com isso, quem entra no grupo passa a receber tudo, sem mudar o workflow.
 
-- O chat ID de um grupo é **negativo**. Ele aparece no endereço do grupo em web.telegram.org/k, depois do `#`.
+- O chat ID de um grupo é negativo. Ele aparece no endereço do grupo em web.telegram.org/k, depois do `#`.
 - O bot precisa estar no grupo. Se for removido, os envios falham e o retry não resolve.
 - Para incluir ou tirar alguém, basta mexer nos membros do grupo. Não é preciso editar o n8n.
 - Em 11/12/2026, um envio de teste do bot para o grupo foi aceito pelo Telegram.
@@ -82,7 +82,7 @@ O digest de sexta vai por e-mail para as mesmas duas pessoas. O campo "Para" do 
 
 ### Boas-vindas e resumo sob demanda (desde 11/12/2026)
 
-Quando alguém entra no grupo, o bot cumprimenta **pelo nome**, explica o que chega ali e oferece dois botões: **Resumo do mês** e **Último dia**. Os botões continuam valendo depois: qualquer pessoa do grupo pode tocar de novo quando quiser.
+Quando alguém entra no grupo, o bot cumprimenta a pessoa pelo nome, explica o que chega ali e oferece dois botões: **Resumo do mês** e **Último dia**. Os botões continuam valendo depois: qualquer pessoa do grupo pode tocar de novo quando quiser.
 
 O resumo chega em até quatro mensagens:
 
@@ -93,11 +93,11 @@ Detalhes:
 
 - "Último dia" é o dia mais recente com proposições na base. A Câmara publica com atraso, por isso nem sempre é hoje.
 - Sem foto do autor (MPV do Executivo, PEC de autoria coletiva), o card sai em texto, como no alerta. Os cards em texto chegam depois dos que têm foto.
-- O resumo usa o que já está no banco: **não chama a OpenAI** e **não marca** `alertado_em`. O alerta das 06h00 não muda.
+- O resumo usa o que já está no banco: não chama a OpenAI e não marca `alertado_em`. O alerta das 06h00 não muda.
 - Só responde no grupo e no chat do responsável com o bot (para prévia). Em qualquer outro chat, o evento é ignorado.
 - O gatilho do Telegram usa o *webhook* do bot. Outro sistema que use o mesmo bot com *webhook* ou *getUpdates* deixa de funcionar ou derruba este.
 
-**Custo:** nenhum custo extra. A API do Telegram é gratuita, o banco é o mesmo e não há chamada de IA. Cada entrada no grupo ou toque num botão conta como **uma execução** do n8n, dentro da cota do plano. Como o bot está com o modo de privacidade padrão, mensagens comuns do grupo não chegam a ele.
+**Custo:** nenhum custo extra. A API do Telegram é gratuita, o banco é o mesmo e não há chamada de IA. Cada entrada no grupo ou toque num botão conta como uma execução do n8n, dentro da cota do plano. Como o bot está com o modo de privacidade padrão, mensagens comuns do grupo não chegam a ele.
 
 Em 11/12/2026, o fluxo foi testado de ponta a ponta no chat do responsável: a prévia das boas-vindas chegou com os botões, e o toque em "Resumo do mês" gerou o panorama, um card com foto e dois cards em texto.
 
@@ -123,4 +123,4 @@ O formato foi enviado ao Telegram real em 29/11/2026 com uma amostra (um card co
 
 ## Entrega do alerta (*at-least-once*)
 
-O n8n envia ao Telegram e só depois grava `alertado_em`. Se o banco falhar entre os dois passos, o card pode ser reenviado (duplicidade possível, perda não). Não há outbox: decisão consciente para a Fase 1.
+O n8n envia ao Telegram e só depois grava `alertado_em`. Se o banco falhar entre os dois passos, o card pode ser reenviado. Ou seja, pode haver duplicidade, mas não perda. Não há outbox; foi uma decisão consciente para a Fase 1.

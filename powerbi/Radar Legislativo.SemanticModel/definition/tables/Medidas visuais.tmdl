@@ -45,6 +45,10 @@ table 'Medidas visuais'
 		formatString: @
 		lineageTag: 005700de-5e66-59bc-8016-495e1b6b020f
 
+	measure 'Rotulo criticidade' = VAR _t = [Total proposicoes] RETURN "ALTO " & FORMAT ( [Qtd ALTO] + 0, "#,0" ) & " (" & FORMAT ( DIVIDE ( [Qtd ALTO], _t ), "0.0%", "pt-BR" ) & ")    " & "MÉDIO " & FORMAT ( [Qtd MEDIO] + 0, "#,0" ) & " (" & FORMAT ( DIVIDE ( [Qtd MEDIO], _t ), "0.0%", "pt-BR" ) & ")    " & "BAIXO " & FORMAT ( [Qtd BAIXO] + 0, "#,0" ) & " (" & FORMAT ( DIVIDE ( [Qtd BAIXO], _t ), "0.0%", "pt-BR" ) & ")"
+		formatString: @
+		lineageTag: 443cff0b-2a29-5140-b4db-b05c168cb9a7
+
 	column Id
 		lineageTag: a2a25058-c946-4766-b11e-72646ae7cbe8
 		isNameInferred
