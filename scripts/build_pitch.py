@@ -159,7 +159,7 @@ topicos(s, Inches(0.7), Inches(5.7), tg.left - Inches(0.95), [
 
 # 5. ROI ----------------------------------------------------------------
 s = base(5, "Retorno: premissas declaradas",
-         "O custo dos analistas não foi informado no guia; por isso o ROI aparece como fórmula, sem número inventado.")
+         "O custo dos analistas não foi informado no guia; por isso o ROI aparece como fórmula.")
 numero(s, Inches(0.7), Inches(1.75), Inches(3.8), "US$ 0,13", "de IA por 1.000 proposições")
 numero(s, Inches(4.75), Inches(1.75), Inches(3.8), "US$ 0", "para reexecutar sem novidades")
 numero(s, Inches(8.8), Inches(1.75), Inches(3.8), "06h00", "alerta diário, sem leitura manual")
@@ -176,7 +176,7 @@ s = base(6, "Painel no Power BI e próximos passos",
 colw = Inches(3.9)
 for k, itens in enumerate([
         [("Painel de 8 páginas:", "radar executivo, evolução, partidos, CEAP, ficha, comparador e mapa de votos.")],
-        [("Limite honesto:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual.")],
+        [("Limites:", "mapa e coesão medem semelhança de voto, não ideologia; a atualização do painel é manual.")],
         [("Próximos passos:", "amostra rotulada à mão para calibrar a IA, atualização automática do painel e o Senado.")]]):
     topicos(s, Inches(0.7) + k * (colw + Inches(0.2)), Inches(1.65), colw, itens, tam=13.5)
 LARG = Inches(3.9)

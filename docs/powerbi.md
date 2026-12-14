@@ -35,7 +35,7 @@ Relatório PBIR gerado por `scripts/build_pbip_report.py` (tema `LucasDelfino.js
 - **Cartões, tabelas e textos** são HTML desenhado por medidas DAX (`scripts/build_pbip_html.py`). Cada medida devolve uma imagem SVG calculada na hora a partir do modelo, sem visual de terceiros. As tabelas mostram um número fixo de linhas.
 - **Filtros** ficam numa barra abaixo do cabeçalho: seleção múltipla com "Selecionar tudo", busca por nome, só semanas com proposições e, na Ficha, escolha obrigatória de um parlamentar.
 - A fonte é Poppins, que precisa estar instalada no computador que abre o relatório.
-- O painel é só para desktop (sem versão para celular, por decisão do responsável).
+- O painel é só para desktop (sem versão para celular, por decisão da equipe).
 
 Para regenerar, com o Power BI Desktop fechado, rode nesta ordem: `build_pbip_extras.py`, `build_pbip_painel.py`, `build_pbip_html.py`, `build_pbip_report.py`.
 
