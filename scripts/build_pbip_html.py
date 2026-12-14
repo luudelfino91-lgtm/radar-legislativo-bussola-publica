@@ -337,7 +337,7 @@ def sobre():
                   f'FORMAT ( CALCULATE ( MAX ( {F}[dia_apresentacao] ), ALL ( {F} ) ), "dd/MM/yyyy" )',
                   s(" · código e documentação no repositório do projeto</span><span>Projeto independente; não é um canal oficial da Câmara dos Deputados.</span></div>"),
                   s(f"<div style='margin-top:8px;padding-top:8px;border-top:1px solid #E5E7EB;font-size:12px;color:{CINZA}'>"
-                    f"<b style='color:{ROXO_P}'>SQUAD 22001</b> · Filomena Bendje e Lucas Eduardo Prado Delfino · "
+                    f"<b style='color:{ROXO_P}'>SQUAD 22001</b> · Bernardo Castro, Filomena Bendje e Lucas Eduardo Prado Delfino · "
                     "Pós Tech em Engenharia de Dados &amp; IA · Xperiun · Prof. Iago Braz</div>"))
     return svg(1232, 630, corpo)
 

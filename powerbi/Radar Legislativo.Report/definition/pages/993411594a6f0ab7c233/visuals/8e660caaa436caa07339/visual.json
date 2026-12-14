@@ -336,8 +336,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'passe o mouse para ver a quantidade e o percentual'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas visuais"
+                    }
+                  },
+                  "Property": "Rotulo criticidade"
                 }
               }
             },
@@ -351,7 +356,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             },
@@ -360,7 +365,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#5B6472'"
+                      "Value": "'#1F2937'"
                     }
                   }
                 }

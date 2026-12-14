@@ -1,12 +1,12 @@
 # Radar Legislativo · Bússola Pública (Fase 1 · T01)
 
-Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgvector) → IA (tema, resumo, criticidade) → alertas e digest via n8n e painel no Power BI.
+Pipeline que coleta os dados abertos da Câmara dos Deputados, grava em PostgreSQL (estrela + pgvector), classifica com IA (tema, resumo, criticidade) e gera alertas e digest via n8n, além de um painel no Power BI.
 
-**SQUAD 22001** · Filomena Bendje e Lucas Eduardo Prado Delfino · Pós Tech em Engenharia de Dados & IA · Xperiun · Prof. Iago Braz · Projeto Integrador da Fase 1.
+**SQUAD 22001** · Bernardo Castro, Filomena Bendje e Lucas Eduardo Prado Delfino · Pós Tech em Engenharia de Dados & IA · Xperiun · Prof. Iago Braz · Projeto Integrador da Fase 1.
 
 **Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
 
-> **Status honesto (08/12/2026).** Tudo que está marcado ✅ foi **executado de verdade**: API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda **não** foi feito está em [Limitações e pendências](#9-limitações-e-pendências). Nenhum número deste documento foi inventado.
+> **Situação em 14/12/2026.** Os itens marcados com ✅ foram executados de fato, com API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda não foi feito está em [Limitações e pendências](#9-limitações-e-pendências). Os números deste documento vêm das execuções reais.
 
 ## Sumário
 
@@ -27,7 +27,7 @@ Pipeline de dados abertos da Câmara dos Deputados → PostgreSQL (estrela + pgv
 
 **Problema:** a Bússola Pública vende por R$ 15 mil/mês um relatório semanal produzido à mão por 2 analistas lendo o site da Câmara. Dores: planilhas dispersas, perda de histórico, classificação temática inconsistente, alertas manuais e zero métricas.
 
-**Solução:** coleta automática e idempotente, histórico em banco e classificação por IA que **dispara alerta** (Telegram, 06h00) e **alimenta o digest** executivo (sexta, 17h00).
+**Solução:** coleta automática e idempotente, histórico em banco e classificação por IA. A classificação dispara o alerta no Telegram (06h00) e alimenta o digest executivo (sexta, 17h00).
 
 ## 2. Arquitetura
 
@@ -64,29 +64,29 @@ Versão em imagem: [`docs/architecture_diagram.png`](docs/architecture_diagram.p
 
 ## 3. Resultados
 
-### Números do banco (Supabase, 08/12/2026)
+### Números do banco (Supabase, 14/12/2026)
 
 | Item | Total |
 |---|---|
-| Proposições (PL/PLP/PEC/MPV), de 16/10 a 07/12 | 527 |
-| Criticidade: ALTO · MEDIO · BAIXO | 14 · 349 · 164 |
-| Deputados | 644 |
-| Votações | 8.751 |
-| Votos nominais | 464.739 |
-| Orientações de bancada | 12.185 |
-| Despesas CEAP (ago a dez/2026) | 37.714 |
+| Proposições (PL/PLP/PEC/MPV), de 16/10 a 11/12 | 626 |
+| Criticidade: ALTO · MEDIO · BAIXO | 17 · 409 · 200 |
+| Deputados | 645 |
+| Votações | 8.835 |
+| Votos nominais | 471.175 |
+| Orientações de bancada | 12.395 |
+| Despesas CEAP (ago a dez/2026) | 40.146 |
 
 ### Indicadores do desafio
 
-| Pergunta | View | Resposta em 08/12 |
+| Pergunta | View | Resposta em 14/12 |
 |---|---|---|
 | Quantas proposições por tema entram por semana? | `vw_volume_semanal_tema` | série semanal por tema |
-| Qual partido mais atua? | `vw_ranking_partidos_votacoes` | quem mais propôs: PL (108), depois PT (103) |
-| Qual deputado é mais ativo? | `vw_deputados_atividade` | Rubens Pereira Júnior (PT): 46 proposições de autoria e 1.027 votos nominais |
+| Qual partido mais atua? | `vw_ranking_partidos_votacoes` | quem mais propôs: PL (130), depois PT (109) |
+| Qual deputado é mais ativo? | `vw_deputados_atividade` | Rubens Pereira Júnior (PT): 49 proposições de autoria e 1.041 votos nominais |
 
 ### Prints da execução real
 
-| Banco (consultas reais no Supabase) | Execuções automáticas no n8n Cloud (04 a 08/12) | Alerta no Telegram (formato atual) |
+| Banco (consultas reais no Supabase) | Execuções automáticas no n8n Cloud (até 14/12) | Alerta no Telegram (formato atual) |
 |---|---|---|
 | ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_cloud_unificado_execucoes.jpg) | ![telegram](docs/prints_evidencias/card_telegram_novo_formato.jpg) |
 
@@ -97,7 +97,7 @@ Oito páginas: Radar, Evolução, Partidos, CEAP, Ficha, Comparar, Mapa e Sobre.
 ![Radar](docs/prints_evidencias/powerbi_1_radar.jpg)
 
 <details>
-<summary>Ver as outras 7 páginas (08/12/2026)</summary>
+<summary>Ver as outras 7 páginas (14/12/2026)</summary>
 
 ![Evolução](docs/prints_evidencias/powerbi_2_evolucao.jpg)
 ![Partidos](docs/prints_evidencias/powerbi_3_partidos.jpg)
@@ -113,7 +113,7 @@ Oito páginas: Radar, Evolução, Partidos, CEAP, Ficha, Comparar, Mapa e Sobre.
 
 ### Pipeline
 
-Requisitos: **Python 3.12**, git e uma chave da OpenAI.
+Requisitos: Python 3.12, git e uma chave da OpenAI.
 
 ```bash
 git clone https://github.com/luudelfino91-lgtm/radar-legislativo-bussola-publica.git
@@ -136,7 +136,7 @@ Flags úteis: `--despesas-n 513` (CEAP de todos os deputados), `--votos-days 140
 | Peça | O que faz | Como configurar |
 |---|---|---|
 | GitHub Actions | ingestão diária (cron às 05h30, que pode atrasar mais de um dia) | [ingestão](docs/operacao.md#ingestão-diária-github-actions) |
-| n8n Cloud ou Docker (um workflow) | disparo da ingestão 05h00, conferência 05h45, alerta 06h00, digest sexta 17h00 e aviso de erro. ✅ publicado no n8n Cloud em 03/12 | [n8n](docs/operacao.md#n8n) |
+| n8n Cloud ou Docker (um workflow) | disparo da ingestão 05h00, conferência 05h45, alerta 06h00, digest sexta 17h00 e aviso de erro. Publicado no n8n Cloud em 03/12 | [n8n](docs/operacao.md#n8n) |
 
 O alerta só dispara se houve ingestão com sucesso nas últimas 24 h.
 
@@ -156,7 +156,7 @@ Host `aws-0-us-east-1.pooler.supabase.com` · porta `5432` · banco `postgres` �
 
 ### Exploração da API (etapa 1)
 
-O notebook [`01_exploracao_api.ipynb`](notebooks/01_exploracao_api.ipynb) navega os endpoints com chamadas reais, registra as divergências da API e lista os **campos mantidos e descartados** por endpoint. Hipóteses levantadas:
+O notebook [`01_exploracao_api.ipynb`](notebooks/01_exploracao_api.ipynb) navega os endpoints com chamadas reais, registra as divergências da API e lista os campos mantidos e descartados por endpoint. Levantamos estas hipóteses:
 
 1. Regime de urgência e MPV são o melhor sinal público de que algo vai andar rápido; entram na criticidade.
 2. A ementa basta para classificar o tema por embeddings; o LLM só é necessário para o resumo das proposições relevantes.
@@ -245,8 +245,8 @@ DDL completo em [`sql/ddl_schema.sql`](sql/ddl_schema.sql) (PKs, FKs, CHECKs, í
 ### Como funciona
 
 1. **Tema por embeddings:** `text-embedding-3-small` das ementas; cosseno contra os 10 temas (vetor do tema = nome + descrição, pré-calculado em `dim_temas_oficiais`).
-2. **Relevância:** `score ≥ RELEVANCE_THRESHOLD` (padrão 0,30, **a calibrar**) ou urgência ou pauta.
-3. **Resumo e criticidade por LLM**, só nas relevantes: `gpt-4o-mini`, `temperature=0.1`, **saída JSON estruturada** (`json_schema` estrito) e validação local com `jsonschema` (retry até 2×; se falhar, a proposição fica pendente para a próxima execução).
+2. **Relevância:** `score ≥ RELEVANCE_THRESHOLD` (padrão 0,30, ainda a calibrar) ou urgência ou pauta.
+3. **Resumo e criticidade por LLM**, só nas relevantes: `gpt-4o-mini`, `temperature=0.1`, saída JSON estruturada (`json_schema` estrito) e validação local com `jsonschema`. Se a validação falha, há retry até 2×. Se ainda assim falhar, a proposição fica pendente para a próxima execução.
 4. **Piso determinístico:** urgência ou pauta nunca ficam em BAIXO; urgência + tema crítico ⇒ ALTO (ADR-013).
 
 ### Prompts (`src/ai_enrichment.py`)
@@ -281,16 +281,16 @@ A resposta é validada por um `json_schema` estrito (`OUTPUT_SCHEMA`).
 </details>
 
 <details>
-<summary>Os 10 temas e as descrições usadas nos embeddings (⚠️ = tema crítico)</summary>
+<summary>Os 10 temas e as descrições usadas nos embeddings (os temas críticos estão marcados)</summary>
 
 | Tema | Descrição |
 |---|---|
-| Tributário & Fiscal ⚠️ | Impostos, tributos, reforma tributária, isenções fiscais, contribuições, orçamento público, responsabilidade fiscal, dívida e arrecadação. |
-| Tecnologia & IA ⚠️ | Inteligência artificial, tecnologia da informação, internet, proteção de dados, plataformas digitais, telecomunicações, cibersegurança e inovação. |
-| Trabalhista ⚠️ | Relações de trabalho, CLT, emprego, salário, previdência, aposentadoria, sindicatos, jornada de trabalho e direitos do trabalhador. |
+| Tributário & Fiscal (crítico) | Impostos, tributos, reforma tributária, isenções fiscais, contribuições, orçamento público, responsabilidade fiscal, dívida e arrecadação. |
+| Tecnologia & IA (crítico) | Inteligência artificial, tecnologia da informação, internet, proteção de dados, plataformas digitais, telecomunicações, cibersegurança e inovação. |
+| Trabalhista (crítico) | Relações de trabalho, CLT, emprego, salário, previdência, aposentadoria, sindicatos, jornada de trabalho e direitos do trabalhador. |
 | Saúde | Saúde pública, SUS, medicamentos, planos de saúde, hospitais, vigilância sanitária, doenças e profissionais de saúde. |
 | Meio Ambiente & Saneamento | Meio ambiente, clima, licenciamento ambiental, resíduos sólidos, saneamento básico, recursos hídricos, desmatamento e biodiversidade. |
-| Energia ⚠️ | Energia elétrica, petróleo e gás, combustíveis, energias renováveis, tarifas de energia, biocombustíveis, mineração e hidrelétricas. |
+| Energia (crítico) | Energia elétrica, petróleo e gás, combustíveis, energias renováveis, tarifas de energia, biocombustíveis, mineração e hidrelétricas. |
 | Agronegócio | Agricultura, pecuária, agrotóxicos, crédito rural, terras rurais, exportações do agro, defesa agropecuária e produtores rurais. |
 | Segurança Pública | Crimes, penas, código penal, polícia, armas, sistema prisional, violência, segurança pública e processo penal. |
 | Educação | Educação básica e superior, escolas, universidades, professores, ensino, financiamento educacional e currículo. |
@@ -314,31 +314,31 @@ Nesse lote de 261: tema Segurança Pública 73, Tributário & Fiscal 62, Meio Am
 
 ### Qualidade e limites
 
-- **O LLM é conservador:** em 08/12, MEDIO são 349 de 527. **Calibrar a criticidade exige decisão do negócio.**
+- **O LLM é conservador:** em 14/12, MEDIO são 409 de 626. Calibrar a criticidade exige decisão do negócio.
 - **Limiar 0,30 pouco seletivo:** 249 de 261 foram ao LLM (≈ 95%). Quase não filtra custo, mas o custo total é baixo.
-- **Precisão do tema:** revisão preliminar de 25 itens feita por IA (não por analista): 60% corretos, 20% discutíveis, 20% errados, com erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
+- **Precisão do tema:** fizemos uma revisão preliminar de 25 itens, feita por IA e não por analista. O resultado foi 60% corretos, 20% discutíveis e 20% errados, com os erros concentrados em score ≤ 0,33. O embedding sempre devolve um tema, mesmo quando nenhum serve. Detalhe em [`docs/avaliacao_classificacao.md`](docs/avaliacao_classificacao.md).
 
 ## 7. Decisões (ADRs)
 
 | # | Decisão | Motivo |
 |---|---|---|
-| 001 | **Raw antes de transformar:** cada página vai para `data/raw/{endpoint}/{tag}_page_{n}.json`; extração, transformação e carga são módulos separados. | Reprocessar sem rechamar a API, auditoria e idempotência (arquivo existente = chamada não repetida). `tag` = `{data}_d{dias}` para que janelas de 7 e 30 dias não colidam. |
-| 002 | **Upsert** (`ON CONFLICT DO UPDATE`) com as colunas presentes no DataFrame. | Rodar 2× não duplica; colunas de IA não são sobrescritas pela recarga. |
-| 003 | **Híbrido embeddings + LLM:** embeddings classificam tema e filtram relevância; o LLM só resume e gradua as relevantes. | Controle de custo (FinOps) com explicabilidade (score de similaridade). |
-| 004 | **Filtro `siglaTipo=PL,PLP,PEC,MPV`** na origem. | Sem o filtro, a 1ª página de 100 itens traz sobretudo PAR/PRL/REQ/RIC (ruído). Medido: 71 proposições relevantes em 7 dias. |
-| 005 | **pgvector** (`vector(1536)`, HNSW cosseno). | Busca semântica no próprio banco; o mesmo schema serve a buscas futuras. |
-| 006 | **FinOps:** `--sample N` imprime tokens e custo e projeta para 1.000 e para o lote antes do lote completo. | Evita surpresa de custo. |
-| 007 | **CEAP:** busca os meses da janela **e o anterior**. | A CEAP é publicada com defasagem; sem isso a janela vem quase vazia. |
-| 008 | **Divergência da API, `valorLiquido` com sinal invertido** : em ~95% das linhas (954 de 999 no lote de 30 dias) vem `= −(valorDocumento − valorGlosa)`. O sinal é corrigido só nesse padrão exato (`liquido_corrigido=true`), **antes** da quarentena (`<= 0`). | A regra literal quarentenaria quase tudo. O que continua `<= 0` vai para `data/quarantine/` com log ([validação](docs/evidencias.md#validação-da-regra-de-valorliquido-14911-despesas-únicas-dados-brutos)). |
-| 009 | **Divergência, `/votacoes/{id}/votos` rejeita `itens`** (HTTP 400) e devolve o deputado em `deputado_`; muitas votações não têm votos nominais (lista vazia ou 404, cacheado). | Observado em chamadas reais; ver notebook. |
-| 010 | Votos só de votações do **PLEN**, com janela própria (`--votos-days`). | Votos nominais são esporádicos: na janela de 30 dias havia **0**. |
+| 001 | Raw antes de transformar: cada página vai para `data/raw/{endpoint}/{tag}_page_{n}.json`; extração, transformação e carga são módulos separados. | Reprocessar sem rechamar a API, auditoria e idempotência (arquivo existente = chamada não repetida). `tag` = `{data}_d{dias}` para que janelas de 7 e 30 dias não colidam. |
+| 002 | Upsert (`ON CONFLICT DO UPDATE`) com as colunas presentes no DataFrame. | Rodar 2× não duplica; colunas de IA não são sobrescritas pela recarga. |
+| 003 | Híbrido embeddings + LLM: embeddings classificam tema e filtram relevância; o LLM só resume e gradua as relevantes. | Controle de custo (FinOps) com explicabilidade (score de similaridade). |
+| 004 | Filtro `siglaTipo=PL,PLP,PEC,MPV` na origem. | Sem o filtro, a 1ª página de 100 itens traz sobretudo PAR/PRL/REQ/RIC (ruído). Medido: 71 proposições relevantes em 7 dias. |
+| 005 | pgvector (`vector(1536)`, HNSW cosseno). | Busca semântica no próprio banco; o mesmo schema serve a buscas futuras. |
+| 006 | FinOps: `--sample N` imprime tokens e custo e projeta para 1.000 e para o lote antes do lote completo. | Evita surpresa de custo. |
+| 007 | CEAP: busca os meses da janela e o anterior. | A CEAP é publicada com defasagem; sem isso a janela vem quase vazia. |
+| 008 | Divergência da API: `valorLiquido` vem com sinal invertido. Em ~95% das linhas (954 de 999 no lote de 30 dias) vem `= −(valorDocumento − valorGlosa)`. O sinal é corrigido só nesse padrão exato (`liquido_corrigido=true`) e antes da quarentena (`<= 0`). | A regra literal quarentenaria quase tudo. O que continua `<= 0` vai para `data/quarantine/` com log ([validação](docs/evidencias.md#validação-da-regra-de-valorliquido-14911-despesas-únicas-dados-brutos)). |
+| 009 | Divergência: `/votacoes/{id}/votos` rejeita `itens` (HTTP 400) e devolve o deputado em `deputado_`; muitas votações não têm votos nominais (lista vazia ou 404, cacheado). | Observado em chamadas reais; ver notebook. |
+| 010 | Votos só de votações do PLEN, com janela própria (`--votos-days`). | Votos nominais são esporádicos: na janela de 30 dias havia 0. |
 | 011 | Despesas sem `codDocumento`/`parcela` (ex.: auxílio-moradia) ganham chave estável `sd-<md5>`. | Evita violar a PK e duplicar na recarga. |
 | 012 | `pauta_comissao` usa só `descricaoTramitacao` em órgão ≠ MESA/PLEN/CN. | O despacho de MPVs traz "Sobrestar Pauta" (falso positivo). Heurística simples. |
-| 013 | Criticidade final = LLM + **piso determinístico** (urgência/pauta nunca BAIXO; urgência + tema crítico ⇒ ALTO). | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
-| 014 | **Votações em janelas de 3 meses:** `/votacoes` recusa intervalos maiores (HTTP 400). A extração longa fatia em janelas de até 89 dias e só busca votos e orientações do plenário (`idOrgao=180`). | Permite carregar a legislatura inteira sem estourar a API; comissões quase não têm voto nominal. |
-| 015 | **Orientação de bancada** (`/votacoes/{id}/orientacoes`) em `fact_orientacoes`: tipo `P` (partido) e `B` (bloco, federação, Governo etc.). A fidelidade usa a orientação do partido ou da federação; blocos com rótulo truncado só entram depois de mapeados e validados. | Sem isso, só ~40% dos votos teriam orientação e 7 partidos grandes ficariam sem fidelidade medida. |
-| 016 | **Status reconsultado a cada execução** (`src/refresh.py`, últimos 180 dias, `--status-days`). Se uma proposição ganha urgência ou pauta, o banco marca `sinal_detectado_em`, o piso é reaplicado e o alerta vale por 7 dias. | O regime costuma ser aprovado depois da apresentação (caso real: PLP 299/2026). |
-| 017 | **CEAP na rotina diária:** 513 deputados em exercício, mês atual e 3 anteriores (`--despesas-meses 4`); o arquivo bruto leva a data da execução. | A carga estava parada desde a primeira. Quem deixou o mandato não é reconsultado, e nota removida na fonte não é apagada. |
+| 013 | Criticidade final = LLM + piso determinístico (urgência/pauta nunca BAIXO; urgência + tema crítico ⇒ ALTO). | O enunciado pede que urgência e pauta influenciem a criticidade de forma garantida, não só pelo prompt. |
+| 014 | Votações em janelas de 3 meses: `/votacoes` recusa intervalos maiores (HTTP 400). A extração longa fatia em janelas de até 89 dias e só busca votos e orientações do plenário (`idOrgao=180`). | Permite carregar a legislatura inteira sem estourar a API; comissões quase não têm voto nominal. |
+| 015 | Orientação de bancada (`/votacoes/{id}/orientacoes`) em `fact_orientacoes`: tipo `P` (partido) e `B` (bloco, federação, Governo etc.). A fidelidade usa a orientação do partido ou da federação; blocos com rótulo truncado só entram depois de mapeados e validados. | Sem isso, só ~40% dos votos teriam orientação e 7 partidos grandes ficariam sem fidelidade medida. |
+| 016 | Status reconsultado a cada execução (`src/refresh.py`, últimos 180 dias, `--status-days`). Se uma proposição ganha urgência ou pauta, o banco marca `sinal_detectado_em`, o piso é reaplicado e o alerta vale por 7 dias. | O regime costuma ser aprovado depois da apresentação (caso real: PLP 299/2026). |
+| 017 | CEAP na rotina diária: 513 deputados em exercício, mês atual e 3 anteriores (`--despesas-meses 4`); o arquivo bruto leva a data da execução. | A carga estava parada desde a primeira. Quem deixou o mandato não é reconsultado, e nota removida na fonte não é apagada. |
 
 ## 8. Critérios de aceite
 
@@ -362,13 +362,13 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 ### Limitações conhecidas
 
-- **Alerta *at-least-once*:** se o banco falhar entre o envio ao Telegram e a gravação de `alertado_em`, o card pode ser reenviado ([detalhe](docs/operacao.md#entrega-do-alerta-at-least-once)).
-- **Histórico partidário:** `dim_deputados` guarda o partido atual (sem SCD2). Os votos guardam o partido no momento do voto.
-- **CEAP:** os estornos vão para quarentena e não entram nos totais da auditoria.
+- Alerta *at-least-once*: se o banco falhar entre o envio ao Telegram e a gravação de `alertado_em`, o card pode ser reenviado ([detalhe](docs/operacao.md#entrega-do-alerta-at-least-once)).
+- Histórico partidário: `dim_deputados` guarda o partido atual (sem SCD2). Os votos guardam o partido no momento do voto.
+- CEAP: os estornos vão para quarentena e não entram nos totais da auditoria.
 - `pauta_comissao` é heurística sobre a tramitação atual; não consulta a pauta oficial (`/eventos`).
-- **Autoria:** só o primeiro proponente deputado define o partido; autores do Executivo e do Senado ficam sem partido.
+- Autoria: só o primeiro proponente deputado define o partido; autores do Executivo e do Senado ficam sem partido.
 - Votos nominais são esporádicos; o ranking combina votos e proposições apresentadas.
-- **Power BI:** atualização manual ([motivo](docs/powerbi.md#atualização-dos-dados)); fidelidade e governismo só valem onde houve orientação.
+- Power BI: atualização manual ([motivo](docs/powerbi.md#atualização-dos-dados)); fidelidade e governismo só valem onde houve orientação.
 - Sem manifesto ou hash do Bronze e sem observabilidade além de `pipeline_runs`, logs e o [relatório de execução](docs/relatorio_execucao.md).
 - Qualidade da classificação: ver [IA](#qualidade-e-limites).
 
@@ -381,4 +381,4 @@ Amostra de 100 proposições rotulada por analista (precisão por tema e calibra
 - `.env` e `data/raw/` são ignorados pelo git; `.env.example` só tem nomes de variáveis; as chaves vivem no `.env` local e em *Secrets* do GitHub.
 - O usuário de leitura do banco só tem `SELECT`.
 - A API REST do Supabase foi fechada para os papéis públicos em 02/12/2026 ([detalhes](docs/operacao.md#api-rest-do-supabase-fechada-02122026)).
-- **Varredura de segredos** (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: sem achados nas execuções de 20/11, 30/11 e 08/12/2026.
+- Varredura de segredos (`bash scripts/scan_secrets.sh`) na árvore de trabalho e em todo o histórico git: sem achados nas execuções de 20/11, 30/11, 08/12 e 14/12/2026.

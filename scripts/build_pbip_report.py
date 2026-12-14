@@ -330,8 +330,12 @@ def pagina_radar():
     painel(p, "criticas", 510, 220, 746, 316, "HTML Radar Criticas")
     distribuicao = barras("hundredPercentStackedBarChart", (F, "todas"),
           [(MV, "Qtd ALTO", "ALTO", VERM), (MV, "Qtd MEDIO", "MÉDIO", AMBAR), (MV, "Qtd BAIXO", "BAIXO", "#C4C9D4")],
-          "Distribuição de criticidade", "passe o mouse para ver a quantidade e o percentual", legenda=True, margem=12, cor_rotulo="#1F2937")
+          "Distribuição de criticidade", "", legenda=True, margem=12, cor_rotulo="#1F2937")
     distribuicao["objects"]["categoryAxis"] = [{"properties": {"show": lit(False)}}]
+    # subtitulo dinamico: quantidade e percentual de cada nivel, sempre visiveis
+    sub_d = distribuicao["visualContainerObjects"]["subTitle"][0]["properties"]
+    sub_d["text"] = {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": MV}}, "Property": "Rotulo criticidade"}}}
+    sub_d["fontSize"], sub_d["fontColor"] = lit(10), color("#1F2937")
     p.add("distribuicao", 510, 548, 746, 160, distribuicao)
     return p
 

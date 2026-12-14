@@ -112,6 +112,9 @@ vis = "".join([
     meas("vis", "Qtd ALTO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "ALTO" )', "#,0"),
     meas("vis", "Qtd MEDIO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "MEDIO" )', "#,0"),
     meas("vis", "Qtd BAIXO", f'CALCULATE ( [Total proposicoes], {P_}[nivel_criticidade] = "BAIXO" )', "#,0"),
+    meas("vis", "Rotulo criticidade", 'VAR _t = [Total proposicoes] RETURN '
+         + '    " & '.join(f'"{r} " & FORMAT ( [Qtd {m}] + 0, "#,0" ) & " (" & FORMAT ( DIVIDE ( [Qtd {m}], _t ), "0.0%", "pt-BR" ) & ")'
+                            for r, m in (("ALTO", "ALTO"), ("MÉDIO", "MEDIO"), ("BAIXO", "BAIXO"))) + '"', "@"),
     meas("vis", "Fundo poucos fornecedores", f'IF ( MIN ( {A_}[qtd_fornecedores] ) <= 3, "#FDE7E4", "#FFFFFF" )', "@")])
 (DEF / "tables" / "Medidas visuais.tmdl").write_text(
     f"table 'Medidas visuais'\n{T}lineageTag: {tag('vis')}\n\n{vis}"

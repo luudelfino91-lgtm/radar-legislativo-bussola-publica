@@ -32,9 +32,9 @@ O modelo usa `vw_votos_partido` (35 mil linhas) em vez dos votos brutos (455 mil
 Relatório PBIR gerado por `scripts/build_pbip_report.py` (tema `LucasDelfino.json`, páginas 1280×720 com ajuste à tela).
 
 - **Gráficos** são visuais nativos (dica ao passar o mouse e clique para filtrar).
-- **Cartões, tabelas e textos** são HTML desenhado por medidas DAX (`scripts/build_pbip_html.py`): cada medida devolve uma imagem SVG calculada na hora a partir do modelo, sem visual de terceiros. As tabelas mostram um número fixo de linhas.
+- **Cartões, tabelas e textos** são HTML desenhado por medidas DAX (`scripts/build_pbip_html.py`). Cada medida devolve uma imagem SVG calculada na hora a partir do modelo, sem visual de terceiros. As tabelas mostram um número fixo de linhas.
 - **Filtros** ficam numa barra abaixo do cabeçalho: seleção múltipla com "Selecionar tudo", busca por nome, só semanas com proposições e, na Ficha, escolha obrigatória de um parlamentar.
-- A fonte é **Poppins**, que precisa estar instalada no computador que abre o relatório.
+- A fonte é Poppins, que precisa estar instalada no computador que abre o relatório.
 - O painel é só para desktop (sem versão para celular, por decisão do responsável).
 
 Para regenerar, com o Power BI Desktop fechado, rode nesta ordem: `build_pbip_extras.py`, `build_pbip_painel.py`, `build_pbip_html.py`, `build_pbip_report.py`.
@@ -43,9 +43,9 @@ Para conectar um Power BI do zero ao banco, veja o [guia de conexão](powerbi_gu
 
 ## Atualização dos dados
 
-A ingestão grava no Supabase e o Power BI **importa** os dados. A atualização é **manual**: Refresh no Desktop e republicar, uma vez por semana. O link público pode demorar cerca de 1 hora para refletir uma atualização.
+A ingestão grava no Supabase e o Power BI importa os dados. A atualização é **manual**: Refresh no Desktop e republicar, uma vez por semana. O link público pode demorar cerca de 1 hora para refletir uma atualização.
 
-A atualização agendada foi testada no Power BI Service em 02/12/2026 e não é possível sem gateway: ao salvar a credencial, o Service recusa o certificado SSL do Supabase ("The remote certificate is invalid according to the validation procedure"), porque o certificado é de uma autoridade própria do Supabase e a janela de credenciais não tem a opção de conexão criptografada. Evoluções possíveis: gateway com o certificado do Supabase instalado (exige máquina ligada) ou publicar os dados numa fonte que o Service leia sem gateway.
+Testamos a atualização agendada no Power BI Service em 02/12/2026, e ela não é possível sem gateway. Ao salvar a credencial, o Service recusa o certificado SSL do Supabase ("The remote certificate is invalid according to the validation procedure"). O motivo é que o certificado é de uma autoridade própria do Supabase, e a janela de credenciais não tem a opção de conexão criptografada. Evoluções possíveis: gateway com o certificado do Supabase instalado (exige máquina ligada) ou publicar os dados numa fonte que o Service leia sem gateway.
 
 Verificado em 30/11: após a carga da tarde, um Refresh levou o Radar de 385 para 395 proposições, com todos os painéis recalculados.
 
@@ -61,7 +61,7 @@ Verificado em 30/11: após a carga da tarde, um Refresh levou o Radar de 385 par
 
 **CEAP, sinal de atenção** (view `vw_auditoria_ceap_deputados`): gasto acima de 2x a média, ou mais de 70% com um só fornecedor e gasto de ao menos R$ 10 mil (50 de 513 deputados em 30/11, depois que a carga da tarde incluiu agosto).
 
-## Prints das 8 páginas (08/12/2026, Power BI Desktop)
+## Prints das 8 páginas (14/12/2026, Power BI Desktop)
 
 ### Radar
 ![Radar](prints_evidencias/powerbi_1_radar.jpg)
