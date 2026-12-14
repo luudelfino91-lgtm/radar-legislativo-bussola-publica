@@ -6,7 +6,7 @@ Pipeline que coleta os dados abertos da Câmara dos Deputados, grava em PostgreS
 
 **Painel publicado:** [Radar Legislativo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiYmZlMzdkODQtYTBhMC00OTc5LThmYTktYjFhZDlhYzk2OWUxIiwidCI6Ijc4NzA1NDBkLTMzZTEtNDlhZC04OTFjLTY1ZjY5YzA4ZjNjYiJ9) (8 páginas, leitura pública).
 
-> **Situação em 14/12/2026.** Os itens marcados com ✅ foram executados de fato, com API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. O que ainda não foi feito está em [Limitações e pendências](#9-limitações-e-pendências). Os números deste documento vêm das execuções reais.
+> **Situação em 14/12/2026.** Os itens marcados com ✅ foram executados de fato, com API da Câmara, Supabase, OpenAI, n8n (Docker e n8n Cloud), Telegram, SMTP e GitHub Actions. As limitações conhecidas estão em [Limitações e pendências](#9-limitações-e-pendências). Os números deste documento vêm das execuções reais.
 
 ## Sumário
 
@@ -357,8 +357,7 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 ### Pendências
 
-- Convidar o avaliador (o repositório é privado, com acesso por convite).
-- Entregar ao avaliador a senha do usuário de leitura, por canal privado.
+Nenhuma pendência de entrega em 14/12/2026. O repositório é público e a senha do usuário de leitura foi entregue ao avaliador por canal privado.
 
 ### Limitações conhecidas
 
