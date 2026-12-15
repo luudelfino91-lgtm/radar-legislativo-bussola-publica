@@ -137,7 +137,7 @@ imagem(s, DOCS / "architecture_diagram.png", Inches(6.15), Inches(2.5), Inches(6
 # 4. Demonstração -------------------------------------------------------
 s = base(4, "Demonstração com dados reais",
          "Dados do Supabase em 14/12/2026. A imagem do banco é a saída de consultas reais (scripts/render_banco_print.py). "
-         "O print do n8n Cloud mostra o workflow unificado e as execuções automáticas até 14/12. Card real recebido no Telegram.")
+         "O print do n8n Cloud mostra o workflow unificado e as execuções automáticas até 14/12. Card real recebido no grupo do Telegram, com a foto do deputado autor.")
 larg, gap, x0 = Inches(2.2), Inches(0.15), Inches(0.7)
 for i, (v, r) in enumerate([("626", "proposições"), ("645", "deputados"), ("8.835", "votações"),
                             ("471.175", "votos nominais"), ("40.146", "despesas CEAP")]):
@@ -148,10 +148,10 @@ banco = imagem(s, PR / "banco_supabase.png", Inches(0.7), Y, height=ALT)
 _orig = Image.open(PR / "n8n_cloud_unificado_execucoes.jpg").convert("RGB")
 _buf = io.BytesIO(); _orig.crop((42, 66, 1130, 710)).save(_buf, "PNG"); _buf.seek(0)
 n8n = imagem(s, _buf, banco.left + banco.width + Inches(0.2), Y, height=ALT)
-tg = imagem(s, PR / "card_telegram_novo_formato.jpg", n8n.left + n8n.width + Inches(0.2), Y, height=Inches(3.2))
+tg = imagem(s, PR / "telegram_grupo_card_foto.jpg", n8n.left + n8n.width + Inches(0.2), Y, height=Inches(3.2))
 for img, legenda in [(banco, "Banco no Supabase: linhas, IA e execuções"), (n8n, "n8n Cloud: execuções automáticas com sucesso")]:
     texto(s, img.left, Y + ALT + Inches(0.07), img.width, Inches(0.3), legenda, tam=11, cor=LILAS)
-texto(s, tg.left, Inches(6.35), tg.width + Inches(0.3), Inches(0.3), "Card no Telegram", tam=11, cor=LILAS)
+texto(s, tg.left, Inches(6.35), tg.width + Inches(0.3), Inches(0.3), "Card no grupo do Telegram", tam=11, cor=LILAS)
 topicos(s, Inches(0.7), Inches(5.7), tg.left - Inches(0.95), [
     ("IA no negócio:", "tema e criticidade decidem quem recebe card com foto e quem entra no resumo."),
     ("Automação:", "o n8n consulta, envia e marca como alertado."),
