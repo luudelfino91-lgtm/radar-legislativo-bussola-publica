@@ -21,7 +21,7 @@ Pipeline que coleta os dados abertos da Câmara dos Deputados, grava em PostgreS
 9. [Limitações e pendências](#9-limitações-e-pendências)
 10. [Segurança](#10-segurança)
 
-**Documentação complementar:** [operação](docs/operacao.md) (banco, ingestão, n8n, Telegram) · [painel Power BI](docs/powerbi.md) · [evidências](docs/evidencias.md) · [qualidade da classificação](docs/avaliacao_classificacao.md) · [análise estatística](docs/analise_estatistica.md) · [checklist da entrega](docs/checklist_entrega.md) · [pitch](docs/pitch_bussola_publica.pptx)
+**Documentação complementar:** [operação](docs/operacao.md) (banco, ingestão, n8n, Telegram) · [painel Power BI](docs/powerbi.md) · [evidências](docs/evidencias.md) · [qualidade da classificação](docs/avaliacao_classificacao.md) · [análise estatística](docs/analise_estatistica.md) · [checklist da entrega](docs/checklist_entrega.md) · [pitch em PDF](docs/pitch_bussola_publica.pdf) ([.pptx](docs/pitch_bussola_publica.pptx))
 
 ## 1. Problema e solução
 
@@ -348,7 +348,7 @@ Nesse lote de 261: tema Segurança Pública 73, Tributário & Fiscal 62, Meio Am
 | Modelagem/DDL executa sem erro | ✅ PostgreSQL 16 local e 17 no Supabase | [`sql/ddl_schema.sql`](sql/ddl_schema.sql) |
 | IA alimenta alerta e digest | ✅ alerta real entregue no Telegram e digest enviado por e-mail | [n8n, Telegram e e-mail](docs/evidencias.md#n8n-telegram-e-e-mail) |
 | JSON do n8n importa e fluxo testado | ✅ importado, testado e publicado no n8n Cloud; execução automática confirmada em 02/12 | [`workflows/`](workflows/n8n_radar_legislativo.json) |
-| README + pitch de 6 slides | ✅ | [pitch](docs/pitch_bussola_publica.pptx) |
+| README + pitch de 6 slides | ✅ | [pitch em PDF](docs/pitch_bussola_publica.pdf) ([.pptx](docs/pitch_bussola_publica.pptx)) |
 | Varredura de segredos | ✅ | [Segurança](#10-segurança) |
 
 Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/checklist_entrega.md).
