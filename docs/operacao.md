@@ -15,7 +15,7 @@ Crie o projeto e copie a connection string (URI) para `DATABASE_URL`. A extensã
 | Banco | `postgres` |
 | Usuário | `radar_leitura.njqacqkppllliuqwulgq` |
 | SSL | obrigatório |
-| Senha | **não está no repositório**; é entregue ao avaliador por canal privado |
+| Senha | `4OXhJUwvqyE9MHaFMkF0WIjl` (usuário só com `SELECT`) |
 
 O usuário é criado por `scripts/setup_readonly.py` (privilégios em [`sql/readonly_role.sql`](../sql/readonly_role.sql)). Testamos o acesso: `SELECT` nas tabelas e views funciona; `INSERT`, `DELETE` e `DROP` são negados ([`validacao_acesso_leitura.txt`](prints_evidencias/validacao_acesso_leitura.txt)).
 

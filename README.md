@@ -158,7 +158,7 @@ O alerta só dispara se houve ingestão com sucesso nas últimas 24 h.
 
 ### Banco em modo leitura
 
-Host `aws-0-us-east-1.pooler.supabase.com` · porta `5432` · banco `postgres` · usuário `radar_leitura.njqacqkppllliuqwulgq` · SSL obrigatório. A **senha não está no repositório**: é enviada ao avaliador por canal privado. O usuário só tem `SELECT` ([detalhes](docs/operacao.md#acesso-somente-leitura)).
+Host `aws-0-us-east-1.pooler.supabase.com` · porta `5432` · banco `postgres` · usuário `radar_leitura.njqacqkppllliuqwulgq` · SSL obrigatório · senha `4OXhJUwvqyE9MHaFMkF0WIjl`. O usuário só tem `SELECT` ([detalhes](docs/operacao.md#acesso-somente-leitura)).
 
 ## 5. Modelagem
 
@@ -365,7 +365,7 @@ Conferência item a item com o enunciado em [`docs/checklist_entrega.md`](docs/c
 
 ### Pendências
 
-Nenhuma pendência de entrega em 14/12/2026. O repositório é público e a senha do usuário de leitura foi entregue ao avaliador por canal privado.
+Nenhuma pendência de entrega em 14/12/2026. O repositório é público e a senha do usuário de leitura está na seção Banco em modo leitura.
 
 ### Limitações conhecidas
 
