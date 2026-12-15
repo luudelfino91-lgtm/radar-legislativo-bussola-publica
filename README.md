@@ -86,9 +86,17 @@ Versão em imagem: [`docs/architecture_diagram.png`](docs/architecture_diagram.p
 
 ### Prints da execução real
 
-| Banco (consultas reais no Supabase) | Execuções automáticas no n8n Cloud (até 14/12) | Alerta no Telegram (formato atual) |
-|---|---|---|
-| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_cloud_unificado_execucoes.jpg) | ![telegram](docs/prints_evidencias/card_telegram_novo_formato.jpg) |
+| Banco (consultas reais no Supabase) | Execuções automáticas no n8n Cloud (até 14/12) |
+|---|---|
+| ![banco](docs/prints_evidencias/banco_supabase.png) | ![n8n](docs/prints_evidencias/n8n_cloud_unificado_execucoes.jpg) |
+
+### Alerta no Telegram
+
+<img src="docs/prints_evidencias/telegram_grupo_card_foto.jpg" alt="Card de alerta no grupo do Telegram, com a foto do deputado autor" width="420"> <img src="docs/prints_evidencias/telegram_grupo_boas_vindas.jpg" alt="Boas-vindas do bot no grupo, com os botões Resumo do mês e Último dia" width="420">
+
+Prints do grupo "Radar Legislativo - Alertas", de 14/12/2026. À esquerda, o card de uma proposição de criticidade alta e em urgência: foto do deputado autor, tema, resumo, quem é afetado, motivo do alerta e botões para o inteiro teor e a tramitação. À direita, as boas-vindas de quem entra no grupo, com os botões *Resumo do mês* e *Último dia*, e o resumo gerado logo em seguida ([detalhes](docs/operacao.md#boas-vindas-e-resumo-sob-demanda-desde-11122026)).
+
+O alerta das 06h00 usa o mesmo card para o que é urgente ou de criticidade alta e manda o resto num resumo por tema.
 
 ### Painel no Power BI
 
